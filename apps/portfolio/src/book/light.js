@@ -64,12 +64,16 @@ float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,
 }
 /** The eye in the cover. It looks at you. */
 export const EYE = {
-  vertex: `varying vec2 vP;void main(){vP=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  vertex: `varying vec2 vP;void main(){vP=uv*2.-1.;vec4 p=vec4(position,1.);
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;
+#endif
+gl_Position=projectionMatrix*modelViewMatrix*p;}`,
   fragment: NOISE + `uniform vec3 uLight;uniform vec2 uGaze;uniform float uTime,uWake;varying vec2 vP;
 void main(){float R=length(vP);if(R>1.)discard;float z=sqrt(1.-R*R);vec2 q=(vP-uGaze*.34*z)*(1.+.12*R*R);float r=length(q),a=atan(q.y,q.x);float hole=.15+.05*sin(uTime*.7)+.16*uWake;
 float fib=fbm(vec2(a*5.,r*5.-uTime*.12))*.7+.3*ns(vec2(a*26.,r*3.));float iris=smoothstep(hole,hole+.05,r)*smoothstep(.72,.55,r);float cut=.55+.45*step(.12,abs(fract(a/6.28318*12.)-.5)*2.-.8*(1.-smoothstep(.45,.5,r)));
 float rings=smoothstep(.02,0.,abs(r-.74))+.7*smoothstep(.012,0.,abs(r-.82))*step(.3,fract(a/6.28318*24.+uTime*.03));vec3 c=uLight*(iris*(.25+1.5*fib*fib)*cut+rings*.8)*(.75+uWake);c+=uLight*.9*smoothstep(.06,0.,abs(r-hole-.02));
-c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;gl_FragColor=vec4(c,1.);}`
+c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;float blink=pow(max(0.,sin(uTime*.43+1.)),260.),ap=mix(.56,1.08,uWake)*(1.-.93*blink),g=.7854,t=atan(vP.y,vP.x)+ap*1.3,sec=mod(t,g)-g*.5,far=R*cos(sec),n8=floor(t/g);if(far>ap){float sh=.5+.5*sin(n8*2.4+1.),ln=smoothstep(.0,.05,far-ap);c=mix(vec3(.3,.19,.08),vec3(.05,.055,.06)*(.6+sh),ln)*(.55+.45*sin(vP.y*2.+sec*4.+n8))+uLight*.5*smoothstep(.035,.0,far-ap)+vec3(.035)*ns(vec2(sec*90.,far*3.));}gl_FragColor=vec4(c,1.);}`
 }
 /** Lightning between the seal and the page. */
 export const ARCS = {
@@ -82,4 +86,9 @@ gl_FragColor=vec4(uLight*s*smoothstep(.25,.8,uCharge)*(1.-uGrow)*1.3,0.);}`
 export const MIST = {
   vertex: EYE.vertex,
   fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uHow,uSeed;varying vec2 vP;void main(){float n=fbm(vP*vec2(3.2,1.3)+vec2(uTime*.02+uSeed,uSeed-uTime*.008));float e=smoothstep(1.,.2,abs(vP.x))*smoothstep(1.,.0,abs(vP.y));gl_FragColor=vec4(mix(vec3(.05,.13,.17),uLight*.16,.3)*pow(n,1.6)*e*uHow,0.);}`
+}
+/** Dark fog that swallows what stands in it. */
+export const DUSK = {
+  vertex: EYE.vertex,
+  fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uHow,uSeed;varying vec2 vP;void main(){float t=vP.y*.5+.5,n=fbm(vP*vec2(7.,1.5)+vec2(uTime*.022+uSeed,uSeed-uTime*.01));float a=smoothstep(1.,.3,t+(n-.47)*1.1)*smoothstep(1.,.72,t)*smoothstep(1.,.8,abs(vP.x))*uHow;vec3 c=mix(vec3(.006,.013,.017),vec3(.03,.062,.076)+uLight*.018,smoothstep(.35,.8,n)*smoothstep(.1,.7,t));gl_FragColor=vec4(c*a,a);}`
 }
