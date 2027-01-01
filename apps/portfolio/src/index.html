@@ -24,9 +24,30 @@ h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}heade
 footer{padding:12px 28px 16px;font-size:16px}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window,.row,.many .row{display:block;height:auto;min-height:0}.work{display:block;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.work{transition:none}}
+/* the book: a canvas behind, a long way to scroll, and a few words on top */
+@font-face{font-family:Marcellus;src:url(fonts/marcellus.woff2) format("woff2");font-display:block}
+#book,#tobook{display:none}body.hasbook #tobook{display:inline-flex}
+body.book{display:block;background:#050b0b;font-family:Marcellus,Georgia,serif;overscroll-behavior:none}body.book>:not(#book){display:none}body.book #book{display:block}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#book button,#book a,#tobook{appearance:none;background:none;border:0;margin:0;padding:0 10px;min-height:44px;min-width:44px;font:inherit;font-size:18px;color:#e9dfc8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#tobook{font-size:21px;color:#ffc65c;padding:0}
+#book button:hover,#book a:hover{color:#fff}
+#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
+#foot{position:fixed;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;transition:opacity .5s}
+#line{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:18px;color:#e9dfc8}#hint{margin:0}
+#enter{display:none!important}body[data-stage=rest] #enter{display:inline-flex!important;color:#14100a!important;background:var(--light,#ffd08a);border-radius:3px;padding:0 20px!important}
+#leaves{display:flex;align-items:center;transition:opacity .5s}#marks{display:flex}
+#marks button{min-width:34px;padding:0 5px;color:#a79e8b}#marks svg{width:19px;height:25px;transition:transform .3s}#marks [aria-current]{color:var(--light,#ffd08a)}#marks [aria-current] svg{transform:translateY(-3px) scale(1.25)}
+body[data-stage=open] #leaves{opacity:0;pointer-events:none}body[data-stage=cast] #foot,body[data-stage=cast] #top{opacity:0;pointer-events:none}#top{transition:opacity .5s}
+.only-heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){#marks button{min-width:26px;padding:0 3px}#marks svg{width:17px;height:23px}#prev,#next{min-width:34px!important;padding:0 4px!important}#line{font-size:17px}}
 </style></head><body>
-<header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p></header>
-<nav id="tags" aria-label="Show only"></nav><main id="window"></main><p id="say" aria-live="polite"></p>
+<main id="book"><div id="way"></div><canvas id="stage" aria-hidden="true"></canvas>
+<div class="only-heard" aria-live="polite"><h1>Concepts</h1><h2 id="name"></h2><p id="about"></p></div><a id="ahead" class="only-heard" tabindex="-1" aria-hidden="true"></a>
+<div id="top"><button id="sound" type="button">Sound</button><button id="tolist" type="button">All stories</button></div>
+<div id="foot"><div id="line"><p id="hint"></p><a id="enter" href="#">Go in now</a></div><nav id="leaves" aria-label="Stories"><button id="prev" type="button" aria-label="Story before">&#8249;</button><span id="marks"></span><button id="next" type="button" aria-label="Next story">&#8250;</button></nav></div></main>
+<header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p><button id="tobook" type="button">Open the book</button></header>
+<nav id="tags" aria-label="Show only"></nav><section id="window" aria-label="All stories"></section><p id="say" aria-live="polite"></p>
 <footer>The code of every piece is on <a href="https://github.com/rayoreher/concepts">GitHub</a>.</footer>
 <script>
 {/*DATA*/
@@ -46,5 +67,13 @@ function show(){const left=panes.filter(p=>fits(p.w,on));rows(left)
  $('say').textContent=left.length+(left.length===1?' work':' works')}
 function read(){on.clear();for(const t of location.hash.slice(1).split('.'))if(TAGS[t])on.add(t);if(!WORKS.some(w=>fits(w,on)))on.clear();show()}
 for(const w of WORKS)if(w.coverCredit)document.querySelector('footer').append(` Picture for “${w.title}”: ${w.coverCredit}.`)
-addEventListener('hashchange',read);addEventListener('resize',()=>rows(panes.filter(p=>fits(p.w,on))));read()}
+addEventListener('hashchange',()=>{if(!document.body.classList.contains('book'))read()});addEventListener('resize',()=>rows(panes.filter(p=>fits(p.w,on))));read()
+// the book needs 3D and likes movement; without them the list is the home page
+const can=(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch{return false}})(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,say=document.body.classList;let book
+const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
+async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
+ await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'three.min.js',onload:ok,onerror:no})))
+ book=await (await import('./book/main.js')).open(WORKS,w=>(window.SITE??'')+w.id+'/');window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
+if(can)say.add('hasbook');$('tolist').onclick=list;$('tobook').onclick=toBook
+if(can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list'))toBook()}
 </script></body></html>
