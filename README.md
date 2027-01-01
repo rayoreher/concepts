@@ -9,6 +9,10 @@ This is a **vetrina**, a shop window. I use it to publish experiments in **inter
 | [Galveston: the lifted street](apps/galveston) | A city that raised its own ground after the storm of 1900 | walk through time, true story, history, painted, 3D, the sea |
 | [The Light Before](apps/light-before) | Put together the first great lighthouse lens | true story, history, puzzle, 3D, the sea |
 | [Walk building kit](apps/walk-kit) | How the walks are made: notes, photographs, code | making of, walk through time, history |
+| [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
+| [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
+| [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
+| [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
 
 These are experiments. Each true story says on its own page what is known and what was imagined. Kolmanskop has not yet been read by Nama, Herero and Owambo historians, and it says so too.
 
@@ -19,10 +23,6 @@ Saved here, but not in the window yet:
 | [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
 | [The Voyagers](apps/voyagers) | A life inside a suit that uses its wearer as fuel, and the way home | fiction, science fiction, painted |
 | [The Council](apps/council) | Ask a machine what would happen, look, and decide | fiction, science fiction, painted |
-| [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
-| [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
-| [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
-| [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
 
 The four Genoa works are kept as finished pages: each is one `index.html` with everything packed inside, not the files it was built from.
 
