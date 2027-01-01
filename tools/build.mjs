@@ -19,4 +19,7 @@ if (id === 'portfolio') {
   h = h.replace('/*DATA*/', () => `const WORKS=${JSON.stringify(list).replace(/</g, '\\u003c')},TAGS=${JSON.stringify(used)}`)
   mkdirSync(`${out}/covers`, { recursive: true }); for (const c of list) cpSync(`apps/${c.id}/cover.jpg`, `${out}/covers/${c.id}.jpg`)
 }
+if (id !== 'portfolio') { // the eye that leads back to the book
+  const eye = `<script src="return.js" data-light="${json('apps/portfolio/src/data/book.json').light[id] ?? ''}"${c.eye?.right ? ` data-right="${c.eye.right}"` : ''}></script>\n`, end = h.lastIndexOf('</body>'); cpSync('shared/engine/return.js', `${out}/return.js`); h = end < 0 ? h + eye : h.slice(0, end) + eye + h.slice(end)
+}
 writeFileSync(page, h); console.log('built', out)

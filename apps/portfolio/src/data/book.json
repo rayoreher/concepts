@@ -1,5 +1,5 @@
 {
-  "scroll": 7,
+  "scroll": { "open": 1.5, "page": 1.8, "read": 0.4, "cast": 2.6 },
   "pace": [[0, 30], [55, 30], [62, 13], [86, 15], [92, 30]],
   "rest": 55,
   "keys": {
@@ -20,7 +20,11 @@
   "words": {
     "open": "Scroll to wake the book",
     "read": "Keep scrolling to speak the words",
-    "rest": "Keep scrolling to cast it",
+    "rest": ["Click the seal to choose this magic", "Touch the seal to choose this magic"],
+    "turn": "or keep scrolling to turn the page",
+    "last": "this is the last page",
+    "chosen": "The seal is awake. Scroll to cast it",
+    "drop": "or scroll back to let it go",
     "cast": ""
   },
   "spell": {

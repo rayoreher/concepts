@@ -35,21 +35,22 @@ body.book{display:block;background:#050b0b;font-family:Marcellus,Georgia,serif;o
 #top{position:fixed;top:max(8px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
 #foot{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;transition:opacity .5s;padding-top:26px;background:linear-gradient(transparent,#04080bcc 45%)}
 #line{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:18px;color:#e9dfc8}#hint{margin:0}#idea{margin:0;font-size:clamp(23px,2.3vw,32px);color:#f7efdc;display:none;text-align:center}body[data-stage=open] #idea{display:block}body[data-stage=open] #leaves{position:absolute;visibility:hidden}
-#enter{display:none!important}body[data-stage=rest] #enter{display:inline-flex!important;color:#14100a!important;background:var(--light,#ffd08a);border-radius:3px;padding:0 20px!important}
+#enter{position:fixed!important;left:0;top:0;padding:0!important;border-radius:50%;visibility:hidden;-webkit-tap-highlight-color:transparent}body[data-stage=rest] #enter,body[data-stage=chosen] #enter{visibility:visible}#enter:focus-visible{outline:2px solid var(--light);outline-offset:6px}
+#line{flex-direction:column;gap:0!important;padding:4px 0}#hint,#more{margin:0;transition:color .6s,text-shadow .6s}#more{font-size:16px;color:#a79e8b}#more:empty{display:none}body[data-stage=rest] #hint,body[data-stage=chosen] #hint{color:#fff;font-size:21px;text-shadow:0 0 14px var(--light,#ffd08a),0 0 3px var(--light,#ffd08a);animation:breathe 2.6s ease-in-out infinite}@keyframes breathe{50%{text-shadow:0 0 26px var(--light,#ffd08a),0 0 7px var(--light,#ffd08a)}}
 #leaves{display:flex;align-items:center;transition:opacity .5s}#marks{display:flex}
 #marks button{min-width:34px;padding:0 5px;color:#a79e8b}#marks svg{width:19px;height:25px;transition:transform .3s}#marks [aria-current]{color:var(--light,#ffd08a)}#marks [aria-current] svg{transform:translateY(-3px) scale(1.25)}
-body[data-stage=open] #leaves{opacity:0;pointer-events:none}body[data-stage=cast] #foot,body[data-stage=cast] #top{opacity:0;pointer-events:none}#top{transition:opacity .5s}
+body[data-stage=open] #leaves{opacity:0;pointer-events:none}#tall{position:fixed;top:0;height:100vh;height:100lvh;width:1px;visibility:hidden}body[data-stage=cast] #foot,body[data-stage=cast] #top{opacity:0;pointer-events:none}#top{transition:opacity .5s}
 .only-heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:800px){#marks button{min-width:26px;padding:0 3px}#marks svg{width:17px;height:23px}#prev,#next{min-width:34px!important;padding:0 4px!important}#line{font-size:17px}}
-@media(max-height:599px) and (max-width:560px){body[data-stage=read] #hint,body[data-stage=rest] #hint,#marks{display:none}#leaves{position:absolute;left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));justify-content:space-between;pointer-events:none}#line{z-index:1}body.book #leaves #prev,body.book #leaves #next{display:inline-flex!important;pointer-events:auto;min-width:48px!important;font-size:30px}#idea{font-size:20px}#foot{padding-top:8px}}
-@media(max-width:350px) and (min-height:600px){#prev,#next{display:none!important}}
+@media(max-width:800px){#marks button{min-width:26px;padding:0 3px}#marks svg{width:17px;height:23px}#line{font-size:17px}}
+@media(max-height:599px) and (max-width:560px){#leaves{display:none!important}#idea{font-size:20px}#foot{padding-top:8px}body[data-stage] #hint{font-size:18px}#more{font-size:15px}}
 @media(max-height:479px) and (min-width:561px){#foot{padding:6px 12px max(4px,env(safe-area-inset-bottom));flex-direction:row;justify-content:center;gap:10px 22px;flex-wrap:wrap}body[data-stage=open] #foot{flex-direction:column;gap:0;padding-top:20px}#idea{font-size:20px}body[data-stage=open] #line{min-height:26px}#top{flex-direction:column;align-items:flex-end;gap:0}}
-@media(max-height:479px) and (min-width:561px) and (max-width:720px){body[data-stage=rest] #hint{display:none}}
+@media(max-height:479px) and (min-width:561px){#line{padding:0}body[data-stage] #hint{font-size:18px}#more{font-size:14px;line-height:1.1}}
 </style></head><body>
-<main id="book"><div id="way"></div><canvas id="stage" aria-hidden="true"></canvas>
+<main id="book"><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
 <div class="only-heard" aria-live="polite"><h1>Concepts</h1><h2 id="name"></h2><p id="about"></p></div><a id="ahead" class="only-heard" tabindex="-1" aria-hidden="true"></a>
+<a id="enter" href="#"></a>
 <div id="top"><button id="sound" type="button">Sound</button><button id="tolist" type="button">All stories</button></div>
-<div id="foot"><p id="idea">The new magic is made of words.</p><div id="line"><p id="hint"></p><a id="enter" href="#">Go in now</a></div><nav id="leaves" aria-label="Stories"><button id="prev" type="button" aria-label="Story before">&#8249;</button><span id="marks"></span><button id="next" type="button" aria-label="Next story">&#8250;</button></nav></div></main>
+<div id="foot"><p id="idea">The new magic is made of words.</p><div id="line"><p id="hint"></p><p id="more"></p></div><nav id="leaves" aria-label="Stories"><span id="marks"></span></nav></div></main>
 <header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p><button id="tobook" type="button">Open the book</button></header>
 <nav id="tags" aria-label="Show only"></nav><section id="window" aria-label="All stories"></section><p id="say" aria-live="polite"></p>
 <footer>The code of every piece is on <a href="https://github.com/rayoreher/concepts">GitHub</a>.</footer>
@@ -77,7 +78,7 @@ const can=(()=>{try{return !!document.createElement('canvas').getContext('webgl2
 const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
 async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
  await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'three.min.js',onload:ok,onerror:no})))
- book=await (await import('./book/main.js')).open(WORKS,w=>(window.SITE??'')+w.id+'/');window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
+ book=await (await import('./book/main.js')).open(WORKS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}));window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
 if(can)say.add('hasbook');$('tolist').onclick=list;$('tobook').onclick=toBook
 if(can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list'))toBook()}
 </script></body></html>
