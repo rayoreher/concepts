@@ -1,5 +1,5 @@
 {
-  "release": 3,
+  "release": 4,
   "url": "https://concepts.rayoreher.workers.dev/",
   "apps": [
     "kolmanskop",
@@ -10,6 +10,8 @@
     "genoa-palaces",
     "genoa-lost-street",
     "genoa-harbour",
-    "genoa-river"
+    "genoa-river",
+    "voyagers",
+    "council"
   ]
 }
