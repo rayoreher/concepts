@@ -10,10 +10,11 @@ h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}heade
 #tags{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 28px 12px}
 #tags button{appearance:none;background:none;border:0;margin:0;padding:0;min-height:44px;font:inherit;font-size:21px;color:#cfdccb;cursor:pointer;text-underline-offset:.3em;text-decoration-thickness:2px}
 #tags button:hover{color:#fff}#tags button[aria-pressed=true]{color:#ffc65c;text-decoration:underline}#tags button:disabled{opacity:.38;cursor:default}
-/* the window: one pane for each work, the one you look at opens wide */
-#window{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-height:500px}
-.work{position:relative;flex:1 1 150px;min-height:500px;overflow:hidden;text-decoration:none;background:#0d1d1c;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1)}
-.work[hidden]{display:none}.work.open{flex-grow:5}
+/* the window: one pane for each work, in as many rows as they need. In each row, the one you look at opens wide */
+#window{flex:1;display:flex;flex-direction:column;gap:6px}
+.row{flex:1;display:flex;gap:6px;min-height:500px}.many .row{flex:none;height:max(460px,62vh);min-height:0}
+.work{position:relative;flex:1 1 150px;overflow:hidden;text-decoration:none;background:#0d1d1c;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1)}
+.work.open{flex-grow:5}
 .work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .work div{position:absolute;left:0;right:0;bottom:0;padding:130px 20px 20px;background:linear-gradient(transparent,#0a1514d9 52%)}
 .work h2{font-weight:400;font-size:25px;line-height:1.12;margin:0;text-wrap:balance}.work.open h2{font-size:clamp(30px,3.2vw,46px)}
@@ -21,7 +22,7 @@ h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}heade
 .work .kind{color:#ffd58f}.work .kind::first-letter{text-transform:uppercase}
 .work:focus-visible{outline-offset:-5px}
 footer{padding:12px 28px 16px;font-size:16px}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window{display:block}.work{display:block;min-height:0;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
+@media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window,.row,.many .row{display:block;height:auto;min-height:0}.work{display:block;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.work{transition:none}}
 </style></head><body>
 <header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p></header>
@@ -30,15 +31,20 @@ footer{padding:12px 28px 16px;font-size:16px}#say{position:absolute;width:1px;he
 <script>
 {/*DATA*/
 const $=i=>document.getElementById(i),on=new Set(),el=(t,p,o={})=>p.appendChild(Object.assign(document.createElement(t),o))
-const panes=WORKS.map(w=>{const a=el('a',$('window'),{className:'work',href:w.id+'/'});a.dataset.id=w.id;el('img',a,{src:`covers/${w.id}.jpg`,alt:''}).style.objectPosition=w.focus||'';const d=el('div',a)
+const panes=WORKS.map(w=>{const a=Object.assign(document.createElement('a'),{className:'work',href:w.id+'/'});a.dataset.id=w.id;el('img',a,{src:`covers/${w.id}.jpg`,alt:''}).style.objectPosition=w.focus||'';const d=el('div',a)
  el('h2',d,{textContent:w.title});el('p',d,{textContent:w.place});el('p',d,{className:'more',textContent:w.summary});el('p',d,{className:'more',textContent:w.length});el('p',d,{className:'more kind',textContent:w.tags.map(t=>TAGS[t]).join(', ')})
- const look=()=>panes.forEach(p=>p.a.classList.toggle('open',p.a===a));a.onpointerenter=e=>{if(e.pointerType==='mouse')look()};a.onfocus=look;return {a,w}})
+ const look=()=>{for(const q of a.parentNode.children)q.classList.toggle('open',q===a)};a.onpointerenter=e=>{if(e.pointerType==='mouse')look()};a.onfocus=look;return {a,w}})
 const words=Object.entries(TAGS).map(([t,name])=>{const b=el('button',$('tags'),{type:'button',textContent:name});b.dataset.tag=t;b.onclick=()=>{on.has(t)?on.delete(t):on.add(t);history.replaceState(null,'',on.size?'#'+[...on].join('.'):location.pathname);show()};return {b,t}})
 const fits=(w,s)=>[...s].every(t=>w.tags.includes(t))
-function show(){const left=panes.filter(p=>!(p.a.hidden=!fits(p.w,on)));if(!left.some(p=>p.a.classList.contains('open')))panes.forEach(p=>p.a.classList.toggle('open',p===left[0]))
+let now=''
+function rows(left){const n=innerWidth<=800?1:Math.ceil(left.length/Math.min(6,Math.max(3,Math.floor(innerWidth/240)))),key=n+left.map(p=>p.w.id).join();if(key===now)return;now=key
+ const had=document.activeElement;$('window').replaceChildren();$('window').className=n>1?'many':''
+ for(let r=0,i=0;r<n;r++){const k=Math.ceil((left.length-i)/(n-r)),row=el('div',$('window'),{className:'row'}),some=left.slice(i,i+=k);some.forEach((p,j)=>{p.a.classList.toggle('open',j===(r%2?k-1:0));row.append(p.a)})}
+ if(had?.classList.contains('work')&&had.isConnected)had.focus()}
+function show(){const left=panes.filter(p=>fits(p.w,on));rows(left)
  for(const {b,t} of words){b.setAttribute('aria-pressed',on.has(t));b.disabled=!on.has(t)&&!WORKS.some(w=>fits(w,new Set([...on,t])))}
  $('say').textContent=left.length+(left.length===1?' work':' works')}
 function read(){on.clear();for(const t of location.hash.slice(1).split('.'))if(TAGS[t])on.add(t);if(!WORKS.some(w=>fits(w,on)))on.clear();show()}
 for(const w of WORKS)if(w.coverCredit)document.querySelector('footer').append(` Picture for “${w.title}”: ${w.coverCredit}.`)
-addEventListener('hashchange',read);read()}
+addEventListener('hashchange',read);addEventListener('resize',()=>rows(panes.filter(p=>fits(p.w,on))));read()}
 </script></body></html>

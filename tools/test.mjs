@@ -16,7 +16,7 @@ async function open(url, view, c = {}) {
 }
 async function portfolio() {
   const works = released(), names = json('release/tags.json')
-  for (const view of [{ width: 1280, height: 760 }, { width: 375, height: 812 }]) {
+  for (const view of [{ width: 1440, height: 860 }, { width: 1280, height: 760 }, { width: 820, height: 700 }, { width: 375, height: 812 }]) {
     const p = await open(root, view), shown = () => p.locator('.work:not([hidden])').evaluateAll(e => e.map(x => x.dataset.id))
     const same = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || fail(`${m}: ${a} instead of ${b}`)
     same(await shown(), works.map(w => w.id), 'all works')
@@ -25,6 +25,7 @@ async function portfolio() {
       same(await p.evaluate(() => location.hash), '#' + t, 'address'); await p.click(`[data-tag="${t}"]`)
     }
     same(await shown(), works.map(w => w.id), 'after clearing')
+    for (const w of works) { await p.focus(`[data-id="${w.id}"]`); const cut = await p.evaluate(() => [...document.querySelectorAll('.work')].filter(a => a.querySelector('h2').getBoundingClientRect().top < a.getBoundingClientRect().top + 8).map(a => a.dataset.id)); if (cut.length) fail(`title cut off at ${view.width} wide, looking at ${w.id}: ${cut}`) }
     const two = works.find(w => w.tags.length > 1).tags.slice(0, 2); await p.goto(root + '#' + two.join('.')); await p.waitForTimeout(200)
     same(await shown(), works.filter(w => two.every(t => w.tags.includes(t))).map(w => w.id), 'two tags from the address')
     const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length); if (broken) fail(broken + ' pictures missing')
