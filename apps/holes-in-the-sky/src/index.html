@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Holes in the Sky</title>
+<meta name="claude:search" content="An interactive true story, about six minutes: three gray whales trapped under the ice at Point Barrow, Alaska, October 1988. You saw openings, lead the whales with a lamp, draw the road to the sea, push an icebreaker through a ridge, and at the end take the light away. With sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#010306;overflow:hidden;user-select:none;-webkit-user-select:none;color:#e6eef2;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+body::after{content:"";position:fixed;inset:auto 0 0;height:30vh;pointer-events:none;opacity:0;transition:opacity .8s;background:linear-gradient(transparent,rgba(0,3,8,.14) 45%,rgba(0,3,8,.44))}body.cap::after{opacity:1}#t,#off{z-index:2}#t{position:fixed;left:50%;transform:translateX(-50%);width:min(600px,86vw);bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:20px;line-height:1.4;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .6s;text-shadow:0 0 3px #000,0 1px 16px #000}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}button:focus-visible{outline:2px solid #ffc36b;outline-offset:2px}
+#mute{position:fixed;top:calc(10px + env(safe-area-inset-top));right:68px;font-size:16px;text-shadow:0 0 8px #000}[hidden]{display:none!important}
+#title{background:linear-gradient(transparent 40%,rgba(1,4,9,.75));position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 7vw calc(9vh + env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:none;transition:opacity 1.4s}#title.gone{opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 0s 1.4s}
+#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:9vh 7vw calc(5vh + env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:none;transition:opacity 2s;background:linear-gradient(rgba(1,4,9,.5),transparent 45%)}#end p{font-size:20px}#end button{pointer-events:auto;font-size:20px;border:1px solid rgba(230,238,242,.5);background:rgba(4,8,14,.6);padding:0 26px;min-height:50px;margin:4px 6px}
+dialog{color:#e6eef2;background:#0c1219;border:1px solid #36424c;border-radius:6px;max-width:min(620px,88vw);max-height:80vh;overflow:auto;padding:28px 30px;font-size:18px;line-height:1.5;user-select:text;-webkit-user-select:text;box-sizing:border-box}dialog::backdrop{background:rgba(1,3,6,.75)}dialog h2{font-weight:400;font-size:28px;margin:0 0 10px}dialog h3{font-size:18px;margin:18px 0 4px}dialog p{margin:0 0 8px}dialog button{border:1px solid #778;margin-top:12px}dialog a{color:#ffc36b}
+h1{font-weight:400;font-size:clamp(42px,8vw,104px);line-height:1;letter-spacing:-.02em;margin:0}#title p{font-size:20px;margin:14px 0 20px;max-width:32em}#title button,#off{pointer-events:auto;font-size:20px;border:1px solid rgba(230,238,242,.45);background:rgba(4,8,14,.5);padding:0 26px;min-height:50px}#off:not(.show):not(:focus-visible){opacity:0;pointer-events:none}#off{transition:opacity .8s;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom))}button:hover{border-color:#ffc36b}
+@media(max-width:600px){#t{font-size:18px}}</style></head>
+<body><canvas id="c"></canvas><div id="t" role="status"></div><button id="mute" hidden>Sound on</button><button id="off" hidden>Take the light away</button>
+<div id="end" hidden><section><h1>Holes in the Sky</h1><p>Nobody knows what happened to Putu and Siku after that morning.</p></section><div><button id="again">Again</button><button id="truth">What is true</button></div></div>
+<dialog id="true"><h2 tabindex="-1" autofocus style="outline:none">What is true</h2>
+<h3>True</h3><p>On 7 October 1988 the whaler Roy Ahmaogak found three gray whales caught in new ice near Point Barrow. The town is now called Utqiaġvik. The whales got Iñupiaq names: Putu, Siku and Kanik. In English they were Bonnet, Crossbeak and Bone.</p><p>About two dozen Iñupiat men cut openings with chainsaws and pushed the ice under. By 22 October there were 55. Greg Ferrian and Rick Skluzacek came from Minnesota with pumps that kept the water from freezing. Lights and pumps were used to get the whales to move.</p><p>Kanik was gone by 21 October. The whales would not cross water 12 feet deep, about four metres, so the road went around. On 25 October two Soviet ships, Admiral Makarov and Vladimir Arseniev, began to break an ice ridge 30 feet high.</p><p>On the night of 27 October the lights and pumps were switched off, so that nothing would hold the whales there. At 8:45 the next morning they came up and headed toward open water.</p>
+<h3>Not certain</h3><p>Nobody knows if the light held them, or something else did. Nobody knows if they lived.</p>
+<h3>Made up for this piece</h3><p>How the whales swim, turn back and look at you. The shape of the road, the ridge and the ship. Which whale is Putu and which is Siku, the order they breathe in, and the close look at Kanik. That exactly three breaths became two; we only know that by 21 October the smallest was gone. Distances are much shorter and the water much clearer. The ship here needs three pushes; the real ones worked for days.</p>
+<h3>Sources</h3><p><a href="https://spo.nmfs.noaa.gov/sites/default/files/pdf-content/mfr51111.pdf" target="_blank" rel="noopener">US fisheries service report, 1989</a><br><a href="https://www.adfg.alaska.gov/index.cfm?adfg=wildlifenews.view_article&amp;articles_id=546" target="_blank" rel="noopener">Geoff Carroll remembers, Alaska Fish and Game</a><br><a href="https://adn.com/alaska-news/article/big-miracle-real-story/2012/02/03" target="_blank" rel="noopener">Anchorage Daily News: the real story</a></p><button id="shut">Close</button></dialog>
+<div id="title"><h1>Holes in the Sky</h1><p>A true story from under the ice. Alaska, 1988. Best with sound.</p><button id="go">Go under</button></div>
+<script id="lib" type="x">#version 300 es
+precision highp float;precision highp sampler2DShadow;
+uniform vec2 res;uniform vec3 eye,cx,cy,cz,lamp,rip;uniform float tanF,T,LP,dawn,seed,tanS;uniform vec4 op[4],cut;uniform float xe;uniform sampler2D NZ;uniform sampler2DShadow SM;
+const float GAP=18.,LAST=3.,XE=67.;const vec3 GOLD=vec3(1.,.50,.17),EXT=vec3(.082,.047,.041);
+float ss(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+float hu(float i,float k){uint x=uint(i)*1664525u+uint(k)*1013904223u;x^=x>>16;x*=0x45d9f3bu;x^=x>>16;x*=0x45d9f3bu;x^=x>>16;return float(x&0xffffffu)/16777216.;}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(NZ,(i+f+.5)/256.,0.).x;}
+// openings cut by hand: a row of rough rectangles, then the broken edge of the ice
+float hole(vec2 p){float i=clamp(floor(p.x/GAP+.5),0.,LAST);vec2 q=p-vec2(i*GAP,(h1(i+3.)-.5)*1.6);float a=(h1(i+9.)-.5)*.22;q=vec2(q.x+q.y*a,q.y-q.x*a);
+ float w=(vn(p*1.7)-.5)*.34;vec2 b=abs(q)-op[int(i)].xy;float d=length(max(b,0.))+min(max(b.x,b.y),0.)+w;if(xe<.5)return d;float e=XE+(vn(vec2(p.y*.16,2.))-.5)*16.+(vn(p*.7)-.5)*3.-p.x;return min(d,e);}
+// the saw line: distance to the outline, and how far along it (0..1)
+vec2 saw(vec2 p){float i=cut.x;vec2 q=p-vec2(i*GAP,(h1(i+3.)-.5)*1.6);float a=(h1(i+9.)-.5)*.22;q=vec2(q.x+q.y*a,q.y-q.x*a);vec2 h=vec2(4.1,2.1),b=abs(q)-h;float d=abs(length(max(b,0.))+min(max(b.x,b.y),0.)),L=4.*(h.x+h.y),k;vec2 c=clamp(q,-h,h);
+ if(b.x/1.>b.y)k=c.x>0.?2.*h.x+(c.y+h.y):4.*h.x+2.*h.y+(h.y-c.y);else k=c.y<0.?c.x+h.x:2.*h.x+2.*h.y+(h.x-c.x);return vec2(d,k/L);}
+float under(vec2 p){return .42+.42*vn(p*.21+7.)+.17*vn(p*.8)+.05*vn(p*3.1);}
+float shade(vec3 p){vec3 r=p-lamp;float w=max(-r.y,.1);return texture(SM,vec3(r.xz/(w*tanS)*.5+.5,(w/60.)-.0035));}
+// where the line from the lamp to p crosses the ice
+vec2 cross_(vec3 p){return lamp.xz+(p.xz-lamp.xz)*lamp.y/max(lamp.y-p.y,.2);}
+float beam(vec3 p,vec2 q,float soft){float r=length(q-lamp.xz),m=ss(soft,-soft,hole(q));return (m+.016)*exp(-r*r*.075);}
+vec3 gold(vec3 p,float soft){float d=length(p-lamp);return GOLD*LP*beam(p,cross_(p),soft)*exp(-.085*max(d-lamp.y,0.));}
+vec3 sky(vec3 p){float dp=max(-p.y,0.);return vec3(.19,.35,.52)*dawn*(ss(.5+.34*dp,-.4-.34*dp,hole(p.xz))+.05)*exp(-.06*dp);}
+vec3 deep(vec3 d){float u=ss(-.45,.30,d.y);vec3 c=mix(vec3(.0009,.0032,.0060),vec3(.0045,.0190,.0330),u);c+=vec3(.016,.040,.056)*dawn*ss(.55,1.,d.x)*(.25+u);return c*(.10+.35*min(LP,1.)+1.3*dawn);}
+vec3 fog(vec3 c,float t,vec3 d){vec3 k=exp(-t*mix(EXT,vec3(.046),.6*min(LP,1.)));return c*k+deep(d)*(1.-k);}
+</script>
+<script id="imv" type="x">
+uniform vec4 bx,mw;uniform vec2 rot;out vec2 q;void main(){vec2 c=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;q=c*(bx.zw+16.);vec2 p=bx.xy+vec2(q.x*rot.x-q.y*rot.y,q.x*rot.y+q.y*rot.x);gl_Position=vec4((p-mw.xy)*mw.zw*2.-1.,0.,1.);}
+</script>
+<script id="imf" type="x">
+in vec2 q;out vec4 O;uniform vec4 bx;uniform float lit;void main(){vec2 b=abs(q)-bx.zw;float d=length(max(b,0.))+min(max(b.x,b.y),0.);O=vec4(d,0.,0.,lit*exp(-max(d,0.)*.30));}
+</script>
+<script id="alib" type="x">
+uniform vec4 AL[4],SL[2],SQ[2],mw,PL[3],shoal;uniform vec3 red,flood;uniform float tw,rx,rH,skin,sc,plS;uniform sampler2D IM;
+#define WARM (sc>2.5?vec3(.95,.84,.70):vec3(1.,.66,.37))
+const vec3 COOL=vec3(.72,.86,1.);
+vec4 im(vec2 p){vec2 u=(p-mw.xy)*mw.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(40.,0.,0.,0.);return textureLod(IM,u,0.);}
+float ahole(vec2 p){float d=im(p).x;d=d<3.?d+(vn(p*1.9)-.5)*.42:d;if(sc>1.5&&sc<2.5&&dawn>.3){d+=d<9.&&p.x>306.?(vn(p*.16)-.5)*7.:0.;d=min(d,452.-p.x+90.*(vn(p*.013)-.5)+26.*(vn(p*.06)-.5));}return d;}
+float snowH(vec2 p){float d=ahole(p);if(d<0.)return -.38;
+ float h=.30*vn(p*.13)+.09*vn(p*vec2(.45,1.7))+.035*vn(p*vec2(1.6,6.));h+=.17*exp(-(d-.9)*(d-.9)*3.)*ss(.35,.8,vn(p*1.6+9.))*step(d,4.);
+ if(rx<900.){float x=p.x-rx+(vn(vec2(p.y*.021,4.))-.5)*26.*step(1.5,sc)*step(sc,2.5),r=exp(-x*x/(sc>2.5?46.:90.));if(r>.01){vec2 q=vec2(p.x*.8+p.y*.6,p.y*.8-p.x*.6);float a=vn(q*.34),b=vn(floor(q*.42+a*1.3)*3.7),t=fract(q.x*.42+a*1.3)-.5;h+=rH*r*(.22+.55*b+.35*b*t+.22*a)*ss(0.,5.,d);}}
+ if(shoal.w>0.){vec2 e=(p-shoal.xy)/vec2(shoal.z,shoal.z*.86);float s=ss(1.05,.75,length(e)+.25*(vn(p*.06)-.5));h+=s*shoal.w*2.2*vn(p*.11)*vn(p*.31+3.);}
+ return h*ss(0.,.5,d)-.05*ss(.5,0.,d);}
+vec3 asky(vec3 d){float u=max(d.y,0.);vec3 c=mix(vec3(.0050,.0105,.0230),vec3(.0009,.0020,.0060),pow(u,.45));float s=max(dot(normalize(d.xz+1e-4),vec2(.96,.28)),0.);c+=vec3(.060,.030,.022)*tw*pow(s,3.)*exp(-u*9.)+vec3(.012,.020,.034)*tw*exp(-u*4.);
+ c=mix(c,mix(vec3(.30,.32,.40),vec3(.07,.13,.24),pow(u,.5))+vec3(.75,.34,.16)*pow(s,5.)*exp(-u*8.),dawn);
+ vec3 q=d*170.;vec3 i=floor(q);float h=h1(dot(i,vec3(1.,57.,113.)));float st=ss(.42,.05,length(fract(q)-.5))*step(.9955,h);c+=st*vec3(.7,.8,1.)*.35*ss(.02,.25,u)*(1.-dawn)*(.6+.4*sin(T*3.+h*900.));return c;}
+vec3 amb(vec3 N){return mix(vec3(.0065,.0125,.0250),vec3(.13,.17,.25),dawn)*(.55+.45*N.y)+vec3(.018,.011,.010)*tw*max(N.x,0.)+(sc>1.5?vec3(.030,.044,.066)*(1.-dawn)*pow(max(dot(N,normalize(vec3(.55,.5,.67))),0.),2.):vec3(0.))+vec3(.55,.27,.13)*dawn*max(dot(N,vec3(.93,.22,.28)),0.);}
+float spot(int i,vec3 p){vec3 r=p-SL[i].xyz;float l=length(r),c=dot(r/l,SQ[i].xyz);return SL[i].w*ss(SQ[i].w,mix(SQ[i].w,1.,.6),c)/(1.+l*l*.0016);}
+vec3 alit(vec3 p,vec3 N,vec3 V,float gl){vec3 c=amb(N),s=vec3(0.);for(int i=0;i<4;i++){if(AL[i].w>0.){vec3 L=AL[i].xyz-p;float d2=dot(L,L);L/=sqrt(d2);float k=AL[i].w/(.6+d2)*(i==0&&sc<1.5?.15+.85*shade(p+N*.05):1.);c+=WARM*k*max(dot(N,L)*.85+.15,0.);s+=WARM*k*pow(max(dot(N,normalize(L+V)),0.),60.);}}
+ for(int i=0;i<2;i++){if(SL[i].w>0.){vec3 L=normalize(SL[i].xyz-p);float k=spot(i,p);c+=COOL*k*max(dot(N,L)*.9+.1,0.);s+=COOL*k*pow(max(dot(N,normalize(L+V)),0.),40.);}}
+ return c+s*gl;}
+vec3 afog(vec3 c,float t,vec3 d){float k=exp(-t*(sc<1.5?.009:sc<2.5?.0011-.00098*dawn:.0032));vec3 h=asky(normalize(vec3(d.x,.03,d.z)))*1.15;return mix(h,c,k);}
+</script>
+<script id="abg" type="x">
+in vec2 uv;out vec4 O;
+void main(){vec2 q=(uv*2.-1.)*vec2(res.x/res.y,1.)*tanF;vec3 d=normalize(cz+cx*q.x+cy*q.y);float top=rx<900.?rH+1.:1.5,far=sc>1.5&&sc<2.5?9000.:420.,t=0.;bool hit=false;vec3 c;
+ if(eye.y>top)t=d.y<-.001?(eye.y-top)/-d.y:far+1.;float pt=t;
+ for(int i=0;i<64;i++){if(t>far)break;vec3 p=eye+d*t;if(p.y>top&&d.y>0.)break;float h=p.y-snowH(p.xz);if(h<.0015*t+.002){hit=true;break;}pt=t;t+=clamp(h*(.45+.5*max(-d.y,0.)),.02+.0025*t,.05*t+.8);}
+ if(!hit&&d.y<-.004&&t<=far){hit=true;}
+ if(hit){float lo=pt,hi=t;for(int i=0;i<5;i++){float m=(lo+hi)*.5;vec3 p=eye+d*m;if(p.y<snowH(p.xz))hi=m;else lo=m;}t=hi;vec3 p=eye+d*t;float hd=ahole(p.xz);vec4 M=im(p.xz);
+  if(hd<0.){ // black water, skinned with new ice from the edge inwards
+   p=eye+d*((-.38-eye.y)/min(d.y,-.004));t=length(p-eye);vec2 w=vec2(vn(p.xz*1.7+T*.4),vn(p.xz*1.7+31.-T*.33))-.5;w*=.10/(1.+t*.03);vec2 rv=p.xz-rip.xy;float rl=length(rv),ra=T-rip.z;if(ra>0.&&ra<6.)w+=rv/max(rl,.2)*sin(rl*6.-ra*9.)*.16*exp(-ra*.6-abs(rl-ra*1.5)*.7);
+   float sk=ss(.35,-.35,-hd-skin+(vn(p.xz*2.3)-.5)*.9);sk=skin<.02?0.:sk;vec3 n=normalize(vec3(w.x,1.,w.y)*vec3(1.-sk*.8,1.,1.-sk*.8));vec3 r=reflect(d,n);r.y=abs(r.y);float F=.03+.97*pow(1.-max(dot(-d,n),0.),5.);
+   c=vec3(.0010,.0025,.0035)+asky(r)*F*(1.2-1.15*dawn);for(int i=0;i<4;i++)if(AL[i].w>0.){vec3 L=AL[i].xyz-p;float l=length(L);c+=WARM*min(AL[i].w,40.)*(F+.06)*(pow(max(dot(r,L/l),0.),500.)*3.+pow(max(dot(r,L/l),0.),40.)*.06)/(1.+l*.25);}
+   for(int i=0;i<2;i++)if(SL[i].w>0.)c+=COOL*spot(i,p)*(F+.03)*.6;
+   float fl=0.;if(sc>2.5||(dawn>.3&&p.x>380.)){vec2 f=p.xz*(sc>2.5?.33:.06)+vn(p.xz*.2)*2.;float v=vn(floor(f)*7.3),e=min(min(fract(f.x),1.-fract(f.x)),min(fract(f.y),1.-fract(f.y)));fl=step(.50,v)*ss(.06,.12,e);}
+   vec3 ic=vec3(.34,.42,.47)*(.6+.6*vn(p.xz*6.))*alit(p,vec3(0,1,0),-d,.3);c=mix(c,ic,max(sk*.75,fl));
+  }else{float e=sc>2.5?.025+.0012*t:.03+.0025*t;vec2 x=vec2(e,0.);float h0=snowH(p.xz);vec3 n=normalize(vec3(h0-snowH(p.xz+x),e,h0-snowH(p.xz+x.yx))+vec3((vn(p.xz*23.)-.5),0.,(vn(p.xz*23.+9.)-.5))*e*.35/(1.+t*.1));
+   vec3 al=vec3(.66,.76,.90);if(sc>1.5&&sc<2.5){float g=vn(p.xz*.022),r1=abs(vn(p.xz*.019+g*2.)-.5),r2=abs(vn(p.xz*.047+7.)-.5);al*=.42+.75*g*ss(.2,.8,vn(p.xz*vec2(.045,.07)))+.5*vn(p.xz*vec2(.20,.42))*vn(p.xz*.11+3.);al=mix(al,vec3(.95),ss(.016,.0,r1)*.6);al=mix(al,vec3(.10,.15,.20),ss(.010,.0,r2)*.65*step(.4,g));}
+   float cut=ss(-.02,-.10,p.y)*ss(.5,.1,hd);if(cut>.01&&sc<1.5){vec2 g=vec2(ahole(p.xz+vec2(.12,0.))-hd,ahole(p.xz+vec2(0.,.12))-hd);n=normalize(mix(n,normalize(vec3(-g.x,.02,-g.y)),cut));}al=mix(al,vec3(.20,.38,.44)*(.55+.7*vn(vec2(p.x+p.z,p.y*9.)*2.3))*(1.-.5*ss(-.12,-.36,p.y)),cut);
+   if(rx<900.&&abs(p.x-rx)<26.){float r=ss(.3,.8,n.y);al=mix(vec3(.30,.46,.54),al,r);}
+   float tr=ss(6.,1.,hd)*vn(p.xz*3.1)*ss(.4,.7,vn(p.xz*.7));if(sc<1.5)al*=1.-.42*tr;
+   al=mix(al,vec3(.40,.015,.025),ss(1.,.55,length(p.xz-red.xy)/max(red.z,.01)+.5*(vn(p.xz*.5)-.5))*step(.01,red.z)*.9);
+   float sp=step(.9965,h1(dot(floor(p.xz*38.),vec2(1.,57.))))*ss(14.,3.,t);c=al*alit(p,n,-d,.05+sp*7.);if(sc>2.5){vec2 a1=(p.xz-vec2(-33.7,6.4))/vec2(.62,.45),a2=(p.xz-vec2(-35.5,8.4))/vec2(.62,.45),a3=(p.xz-vec2(-33.6,13.7))/vec2(2.3,.75);c*=(1.-.7*exp(-dot(a1,a1)))*(1.-.7*exp(-dot(a2,a2)))*(1.-.65*exp(-dot(a3,a3)));}c+=WARM*M.w*(sc>1.5?.60:.0)*(.35+.65*vn(p.xz*.4))*al;c+=vec3(.10,.30,.34)*cut*.03*(1.+20.*dawn);
+   if(shoal.w>0.){vec2 z=(p.xz-shoal.xy)/vec2(shoal.z,shoal.z*.86);c+=vec3(.020,.045,.040)*shoal.w*ss(1.05,.7,length(z)+.25*(vn(p.xz*.06)-.5))*(.4+vn(p.xz*.2));}}
+  c=afog(c,t,d);}
+ else{c=asky(d);t=far;}
+ O=vec4(c,t);float z=max(t*dot(d,cz),.1);gl_FragDepth=hit?clamp(1.-.08/z,0.,.999999):.999999;}
+</script>
+<script id="avol" type="x">
+in vec2 uv;out vec4 O;uniform sampler2D SD;
+void main(){vec2 q=(uv*2.-1.)*vec2(res.x/res.y,1.)*tanF;vec3 d=normalize(cz+cx*q.x+cy*q.y);float R=sc<1.5?34.:sc<2.5?700.:150.;float D=min(texture(SD,uv).w,R),t0=sc>1.5&&sc<2.5?60.:.5;
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+seed*.61803);vec3 s=vec3(0.);float k=log(max(D,t0*1.1)/t0);
+ if(sc<1.5||sc>2.5)for(int i=0;i<18;i++){float a=t0*exp(k*(float(i)+j)/18.),dt=a*k/18.;vec3 p=eye+d*a;float w=vn(vec2(p.x*.5-T*2.6,p.z*1.3+p.y*2.))*vn(vec2(p.x*.13-T*1.1,p.z*.4+7.));float den=.010+.30*w*exp(-max(p.y,0.)*1.5)+.05*w*exp(-max(p.y,0.)*.25);
+  vec3 li=amb(vec3(0,1,0))*.6;for(int m=0;m<4;m++)if(AL[m].w>0.){vec3 L=AL[m].xyz-p;float d2=dot(L,L);li+=WARM*AL[m].w/(1.2+d2)*.16*(m==0&&sc<1.5?.3+.7*shade(p):1.);}
+  for(int m=0;m<2;m++)if(SL[m].w>0.)li+=COOL*spot(m,p)*.055;s+=li*den*dt;}
+ // breath: puffs that rise and drift, solved without steps
+ for(int i=0;i<3;i++){float ag=PL[i].w;if(ag>0.&&ag<9.){vec3 c=PL[i].xyz+vec3(.35*ag,1.1+1.25*(1.-exp(-ag*1.1)),.1*ag)*plS;float r=(.42+.36*ag)*plS;if(sc>2.5){c=PL[i].xyz+vec3(-9.*(1.-exp(-ag*.8)),1.+.5*ag,(float(i)-1.)*3.*(1.-exp(-ag)));r=3.+7.5*(1.-exp(-ag*.9));}vec3 o=eye-c;float b=dot(o,d),h=dot(o,o)-b*b;vec3 m=eye-d*b;h*=sc>2.5?1.+2.*step(c.y,m.y)*0.+1.6*abs(d.y):1.;if(-b>0.&&-b<D+r){float n=.45+1.1*vn(m.xy/plS*1.7+vec2(-T*.5,ag))*vn(m.zy/plS*3.1+ag);float f=exp(-h/(r*r)*1.6)*n*exp(-ag*.42)*ss(0.,.25,ag)*ss(-r,r,D+b);
+   vec3 li=amb(vec3(0,1,0))*1.6;for(int k2=0;k2<4;k2++)if(AL[k2].w>0.){vec3 L=AL[k2].xyz-m;li+=WARM*AL[k2].w/(2.+dot(L,L))*(.35+.8*pow(max(dot(d,normalize(L)),0.),3.));}if(sc>1.5)li+=(WARM*.10+COOL*.05)*(1.+dawn*4.);if(sc>2.5)li+=COOL*(spot(0,m)+spot(1,m))*.5;s+=li*f*(sc>1.5&&sc<2.5?3.2:1.1);}}}
+ // glare round each lamp
+ for(int i=0;i<4;i++)if(AL[i].w>0.){vec3 o=AL[i].xyz-eye;float b=dot(o,d);if(b>0.&&b<D+.6){float h=length(o-d*b);s+=WARM*min(AL[i].w,15.)*.0022/(.02+h*h*.5);}}
+ for(int i=0;i<2;i++)if(SL[i].w>0.){vec3 o=SL[i].xyz-eye;float b=dot(o,d);if(b>0.&&b<D+8.){float h=length(o-d*b)/b*60.,f=pow(max(dot(-normalize(o),SQ[i].xyz),0.),24.);s+=COOL*SL[i].w*(.004+.040*f)/(.08+h*h);}}
+ O=vec4(s,1.);}
+</script>
+<script id="prv" type="x">
+layout(location=0) in vec4 a;layout(location=1) in vec3 n;uniform vec3 pp,ps,pr;uniform float shadow;out vec3 rp,wn,wp;out float kd;
+vec3 R(vec3 v){float c=cos(pr.z),s=sin(pr.z);v=vec3(v.x*c-v.y*s,v.x*s+v.y*c,v.z);c=cos(pr.x);s=sin(pr.x);v=vec3(v.x,v.y*c-v.z*s,v.y*s+v.z*c);c=cos(pr.y);s=sin(pr.y);return vec3(v.x*c+v.z*s,v.y,v.z*c-v.x*s);}
+void main(){kd=a.w;rp=a.xyz*ps;wp=pp+R(rp);wn=R(n/ps);if(shadow>.5){vec3 q=wp-lamp;float w=max(-q.y,.1);gl_Position=vec4(q.x/tanS,q.z/tanS,(w/60.*2.-1.)*w,w);}else{vec3 q=wp-eye;float z=dot(q,cz);gl_Position=vec4(dot(q,cx)/tanF*res.y/res.x,dot(q,cy)/tanF,z-.16,z);}}
+</script>
+<script id="prf" type="x">
+in vec3 rp,wn,wp;in float kd;out vec4 O;uniform float shadow,air;
+void main(){if(shadow>.5){O=vec4(1);return;}vec3 N=normalize(wn),V=normalize(eye-wp);float t=length(eye-wp);vec3 al=vec3(.035,.04,.05),em=vec3(0.);float gl=.05;
+ if(kd<10.5){al=vec3(.020,.024,.034)*(.7+.6*vn(rp.xy*9.));if(rp.y>.95&&rp.y<1.02)al*=2.5;}else if(kd<11.5)al=vec3(.16,.13,.10);else if(kd<12.5){al=vec3(.05);gl=.5;}else if(kd<13.5){em=WARM*(air>.5?26.:0.)*step(.01,AL[0].w);}
+ else if(kd<14.5){al=mix(vec3(.33,.46,.50),vec3(.70,.76,.80),ss(.3,.9,N.y))*(.6+.6*vn(rp.xz*1.3+rp.y*2.));gl=.4;N=normalize(N+(vec3(vn(rp.zy*3.),vn(rp.xz*3.),vn(rp.xy*3.))-.5)*.2);}
+ else if(kd<15.5){al=mix(vec3(.10,.018,.014),vec3(.034,.043,.054),ss(2.2,2.5,rp.y));al*=.7+.6*vn(rp.xy*vec2(.5,.09));al=mix(al,vec3(.16,.15,.14),ss(.35,.25,abs(rp.y-2.3)));al=mix(al,vec3(.42,.41,.38),ss(.05,.0,abs(rp.y-11.6)-.22));al*=1.-.35*ss(.06,.02,abs(fract(rp.y/2.4)-.5))-.3*ss(.03,.01,abs(fract(rp.x/6.)-.5));al=mix(al,vec3(.10,.05,.03),ss(.62,.8,vn(rp.xy*vec2(.9,.12)+4.))*.6);gl=.25;}
+ else if(kd<16.5){al=vec3(.32,.31,.28)*(.8+.3*vn(rp.zy*.7));float w=max(abs(N.x),0.)>.5?rp.z:rp.x;vec2 g=vec2(fract(w/1.7)-.5,fract((rp.y-13.4)/2.9)-.52);float on=step(.35,h1(floor(w/1.7)*3.1+floor((rp.y-13.4)/2.9)*17.));if(abs(N.y)<.5){float wi=ss(.30,.25,abs(g.x))*ss(.17,.13,abs(g.y));al=mix(al,vec3(.02),wi);em=vec3(1.,.72,.36)*1.1*wi*on*(1.-.6*dawn);}}
+ else if(kd<17.5){al=vec3(.40,.10,.02);gl=.4;}
+ vec3 c;if(air>.5){c=al*alit(wp,N,V,gl)+em;float rim=pow(1.-max(dot(N,V),0.),3.);c+=asky(vec3(N.x,.05,N.z))*rim*.5+WARM*rim*.0;c=afog(c,t,-V);}
+ else{vec2 q=cross_(wp);c=al*(gold(wp,.12)*(.35+.65*max(dot(N,normalize(lamp-wp)),0.))*(N.y>.4?shade(wp+N*.12):.22)*2.4+sky(wp)+vec3(.012,.040,.060));c=fog(c,t,-V);}
+ O=vec4(c,t);}
+</script>
+<script id="spv" type="x">
+out vec4 pc;uniform vec2 lens;uniform sampler2D SD;void main(){float i=float(gl_VertexID);vec3 r=vec3(hu(i,1.),hu(i,2.),hu(i,3.));vec3 b=sc>2.5?vec3(60.,22.,60.):vec3(18.,7.,18.);vec3 p=r*b+vec3(T*(sc>2.5?7.:3.4)*(.7+.6*r.y),-T*.7*(.5+r.x),T*.5)+sin(vec3(T*1.3+i,T*.9+i*1.7,T+i*.6))*.18;vec3 o=eye+cz*b.x*.35;p=mod(p-o+b*.5,b)-b*.5+o;
+ vec3 q=p-eye;float z=dot(q,cz);float px=.0065*(sc>2.5?2.:1.)/max(z,.05)/tanF*res.y,s=clamp(px,1.3,res.y*.012);float a=min(1.,px*px/1.7)*ss(.3,1.2,z)*min(1.,pow(s/max(px,.01),2.))*step(-.2,p.y);vec3 li=amb(vec3(0,1,0))*1.5;for(int m=0;m<4;m++)if(AL[m].w>0.){vec3 L=AL[m].xyz-p;li+=WARM*AL[m].w/(1.+dot(L,L))*.9;}for(int m=0;m<2;m++)if(SL[m].w>0.)li+=COOL*spot(m,p)*.9;
+ // drawn half size after the lens: near flakes open into soft discs
+ vec2 sp=vec2(dot(q,cx)/tanF*res.y/res.x,dot(q,cy)/tanF)/max(z,.1);float cc=min(lens.y*abs(1.-lens.x/max(z,.3))*1.1,res.y*.035),s2=s*.5+cc*1.7;a*=pow(max(s*.5,1.)/s2,sc<1.5?1.05:1.5);float dz=textureLod(SD,sp*.5+.5,0.).w;if(dz>.5&&dz<length(q))a=0.;
+ pc=vec4(li*a*(sc<1.5?.48:1.3),s2);gl_PointSize=s2+1.;gl_Position=z>.1&&a>0.?vec4(sp,0.,1.):vec4(9,9,9,1);}
+</script>
+<script id="bgv" type="x">
+out vec2 uv;void main(){vec2 p=vec2(gl_VertexID%2,gl_VertexID/2)*4.-1.;uv=p*.5+.5;gl_Position=vec4(p,0,1);}
+</script>
+<script id="bg" type="x">
+in vec2 uv;out vec4 O;
+vec3 iceN(vec2 p){vec2 e=vec2(.05,0.);return normalize(vec3(under(p+e)-under(p-e),-.1*1.0,under(p+e.yx)-under(p-e.yx)));}
+void main(){vec2 q=(uv*2.-1.)*vec2(res.x/res.y,1.)*tanF;vec3 d=normalize(cz+cx*q.x+cy*q.y);float far=140.,t=far;vec3 c=deep(d);
+ if(d.y>.012){float a=(-1.1-eye.y)/d.y,b=(-eye.y)/d.y;a=max(a,0.);if(a<120.){
+  float hit=-1.,pt=a;for(int i=1;i<=18;i++){float s=mix(a,b,float(i)/18.);vec3 p=eye+d*s;if(hit<0.){if(p.y>-under(p.xz)&&hole(p.xz)>0.)hit=s;else pt=s;}}
+  if(hit>0.){float lo=pt,hi=hit;for(int i=0;i<6;i++){float m=(lo+hi)*.5;vec3 p=eye+d*m;if(p.y>-under(p.xz)&&hole(p.xz)>0.)hi=m;else lo=m;}t=hi;vec3 p=eye+d*t;float hd=hole(p.xz),r=length(p.xz-lamp.xz),lod=1./(1.+t*.05);
+   float wall=ss(.10,.02,hd)*ss(.03,.10,p.y+under(p.xz));vec3 n=iceN(p.xz);n=normalize(mix(vec3(0,-1,0),n,lod));
+   vec2 g=vec2(hole(p.xz+vec2(.05,0.))-hd,hole(p.xz+vec2(0.,.05))-hd);if(wall>.5)n=normalize(vec3(-g.x,-.03,-g.y));
+   // daylight and lamplight that soak through the ice
+   float snow=vn(p.xz*.13+20.)*.6+vn(p.xz*.45)*.4,thin=ss(.95,.45,under(p.xz)),br=vn(p.xz*vec2(5.,6.))*.5+vn(p.xz*13.)*.5;
+   vec3 body=mix(vec3(.018,.085,.120),vec3(.06,.20,.235),thin)*(.25+.95*ss(.30,.75,snow));
+   c=body*(.10+.55*dawn)*(.55+.7*br*lod);c+=body*.35*sky(p-vec3(0,.3,0));
+   vec3 soak=vec3(1.,.36,.09)*exp(-.36*r)*.55+vec3(1.,.58,.22)*exp(-.80*r)*3.2;c+=soak*LP*(.05+.16*ss(.3,.8,snow)+.12*thin)*(.55+.7*br);
+   // light that leaves the water and strikes the underside again
+   float up=clamp(-n.y*.35+.65*dot(n,normalize(vec3(lamp.x,-7.,lamp.z)-p)),0.,1.);c+=GOLD*LP*.055*up*exp(-.15*r)*(.4+thin);
+   // cracks
+   float k=abs(vn(p.xz*.33+31.)-.5)+.02*vn(p.xz*4.);c+=(vec3(.10,.24,.28)*(.05+dawn*.6)+GOLD*LP*.35*exp(-.22*r))*ss(.010*(1.+t*.05),.0,k)*lod*.8;
+   // sawn walls
+   if(wall>.01){float st=mix(.8,.45+.8*vn(vec2((p.x+p.z)*13.,p.y*1.5)),lod)*(.75+.5*vn(vec2((p.x-p.z)*2.,p.y*7.)));vec3 L=normalize(lamp-p);vec3 wl=vec3(.55,.66,.60)*(sky(p)*2.6+GOLD*LP*1.7*(.25+max(dot(n,L),0.))*exp(-r*r*.045))*st;c=mix(c,wl,wall);}
+   // air caught against the ice, like mercury
+   float ar=vn(p.xz*.9+3.)*.6+vn(p.xz*2.7)*.4,pool=ss(.715,.745,ar)*ss(.2,.5,hd)*(1.-wall);if(pool>.0){float rim=ss(.79,.73,ar);vec3 nn=normalize(vec3((vn(p.xz*2.+T*.1)-.5)*.7,-1.,(vn(p.xz*2.+9.+T*.1)-.5)*.25)+n*rim*.8);vec3 rd=reflect(d,nn);float fr=.25+.75*pow(1.-abs(dot(d,nn)),2.);vec3 m=deep(rd)*2.+GOLD*LP*(.34*pow(max(dot(rd,normalize(vec3(lamp.x,-5.,lamp.z)-p)),0.),10.)+.05)*exp(-.06*r)+sky(p)*.35*rim;c=mix(c,m*fr+c*.2,pool*.85);}
+   if(cut.x>-.5){vec2 w=saw(p.xz);float on=step(w.y,cut.y);c+=vec3(1.,.70,.36)*cut.z*(on*(5.*ss(.07,.02,w.x)+.55*exp(-w.x*3.2))+(1.-on)*ss(.05,.015,w.x)*.10*step(.4,fract(w.y*46.)));c+=vec3(1.,.8,.5)*cut.w*step(w.x,1.5)*exp(-abs(w.y-cut.y)*70.)*exp(-w.x*2.)*7.;}
+  }else{ // the water's surface inside an opening
+   t=b;vec3 p=eye+d*t;float at=1./(1.+t*.09);vec2 w=vec2(0.);float sea=xe*ss(1.,9.,p.x-XE);for(int i=0;i<5;i++){if(i>2&&sea<.01)break;float f=(1.3-.55*sea)*pow(2.1,float(i));vec2 o=vec2(T*.35,-T*.28)*(1.+float(i)*.4);w+=(vec2(vn(p.xz*f+o),vn(p.xz*f+o+17.))-.5)*(.20+.26*sea)*pow(.62+.1*sea,float(i));}
+   vec2 rv=p.xz-rip.xy;float rl=length(rv),ra=T-rip.z;if(ra<7.&&ra>0.)w+=rv/max(rl,.2)*sin(rl*5.-ra*9.)*.55*exp(-ra*.55-abs(rl-ra*1.7)*.8);
+   vec3 n=normalize(vec3(w.x,-1.,w.y)*1.);n=normalize(vec3(w.x*at*1.6,-1.,w.y*at*1.6));vec3 o=refract(d,n,1.33);
+   if(dot(o,o)<.1){vec3 rd=reflect(d,n);c=deep(rd)*1.5+GOLD*LP*.30*pow(max(dot(rd,normalize(vec3(lamp.x,-6.,lamp.z)-p)),0.),5.)*exp(-.03*t)+sky(p-vec3(0,2.,0))*.20;}
+   else{float u=max(o.y,0.);c=mix(vec3(.30,.40,.52),vec3(.055,.13,.26),pow(u,.5))*dawn*1.7+vec3(.003,.006,.012);c+=vec3(1.,.50,.22)*dawn*(.9+1.6*sea)*pow(max(o.x,0.),6.-3.5*sea)*(1.-u);c*=1.+.55*sea*(vn(o.xz*2.2/(.25+u)+3.)-.35);c+=vec3(1.,.78,.55)*dawn*sea*2.2*pow(max(dot(normalize(o),normalize(vec3(.90,.30,.25))),0.),60.);
+    vec3 L=lamp*vec3(1,.55,1)-p;float lt=dot(L,o),md=length(L-o*lt);c+=GOLD*LP*(3.2*exp(-md*md*5.)+.55*exp(-md*1.1)+.10*exp(-md*.3));
+    // the one who holds the lamp
+    vec3 m=vec3(lamp.x-1.3,0.,-2.7)-p;float s=(-2.9-p.z)/min(o.z,-.001);vec3 h=p+o*s;vec2 e=h.xy-vec2(lamp.x-.9,0.);if(o.z<-.02){float bd=length(vec2(e.x,max(abs(e.y-.75)-.42,0.)))-.34,hd2=length(e-vec2(0.,1.62))-.21,ar=length(e-vec2(.5,1.25)-clamp(dot(e-vec2(.5,1.25),vec2(.75,.45))/.765,-.6,.6)*vec2(.75,.45))-.10;float man=min(min(bd,hd2),ar);c*=1.-.93*ss(.05,-.05,man);}}
+   // near the edge of the window the sea turns to a mirror, little by little
+   if(sea>.01&&dot(o,o)>.1){vec3 rd=reflect(d,n);float F=pow(1.-clamp(dot(o,-n),0.,1.),2.6);c=mix(c,deep(rd)*1.5+vec3(.10,.24,.36)*dawn,F*sea);}else if(sea>.01)c=mix(c,deep(reflect(d,n))*1.5+vec3(.10,.24,.36)*dawn,sea);
+   // light gathered into moving lines by the waves
+   if(sea>.01){vec2 a=p.xz*.55+w*1.6,b2=p.xz*1.25-w*1.2;float l1=1.-abs(2.*vn(a+vec2(T*.22,T*.1))-1.),l2=1.-abs(2.*vn(b2-vec2(T*.2,-T*.27)+9.)-1.),l3=1.-abs(2.*vn(p.xz*2.9+w*2.+vec2(-T*.4,T*.3))-1.);float net=pow(l1*l2,2.2)*1.5+pow(l2*l3,3.)*1.1;c=c*(1.-.38*sea)+vec3(.75,.92,1.)*dawn*sea*net*.62*at;}
+   float ed=ss(-.35,.0,hole(p.xz));c+=(sky(p)*.35+GOLD*LP*.35*exp(-.35*length(p.xz-lamp.xz)))*ed*vn(p.xz*7.+T*.3);
+  }
+  c=fog(c,t,d);}}
+ O=vec4(c,min(t,far));gl_FragDepth=d.y>.012&&t<far?clamp(1.-.08/(t*dot(d,cz)),0.,.99999):.99999;}
+</script>
+<script id="whv" type="x">
+layout(location=0) in vec4 a;layout(location=1) in vec3 n;uniform highp sampler2D SP;uniform float who,LEN,shadow,siz;uniform vec2 fl;out vec3 rp,wn,wp;out float kd;
+void main(){vec3 r=a.xyz,m=n;kd=a.w;
+ if(a.w>1.5){float sd=a.w<2.5?1.:-1.,an=(a.w<2.5?fl.x:fl.y);vec2 q=r.yz-vec2(sd*.55,-.36);float c=cos(an*sd),s=sin(an*sd);r.yz=vec2(sd*.55,-.36)+vec2(q.x*c-q.y*s,q.x*s+q.y*c);m.yz=vec2(m.y*c-m.z*s,m.y*s+m.z*c);}
+ float LN=LEN*siz;r*=siz;float j=clamp(r.x/LN,0.,1.)*31.;int i=int(min(floor(j),30.));float f=j-float(i);int w=int(who)*2;vec3 P0=texelFetch(SP,ivec2(i,w),0).xyz,P1=texelFetch(SP,ivec2(i+1,w),0).xyz;vec3 Pm=texelFetch(SP,ivec2(max(i-1,0),w),0).xyz,Pn=texelFetch(SP,ivec2(min(i+2,31),w),0).xyz;
+ vec3 P=mix(P0,P1,f),B=normalize(mix(P1-Pm,Pn-P0,f));vec3 S=normalize(mix(texelFetch(SP,ivec2(i,w+1),0).xyz,texelFetch(SP,ivec2(i+1,w+1),0).xyz,f));S=normalize(S-B*dot(S,B));vec3 U=cross(S,B);
+ P+=B*(r.x-clamp(r.x,0.,LN));wp=P+S*r.y+U*r.z;wn=B*m.x+S*m.y+U*m.z;rp=a.xyz;
+ if(shadow>.5){vec3 q=wp-lamp;float w2=max(-q.y,.1);gl_Position=vec4(q.x/tanS,q.z/tanS,(w2/60.*2.-1.)*w2,w2);}
+ else{vec3 q=wp-eye;float z=dot(q,cz);gl_Position=vec4(dot(q,cx)/tanF*res.y/res.x,dot(q,cy)/tanF,z-.16,z);}}
+</script>
+<script id="whf" type="x">
+in vec3 rp,wn,wp;in float kd;out vec4 O;uniform float shadow,who,air;
+float sk(vec2 p){return vn(p)*.55+vn(p*2.3+5.)*.28+vn(p*5.1)*.17;}
+// two views of the skin, from above and from the side, blended by the shape
+float two(float f,float o,float w){float sd=rp.y>0.?13.:71.;return mix(sk(rp.xz*f+sd+o+who*7.),sk(rp.xy*f+o+who*7.),w);}
+// barnacles: small cones in clusters
+vec2 barn(vec2 p){vec2 i=floor(p),f=p-i;float d=1.,id=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),o=vec2(h1(dot(i+g,vec2(1.,57.3))),h1(dot(i+g,vec2(41.7,3.1))));float r=.22+.25*o.x,e=length(g+o*.8+.1-f)/r;if(e<d){d=e;id=o.y;}}return vec2(d,id);}
+void main(){if(shadow>.5){O=vec4(1);return;}
+ vec3 N=normalize(wn),V=normalize(eye-wp);if(dot(N,V)<-.2)N=-N;float t=length(eye-wp),lod=1./(1.+t*.07);
+ vec3 N0=N;float eyeb=0.;float w=ss(.35,.75,abs(N.y));float s=rp.x/9.,bodyk=kd<.5?1.:0.;
+ float a=two(.9,0.,w),b=two(3.4,9.,w),c=two(11.,4.,w);
+ vec3 al=mix(vec3(.030,.036,.042),vec3(.105,.115,.120),ss(.38,.68,a));al=mix(al,vec3(.36,.37,.35),ss(.60,.72,b)*ss(.42,.62,a)*.75);al*=.55+.9*c;float fine=mix(sk(rp.xy*31.),sk(rp.xz*31.),w);al*=.7+.6*mix(.5,fine,lod);
+ // scratches run along the body
+ float scr=ss(.80,.86,vn(vec2(rp.x*.8,rp.z*17.+rp.y*13.)))*ss(.45,.6,a);al+=scr*.10;
+ float h=b*.6+c*.75+fine*.35;
+ if(kd<.5){float ym=-.03-.30*ss(.02,.20,s)-.10*ss(.12,.19,s);float mo=ss(.022,.006,abs(rp.z-ym))*ss(.205,.19,s);al*=1.-.85*mo;h-=mo*.8;
+  float gr=abs(abs(rp.y)-.09-.05*s);float th=ss(.014,.004,gr)*ss(.06,.09,s)*ss(.25,.2,s)*ss(-.2,-.35,rp.z);al*=1.-.6*th;h-=th*.5;
+  vec2 e=vec2(rp.x-1.86,rp.z+.33);float er=length(e*vec2(.8,1.));float lid=ss(.16,.07,er);al=mix(al,al*.55,lid*ss(.3,.7,sin(er*110.)*.5+.5));float eb=ss(.052,.044,er);eyeb=eb;al*=1.-.93*eb;h+=eb*(.4+1.4*sqrt(max(0.,1.-er*er/.0028)));h+=ss(.11,.06,er)*.5;
+  // the two blowholes on their mound
+  if(rp.z>0.){vec2 bh=vec2((rp.x-1.40-.35*(abs(rp.y)-.09))/.12,(abs(rp.y)-.085)/.034);float bo=ss(1.3,.7,length(bh));al*=1.-.92*bo;h-=bo*.7;h+=.5*ss(2.3,1.3,length(bh))*(1.-bo);}
+  // folds where the body bends
+  h+=.10*sin(rp.x*26.+3.*a)*ss(.55,.9,s);}
+ float cl=ss(.60,.70,two(1.3,33.,w))*(kd<.5?.55+.9*ss(.32,.05,s)+.25*ss(.2,.6,rp.z):.45)+ss(.05,.0,abs(s-.03))*.25;vec2 bp=mix(rp.xz,rp.xy,step(.5,w))*21.;float er0=length(vec2(rp.x-1.86,rp.z+.33));cl*=ss(.16,.34,er0);vec2 bn=barn(bp);float bk=step(.60+.30*bn.y,cl+.25*c)*ss(1.,.75,bn.x)*ss(26.,12.,t);
+ vec3 bc=mix(vec3(.25,.24,.205),vec3(.24,.13,.05),step(.72,bn.y))*(.45+.55*ss(.15,.45,bn.x));al=mix(al,bc,bk);h+=bk*(1.-bn.x)*2.;
+ vec3 dx=dFdx(wp),dy=dFdy(wp);float hx=dFdx(h),hy=dFdy(h);{float hl=abs(hx)+abs(hy),hm=.5*ss(.30,.12,abs(w-.5))+(1.-ss(.30,.12,abs(w-.5)))*9.;if(hl>hm){hx*=hm*.3/hl;hy*=hm*.3/hl;}}vec3 r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 gd=sign(det)*(hx*r1+hy*r2);N=normalize(abs(det)*N-gd*.022*lod);
+ if(air>.5){float wet=ss(.3,.7,c);vec3 q2=al*(2.7-2.1*dawn)*alit(wp,N,V,0.)+alit(wp,N,V,1.)*vec3(.0);q2+=(alit(wp,N,V,2.6)-alit(wp,N,V,0.))*(.35+.65*wet);// water still running off it: a thin clear coat, and rivulets that slide down
+  {float rv=0.;for(int i=0;i<3;i++){float f=float(i);vec2 u=vec2(rp.x*(5.+3.*f)+vn(vec2(rp.y*6.+rp.z*6.,rp.x*2.+f*9.))*.9,0.);float id=floor(u.x),xx=abs(fract(u.x)-.5);float hd2=fract(h1(id+f*31.)+T*(.10+.12*h1(id+7.*f)));float yy=fract((wp.y+3.)*.45+h1(id*3.+f));rv+=ss(.12,.02,xx)*ss(.0,.25,fract(yy+hd2))*step(.45,h1(id*1.7+f*5.));}vec3 Nc=normalize(mix(N0,N,.18+.5*min(rv,1.)));for(int i=0;i<4;i++)if(AL[i].w>0.){vec3 L=AL[i].xyz-wp;float d2=dot(L,L);L/=sqrt(d2);float nh=max(dot(Nc,normalize(L+V)),0.);q2+=WARM*AL[i].w/(1.+d2)*(pow(nh,240.)*2.6+pow(nh,30.)*.10+min(rv,1.)*pow(nh,90.)*1.4)*(i==0?.15+.85*shade(wp+N0*.05):1.);}}
+  q2+=asky(reflect(-V,N)*vec3(1.,sign(reflect(-V,N).y),1.))*(.04+.6*pow(1.-max(dot(N,V),0.),4.));O=vec4(afog(q2,t,-V),t);return;}
+ // lamp light through the opening, broken up by the moving water
+ vec3 L=lamp-wp;float ld=length(L);L/=ld;vec2 q=cross_(wp);float sh=0.;for(int i=0;i<5;i++){float an=float(i)*2.4;vec3 o=vec3(cos(an),0.,sin(an))*.05*sqrt(float(i));sh+=shade(wp+N*.06+o);}sh*=.2;
+ float ca=1.-abs(2.*vn(q*2.3+vec2(T*.45,T*.2))-1.),cb=1.-abs(2.*vn(q*3.1-vec2(T*.3,-T*.4)+9.)-1.);float cau=.45+2.2*pow(ca*cb,3.);
+ vec3 g=gold(wp,.12+.05*max(-wp.y,0.));float nl=max(dot(N,L),0.);vec3 H=normalize(L+V);
+ al*=2.1;vec3 col=al*g*(nl*.85+.15*max(nl,.0))*sh*cau*3.2;float bk2=pow(1.-abs(dot(N,V)),2.5);col+=GOLD*LP*bk2*.16*exp(-.085*length(wp.xz-lamp.xz))*(.4+.6*sh)*(.35+max(0.,dot(-V,normalize(lamp*vec3(1.,-.6,1.)-wp))));col+=g*sh*cau*pow(max(dot(N,H),0.),38.)*.28*nl;
+ col+=al*GOLD*LP*(.5+.5*N.y)*.085*exp(-.085*ld);                       // light scattered by the water around the beam
+ col+=al*(sky(wp)*(.55+.45*N.y)*1.2+min(.12+LP,1.)*vec3(.016,.056,.082)*(.35+.65*(.5+.5*N.y))*(.55+1.3*dawn));
+ col+=(deep(reflect(-V,N))*1.4+g*.12)*pow(1.-max(dot(N,V),0.),3.5);
+ // the eye is a small dark mirror, and the opening is in it
+ if(eyeb>.02){vec3 r3=reflect(-V,N);vec3 ec=vec3(.0015)+deep(r3)*.35;if(r3.y>.03){vec3 h3=wp+r3*(-wp.y/r3.y);ec+=(GOLD*LP*2.2*exp(-.10*length(h3.xz-lamp.xz))+vec3(.2,.35,.5)*dawn)*ss(1.6,-.2,hole(h3.xz));}col=mix(col,ec*.8,eyeb);}
+ if(kd<.5){vec2 g2=vec2(rp.x-1.853,rp.z+.316);col+=(GOLD*LP*.5+vec3(.2,.35,.5)*(.15+dawn))*ss(.007,.003,length(g2));}
+ vec3 rd=-V;O=vec4(fog(col,t,rd),t);}
+</script>
+<script id="ptv" type="x">
+out vec4 pc;uniform float cnt;
+void main(){float i=float(gl_VertexID);vec3 r=vec3(hu(i,1.),hu(i,2.),hu(i,3.));vec3 p;float sz=.007+.020*pow(hu(i,4.),4.);vec3 al=vec3(.9);float a=1.;
+ if(i<420.){float ag=T-rip.z,an=r.x*6.283,l=r.y;float top=-.05,dp=-(.3+2.6*r.z*r.z);float y=min(dp+max(ag-.2,0.)*(.35+.5*r.y),top);p=vec3(rip.x+cos(an)*(.3+1.5*l),y,rip.y+sin(an)*(.3+1.1*l));p.xz+=sin(vec2(T*2.+i,T*1.7+i*2.))*.05;a=ss(.0,.3,ag)*ss(6.,2.5,ag)*step(y,top-.02);sz=.006+.017*r.z*r.z;al=vec3(.8);}
+ else{vec3 b=vec3(26.,11.,26.);p=r*b+vec3(T*.05,-T*.035*(.5+r.x),0.)+sin(vec3(T*.3+i,T*.23+i*1.7,T*.27+i*.6))*.12;p=mod(p-eye+b*.5,b)-b*.5+eye;a=ss(-.45,-.8,p.y);}
+ vec3 q=p-eye;float z=dot(q,cz),d=length(q);float px=sz/max(z,.05)/tanF*res.y;float s=clamp(px,1.6,res.y*.022);a*=min(1.,px*px/(1.6*1.6))*ss(.35,1.4,z)*min(1.,pow(s/max(px,.01),2.));if(px>7.)a*=.28;
+ vec3 li=gold(p,.2+.06*max(-p.y,0.))*shade(p)*2.0+sky(p)*.35+vec3(.004,.010,.014);pc=vec4(li*al*a*exp(-d*EXT)*.8,s);gl_PointSize=s+1.;gl_Position=z>.1&&a>0.?vec4(dot(q,cx)/tanF*res.y/res.x,dot(q,cy)/tanF,z-.16,z):vec4(9,9,9,1);}
+</script>
+<script id="ptf" type="x">
+in vec4 pc;out vec4 O;void main(){float r=length(gl_PointCoord-.5)*2.;O=vec4(pc.xyz*ss(1.,.35,r)*(pc.w>7.?.8+.5*ss(.5,.9,r):1.),0.);}
+</script>
+<script id="vol" type="x">
+in vec2 uv;out vec4 O;uniform sampler2D SD;
+void main(){vec2 q=(uv*2.-1.)*vec2(res.x/res.y,1.)*tanF;vec3 d=normalize(cz+cx*q.x+cy*q.y);float D=min(texture(SD,uv).w,62.);if(d.y>0.)D=min(D,(-.35-eye.y)/d.y);
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+seed*.61803);vec3 s=vec3(0.);float t0=.6;float k=log(max(D,.7)/t0);
+ for(int i=0;i<16;i++){float a=t0*exp(k*(float(i)+j)/16.),dt=a*k/16.;vec3 p=eye+d*a;if(p.y<0.){vec2 c=cross_(p);float ray=vn(c*1.5+vec2(T*.16,-T*.11))*.6+vn(c*4.3-vec2(T*.2,T*.13))*.4;ray=.10+2.1*ss(.38,.78,ray);float mu=dot(d,normalize(lamp-p));float ph=.35+1.5*pow(max(mu,0.),5.);float sil=.7+.6*vn(p.xz*.5+p.y*.6+T*.05);
+   vec3 g=gold(p,.10+.045*-p.y)*shade(p)*ray*ph*sil;if(cut.x>-.5){vec2 w=saw(c);s+=vec3(1.,.55,.22)*cut.z*step(w.y,cut.y)*exp(-w.x*(5.-.35*min(-p.y,8.)))*exp(p.y*.16)*(.4+ray)*.16*exp(-a*.045)*dt;}float br=.35+1.3*ss(.32,.72,vn(p.xz*.55+T*.03)*.5+vn(p.xz*1.7-T*.06)*.5);vec3 b=sky(p)*br*(.10+.10*max(d.y,0.));s+=g*(.060+.13*exp(p.y*.8))*exp(-a*vec3(.040,.050,.055))*dt+b*.55*exp(-a*EXT)*dt;}}
+ O=vec4(s,1.);}
+</script>
+<script id="post" type="x">
+in vec2 uv;out vec4 O;uniform sampler2D a,b,c;uniform int mode;uniform vec2 px,lens;uniform float k,ex;uniform sampler2D dv,fl2;
+// how wide a point is smeared, in half-size pixels: lens = (distance in focus, aperture)
+float coc(float t){return min(lens.y*abs(1.-lens.x/max(t,.3)),11.);}
+vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ if(mode==0){vec3 n=vec3(0.),lo=vec3(1e3),hi=vec3(0.);for(int i=0;i<9;i++){vec3 z=texture(a,uv+px*(vec2(float(i%3),float(i/3))-1.)).xyz;n+=z;lo=min(lo,z);hi=max(hi,z);}n/=9.;vec3 h=clamp(texture(b,uv).xyz,lo*.7,hi*1.3);O=vec4(mix(h,n,k),1.);}
+ else if(mode==1){vec3 s=vec3(0.);for(int x=0;x<2;x++)for(int y=0;y<2;y++){vec3 z=texture(a,uv+(vec2(x,y)*2.-1.)*px).xyz;s+=z/(1.+max(z.x,z.y)*k);}O=vec4(s*.25,1.);}
+ else if(mode==2){vec3 s=vec3(0.);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)s+=texture(b,uv+vec2(x,y)*px).xyz*(x==0?2.:1.)*(y==0?2.:1.);O=vec4(texture(a,uv).xyz+s/16.,1.);}
+ else if(mode==4){vec4 m=texture(a,uv);float c0=coc(m.w),ang=1.57*h1(mod(gl_FragCoord.x+2.*gl_FragCoord.y,4.)*.31);vec3 s=vec3(0.);float w=0.,mc=0.;for(int i=0;i<40;i++){float r=sqrt((float(i)+.5)/40.)*11.,an=float(i)*2.39996+ang;vec4 z=texture(a,uv+px*r*vec2(cos(an),sin(an)));float cz=coc(z.w);if(z.w>m.w)cz=min(cz,c0*1.4);float g=ss(r-1.2,r+1.2,cz);s+=z.xyz/(1.+.06*max(z.x,z.y))*g;w+=g;mc+=g*cz;}
+  vec3 b0=m.xyz/(1.+.06*max(m.x,m.y));s=(s+b0*.15)/(w+.15);s/=max(1.-.06*max(s.x,s.y),.05);O=vec4(s,max(c0,mc/(w+.15)*ss(1.,9.,w)));}
+ else{vec2 q=uv-.5;vec2 e=q*dot(q,q)*.008;vec3 s=vec3(texture(a,uv+e).x,texture(a,uv).y,texture(a,uv-e).z);if(lens.y>0.){vec2 g=.75/vec2(textureSize(dv,0));vec4 d=.25*(texture(dv,uv+g)+texture(dv,uv-g)+texture(dv,uv+vec2(g.x,-g.y))+texture(dv,uv+vec2(-g.x,g.y)));s=mix(s,d.xyz,ss(.5,1.8,d.w));}s+=texture(fl2,uv).xyz;vec2 h=1./vec2(textureSize(c,0));vec3 z=vec3(0.);for(int i=0;i<10;i++){float t=float(i)*2.39996;z+=texture(c,uv+h*vec2(cos(t),sin(t))*2.2*sqrt((float(i)+.5)/10.)).xyz;}s+=z*.1;s+=texture(b,uv).xyz*.035;s*=ex*(1.-.85*dot(q,q));s=aces(s);s=pow(s,vec3(1./2.2));s+=(h1(dot(gl_FragCoord.xy,vec2(.0129,.0782))+seed*.017)-.5)*.022;O=vec4(s,1.);}}
+</script>
+<script src="sound.js"></script><script src="view.js"></script><script src="air.js"></script><script src="sound/sounds.js"></script><script src="story.js"></script></body></html>

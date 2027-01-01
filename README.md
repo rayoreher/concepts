@@ -14,6 +14,18 @@ This is a **vetrina**, a shop window. I use it to publish experiments in **inter
 
 These are experiments. Each true story says on its own page what is known and what was imagined. Kolmanskop has not yet been read by Nama, Herero and Owambo historians, and it says so too.
 
+Saved here, but not in the window yet:
+
+| Work | What it is | Tags |
+| --- | --- | --- |
+| [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
+| [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
+| [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
+| [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
+| [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
+
+The four Genoa works are kept as finished pages: each is one `index.html` with everything packed inside, not the files it was built from.
+
 ## How it is arranged
 
 One Nx workspace. Every work is an app, and so is the shop window.
@@ -70,6 +82,7 @@ GitHub then builds everything again, tests the whole site and puts it on GitHub 
 ## Credits
 
 - [three.js](https://threejs.org/), Copyright 2010-2023 Three.js Authors, MIT licence.
+- Map data in three of the Genoa walks: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
 - The photographs in the walk building kit are from Wikimedia Commons, under CC BY 4.0 and CC BY-SA 4.0. Authors and links: [credits.csv](apps/walk-kit/src/story/credits.csv).
 - The sounds and music in The Light Before were generated with ElevenLabs.
 - Someone is still awake uses the typeface Grenze, by Omnibus-Type, SIL Open Font License.

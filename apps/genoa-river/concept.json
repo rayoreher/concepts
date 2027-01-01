@@ -1,0 +1,8 @@
+{
+  "title": "Genoa: the river under the road",
+  "place": "The Bisagno, Genoa, 1821 to today",
+  "summary": "An open river with washerwomen and floods is given a roof, and then a road. Hold to see the water that still runs below.",
+  "length": "Stay a day in 1907, 1929 or today",
+  "tags": ["walk", "true-story", "history", "painted", "3d"],
+  "ready": "!document.getElementById('w')"
+}
