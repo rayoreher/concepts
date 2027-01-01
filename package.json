@@ -10,10 +10,12 @@
     "build": "node tools/check.mjs && nx run-many -t build && node tools/site.mjs",
     "test:site": "node tools/test.mjs --site",
     "preview": "node tools/serve.mjs dist 4300",
-    "release": "node tools/release.mjs"
+    "release": "node tools/release.mjs",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "nx": "24.2.1",
-    "playwright-core": "1.57.0"
+    "playwright-core": "1.57.0",
+    "wrangler": "4.177.0"
   }
 }

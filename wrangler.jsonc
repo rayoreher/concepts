@@ -1,0 +1,10 @@
+{
+  // The site is plain files: the built dist/ folder, served by a Cloudflare Worker with no code of its own.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "concepts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "assets": { "directory": "./dist" }
+}

@@ -2,8 +2,6 @@
 
 This is a **vetrina**, a shop window. I use it to publish experiments in **interactive storytelling for the web**: stories you walk through, zoom into, or put together by hand.
 
-**See it: https://rayoreher.github.io/concepts/**
-
 | Work | What it is | Tags |
 | --- | --- | --- |
 | [Kolmanskop: the swept street](apps/kolmanskop) | A diamond town in the Namib desert, from 1906 to today | walk through time, true story, history, painted, 3D |
@@ -52,7 +50,7 @@ You need Node 22.12 or newer.
 npm ci --ignore-scripts
 npx playwright-core install chromium --only-shell
 npm run build
-npm run preview        # http://127.0.0.1:4300/concepts/
+npm run preview        # http://127.0.0.1:4300/
 npm run check:full     # opens every app in a real browser
 npm run test:site      # opens the whole site and tries every tag
 ```
@@ -82,7 +80,9 @@ npm run release             # update the works already there
 git push origin main
 ```
 
-GitHub then builds everything again, tests the whole site and puts it on GitHub Pages. If a test fails, the old site stays. To go back, revert the commits you don't want and run `npm run release` again. `release.json` on the live site says which release and which commit it is.
+GitHub then builds everything again, tests the whole site and puts it on Cloudflare. If a test fails, the old site stays. To go back, revert the commits you don't want and run `npm run release` again. `release.json` on the live site says which release and which commit it is.
+
+The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only serves files. The release needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts, Edit, one account) and `CLOUDFLARE_ACCOUNT_ID`. Without them it builds and tests but puts nothing live. You can also do it by hand: `npm run build`, then `npm run deploy`. When the address is known, write it as `url` in `release/site.json`, so shared links show their picture.
 
 ## Credits
 

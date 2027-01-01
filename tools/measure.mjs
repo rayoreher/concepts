@@ -56,6 +56,6 @@ export async function measure(browser, root, c) {
 if (process.argv[1]?.endsWith('measure.mjs')) {
   const { chromium } = await import('playwright-core'), { serve } = await import('./serve.mjs'), { all } = await import('./concepts.mjs')
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
-  for (const id of process.argv.slice(2)) { const s = await serve(`build/${id}`), { r, over, seen } = await measure(b, `http://127.0.0.1:${s.port}/concepts/`, all().find(c => c.id === id)); console.log(id, JSON.stringify(r), `places ${seen}`, over.length ? '\n  ' + over.join('\n  ') : 'within limits'); s.close() }
+  for (const id of process.argv.slice(2)) { const s = await serve(`build/${id}`), { r, over, seen } = await measure(b, `http://127.0.0.1:${s.port}/`, all().find(c => c.id === id)); console.log(id, JSON.stringify(r), `places ${seen}`, over.length ? '\n  ' + over.join('\n  ') : 'within limits'); s.close() }
   await b.close()
 }
