@@ -11,18 +11,19 @@ vec2 sheet(float x,float y){float e=clamp(uTurn*1.5-.35*(1.-x/1.96)-.15*y,0.,1.)
 vec3 fold(vec3 p){float X=abs(p.x),s=p.x<0.?-1.:1.,h=p.z-dent(X);if(uOn<.5)return vec3(p.xy,dent(X)+mix(h,min(h,.005),uLie));h=mix(h,max(h*.2,.024),uLie);float y=clamp(p.y/uTall+.5,0.,1.);vec2 q=sheet(X,y),t=normalize(sheet(X+.01,y)-sheet(max(X-.01,0.),y));return vec3(q.x-s*t.y*h,p.y,q.y+s*t.x*h);}
 `
 export const LETTERS = {
-  vertex: FOLD + `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
-varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
-void main(){float s=how.y;float k=clamp((uRead*1.18-how.x)/.18,0.,1.);float e=k*k*(3.-2.*k),f=sin(k*3.14159);vec3 p=at;
+  vertex: FOLD + `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uKick,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
+varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed,vHit;
+// a chosen seal sends a wave of light over the words; only the spell itself (uCharge) moves them
+void main(){float wave=(length(at.xy-uSeal.xy)-(1.-uKick)*4.6)*1.5;vHit=exp(-wave*wave)*smoothstep(.02,.3,uKick);float s=how.y;float k=clamp((uRead*1.18-how.x)/.18,0.,1.);float e=k*k*(3.-2.*k),f=sin(k*3.14159);vec3 p=at;
 p.z+=.012+e*.13+f*(.28+.5*s);p.xy+=f*.11*vec2(sin(s*40.+uTime*1.3),cos(s*57.+uTime));p.y+=e*sin(uTime*.9+s*19.)*.005;
 float c=clamp(uCharge*1.9-s*.75,0.,1.);c=c*c*(3.-2.*c);vec2 d=p.xy-uSeal.xy;float a=c*(2.4+s*2.);d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*(1.-c);p.xy=uSeal.xy+d;p.z+=sin(c*3.14159)*.6;
 float r=f*(s-.5)*1.8+c*3.*(s-.5),z=size*(1.+f*.35)*(1.-c*.85);vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy*z;
 vec2 u=vec2(uv.x,1.-uv.y);float n=rune;if(k>.02&&k<.5)n=mod(rune+floor(s*26.)+floor(uTime*15.+s*9.),26.);vec2 sign=vec2(mod(n,uGrid.x),floor(n/uGrid.x))*uCell;vR=sign+vec2(clamp((u.x-.5)/thin+.5,.01,.99),u.y)*uCell;vL=letter+u*uCell;vK=k;vTone=how.z;vGo=c;vSeed=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(fold(p+vec3(q,0.)),1.);}`,
-  fragment: `uniform sampler2D uSheet;uniform vec3 uLight,uInk;uniform float uShow,uDim,uTime;varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
+  fragment: `uniform sampler2D uSheet;uniform vec3 uLight,uInk;uniform float uShow,uDim,uTime;varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed,vHit;
 void main(){float m=smoothstep(.3,.8,vK);float d0=mix(texture2D(uSheet,vR).r,texture2D(uSheet,vL).r,m),d=d0+.17*sin(m*3.14159);float w=max(fwidth(d)*.75,.012);float a=smoothstep(.5-w,.5+w,d);
 float hot=sin(clamp(vK*1.05,0.,1.)*3.14159),lit=smoothstep(.0,.22,vK);float g=pow(smoothstep(.03,.5,d0),2.2);
-vec3 pale=vTone>1.5?uLight*1.25+.06:mix(uLight,vec3(1.,.97,.92),.8)*vTone;vec3 c=mix(uInk,mix(pale,uLight*2.3,hot*.7),lit);c=mix(c,uLight*3.,vGo);
-float body=a*mix(.86,1.,lit);float halo=g*lit*(.1+hot*.6+vGo*1.2);float s=uShow*(1.-vGo*vGo*.9);gl_FragColor=vec4(c*body+uLight*halo,body)*s;}`
+vec3 pale=vTone>1.5?uLight*1.25+.06:mix(uLight,vec3(1.,.97,.92),.8)*vTone;vec3 c=mix(uInk,mix(pale,uLight*2.3,hot*.7),lit);c=mix(c,uLight*3.,vGo);c+=uLight*vHit*lit*1.3;
+float body=a*mix(.86,1.,lit);float halo=g*lit*(.1+hot*.6+vGo*1.2+vHit*.8);float s=uShow*(1.-vGo*vGo*.9);gl_FragColor=vec4(c*body+uLight*halo,body)*s;}`
 }
 export const SEAL = {
   vertex: FOLD + `uniform mat4 uLocal,uBook;varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*viewMatrix*uBook*vec4(fold((uLocal*vec4(position,1.)).xyz),1.);}`,

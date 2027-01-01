@@ -16,6 +16,7 @@
     { "kind": "bell", "id": "turn", "note": 293.7, "loud": 0.035, "fade": 2 },
     { "kind": "bell", "id": "touch", "note": 587.3, "loud": 0.014, "fade": 0.9 },
     { "kind": "thud", "id": "burst", "loud": 0.3 },
-    { "kind": "bell", "id": "crack", "note": 130.8, "loud": 0.09, "fade": 2.4 }
+    { "kind": "bell", "id": "crack", "note": 130.8, "loud": 0.09, "fade": 2.4 },
+    { "kind": "bell", "id": "tick", "note": 880, "loud": 0.008, "fade": 0.25 }
   ]
 }

@@ -3,8 +3,7 @@
 // All listeners and the only frame loop are here. The clock S.t says where the book is: 0 closed, 20 open, 55 read, 100 inside the story.
 import { value, between } from '../engine/values.js'
 import { player } from '../engine/sound.js'
-import { signSvg } from '../engine/sign.js'
-import { ownSigil } from './runes.js'
+import { ring } from './ring.js'
 import { orbs } from './orbs.js'
 import { scene } from './scene.js'
 const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
@@ -17,8 +16,8 @@ export async function open(works, tags, go, leave) {
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
   const place = () => { const p = scrollY / unit; if (p < Q.open) return { i: 0, f: 0, t: p / Q.open * OPEN }; const u = between(0, N - .001, (p - Q.open) / Q.page), i = Math.floor(u), f = u - i; return { i, f, t: Math.max(i ? FRESH : OPEN, OPEN + (REST - OPEN) * Math.min(1, f / Q.read)) } }
-  const marks = works.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = signSvg(w.sigil ?? ownSigil(w.title), 10, 10); b.ariaLabel = w.title; b.title = w.title; b.onclick = () => send('turn', i); $('marks').append(b); return b })
-  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [w.spell, w.place, w.summary, w.length].filter(Boolean).join(' '); $('enter').href = $('ahead').href = go(w); $('enter').ariaLabel = `Choose ${w.title}`; marks.forEach((b, i) => { b.ariaCurrent = i === at ? 'true' : null; b.dataset.far = Math.abs(i - between(3, N - 4, at)) > 5 ? 2 : Math.abs(i - between(3, N - 4, at)) > 3 ? 1 : 0 }); document.body.style.setProperty('--light', w.light ?? '#ffd08a') }
+  const dial = ring($('marks'), $('which'), works, D.ring, id => sound.hit(id), i => send('turn', i))
+  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [w.spell, w.place, w.summary, w.length].filter(Boolean).join(' '); $('enter').href = $('ahead').href = go(w); $('enter').ariaLabel = `Choose ${w.title}`; document.body.style.setProperty('--light', w.light ?? '#ffd08a') }
   const drop = () => { chosen = null; length() }
   const ways = O.ways.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w.name; b.onclick = () => send('way', i); $('ways').append(b); return b }), word = $('seek'); word.placeholder = DO.say.seek; word.ariaLabel = DO.say.seek
   let keys = 0, mouse = matchMedia('(hover:hover)').matches
@@ -54,7 +53,7 @@ export async function open(works, tags, go, leave) {
     const n = { ArrowDown: 1, ArrowUp: -1, ...(word.value ? {} : { ArrowRight: 1, ArrowLeft: -1 }) }[e.key]; if (n) { e.preventDefault(); O.turn(n) } else if (e.key === 'Enter' && free) { e.preventDefault(); O.act(); word.blur() } else if (e.key === 'Escape') { e.preventDefault(); send('up') } else if (letter && e.target !== word) word.focus({ preventScroll: true })
   })
   addEventListener('keydown', e => { if (O.on) return; if (e.key === 'ArrowRight') send('turn', at + 1); if (e.key === 'ArrowLeft') send('turn', at - 1); if (e.key === 'Escape' && chosen) { seek(chosen.y); drop() } })
-  let finger; addEventListener('touchstart', e => { finger = O.on ? null : [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true }); addEventListener('touchend', e => { if (!finger) return; const x = e.changedTouches[0].clientX - finger[0], y = e.changedTouches[0].clientY - finger[1]; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) send('turn', at + (x < 0 ? 1 : -1)) }, { passive: true })
+  let finger; addEventListener('touchstart', e => { finger = O.on || $('marks').contains(e.target) ? null : [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true }); addEventListener('touchend', e => { if (!finger) return; const x = e.changedTouches[0].clientX - finger[0], y = e.changedTouches[0].clientY - finger[1]; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) send('turn', at + (x < 0 ? 1 : -1)) }, { passive: true })
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') want = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2] }, { passive: true })
   document.addEventListener('visibilitychange', () => sound.rest(document.hidden)); addEventListener('pageshow', e => { if (e.persisted) send('back') }); addEventListener('pagehide', () => sound.rest(true))
 
@@ -70,13 +69,14 @@ export async function open(works, tags, go, leave) {
     if (turning) { const q = D.turn, u = turning.u += dt / q.seconds; turn = turning.way * between(.001, 1, u); if (u >= q.wake && since < 0) since = 0; if (u >= 1) turning = null } else if (lift > .004) { turn = lift; B.next(at + 1) }
     const V = n => value(K[n], S.t), by = between(0, 1, since / D.turn.read), ready = S.t > 47 && S.t < 60 && by > .8 && !turning
     near += toward((over && ready ? 1 : 0) - near, 7); pick += toward((chosen ? 1 : 0) - pick, 6); kick *= Math.exp(-dt * 2.6); spin += dt * (near * .35 + pick * 1.1 + kick * 5); lean = lean.map((l, i) => l + toward(want[i] - l, 3))
+    const ask = dial.frame(dt, at, lift, !turning && !gone, S.t >= 11 && !O.on && !gone); if (ask !== null) does.turn(ask)
     const orb = O.frame(dt, ms / 1000), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; B.draw({ ...seen, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin }, orb)
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
     // what the page says now
     if (orb?.enter >= 0 && !gone) { gone = true; at = orb.enter; B.page(at); tell(); sessionStorage.setItem(KEEP, works[at].id); sessionStorage.setItem(FROM, JSON.stringify(O.keep())); leave(go(works[at]), () => send('back')) }
     if (O.on) { const [hint, more, heard] = O.say(); if (told !== hint + heard) { told = hint + heard; document.body.dataset.stage = O.busy ? 'cast' : 'orbs'; $('hint').textContent = hint; $('more').textContent = more; $('said').textContent = heard; $('call').ariaLabel = 'Back to the book'; room() } if (O.busy !== (document.body.dataset.stage === 'cast')) told = ''; return }
     const W = D.words, stage = S.t < 11 ? 'open' : S.t > 62 ? 'cast' : chosen ? 'chosen' : ready ? 'rest' : 'read', say = stage + (at === N - 1)
-    if (told !== say) { told = say; document.body.dataset.stage = stage; $('call').ariaLabel = DO.say.call; $('hint').textContent = [W[stage]].flat().at(matchMedia('(hover:hover)').matches ? 0 : -1); $('more').textContent = stage === 'rest' ? (at === N - 1 ? W.last : W.turn) : stage === 'chosen' ? W.drop : '' }
+    if (told !== say) { told = say; document.body.dataset.stage = stage; $('call').ariaLabel = DO.say.call; $('hint').textContent = [W[stage]].flat().at(matchMedia('(hover:hover)').matches ? 0 : -1); $('more').textContent = stage === 'rest' ? (at === N - 1 ? $('marks').offsetParent ? W.again : W.last : W.turn) : stage === 'chosen' ? W.drop : '' }
     if (ready || chosen) { const [x, y, r] = B.where(); e0.style.cssText = `width:${2 * r}px!important;height:${2 * r}px;transform:translate(${x - r}px,${y - r}px)` }
     if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.removeItem(FROM); sessionStorage.setItem(KEEP, works[at].id); leave(go(works[at]), () => send('back')) }
   }

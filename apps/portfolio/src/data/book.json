@@ -17,12 +17,14 @@
     "wake": 0.7,
     "read": 1.7
   },
+  "ring": { "big": 32, "small": 22, "warp": 0.25, "wheel": 0.006, "wait": 0.45, "fast": 16, "brake": 2.4, "pull": 7, "enter": 3.4 },
   "words": {
     "open": "Scroll to wake the book",
     "read": "Keep scrolling to speak the words",
     "rest": ["Click the seal to choose this magic", "Touch the seal to choose this magic"],
     "turn": "or keep scrolling to turn the page",
     "last": "this is the last page",
+    "again": "the last page. Turn the ring to go round again",
     "chosen": "The seal is awake. Scroll to cast it",
     "drop": "or scroll back to let it go",
     "cast": ""
