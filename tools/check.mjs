@@ -1,6 +1,7 @@
 // Fast rules for every concept. Runs before any build, here and on GitHub.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { sigilFault } from '../shared/engine/sign.js'
+import { roomFaults } from '../apps/portfolio/src/book/room.js'
 import { all, json, released, site } from './concepts.mjs'
 const bad = [], tags = json('release/tags.json'), say = (id, m) => bad.push(`${id}: ${m}`)
 for (const c of all()) {
@@ -21,6 +22,8 @@ for (const c of all()) {
   for (const f of c.shared ?? []) if (!existsSync(`shared/${f}`)) say(c.id, `shared/${f} is missing`)
   for (const f of Object.values(c.copy ?? {})) { const [a, ...r] = f.split('/'); if (!existsSync(`apps/${a}/src/${r.join('/')}`)) say(c.id, `apps/${a}/src/${r.join('/')} is missing`) }
 }
+// the room around the book: every mistake in it is said in words
+const code = readFileSync('apps/portfolio/src/book/stones.js', 'utf8'); for (const m of roomFaults(json('apps/portfolio/src/data/room.json'), { parts: [...code.matchAll(/^  (\w+)\(.*\{/gm)].map(m => m[1]), tops: [...code.matchAll(/top === '(\w+)'/g)].map(m => m[1]) })) say('room.json', m)
 // This repository is public: no keys, private addresses or home folders.
 const secret = /gh[pousr]_[A-Za-z0-9]{30}|github_pat_|sk-[A-Za-z0-9_-]{24}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z]:\\\\?Users\\|\/mnt\/c\/Users|\.ts\.net|\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b|[\w.]+@gmail\.com/
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`])

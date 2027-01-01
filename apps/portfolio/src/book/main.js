@@ -9,8 +9,8 @@ import { scene } from './scene.js'
 const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
 export async function open(works, tags, go, leave) {
-  const [D, sounds, DO] = await Promise.all(['book', 'sound', 'orbs'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
-  const B = scene($('stage'), works, D.age), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
+  const [D, sounds, DO, hall] = await Promise.all(['book', 'sound', 'orbs', 'room'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
+  const B = scene($('stage'), works, D.age, hall), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
   const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', seen = { read: 0, picture: 0 }
   history.scrollRestoration = 'manual'
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
