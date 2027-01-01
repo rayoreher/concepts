@@ -1,8 +1,14 @@
 {
   "title": "Genoa: the lost street",
   "place": "Via Madre di Dio, Genoa, 1650 to today",
+  "where": "Genoa",
+  "years": [1650, 2026],
   "summary": "Walk down a street that is no longer there, then back up the same metres over the road that took its place. Hold to remember.",
+  "spell": "Give me back the street they tore down.",
   "length": "Scroll at your own pace",
   "tags": ["walk", "true-story", "history", "painted", "3d"],
+  "words": ["demolished", "memory", "houses", "Paganini", "Italy"],
+  "light": "#ff7a50",
+  "sigil": "1,9.6 4.2,2.8; 9,9.6 5.8,2.8; 5,9.4 5,7.8; 5,6.6 5,5.6; 5,4.6 5,4; o 5,1.2,1; 0,6 1.6,6; 8.4,6 10,6",
   "ready": "!document.getElementById('w')"
 }

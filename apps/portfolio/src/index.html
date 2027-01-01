@@ -45,12 +45,24 @@ body[data-stage=open] #leaves{opacity:0;pointer-events:none}#tall{position:fixed
 @media(max-height:599px) and (max-width:560px){#leaves{display:none!important}#idea{font-size:20px}#foot{padding-top:8px}body[data-stage] #hint{font-size:18px}#more{font-size:15px}}
 @media(max-height:479px) and (min-width:561px){#foot{padding:6px 12px max(4px,env(safe-area-inset-bottom));flex-direction:row;justify-content:center;gap:10px 22px;flex-wrap:wrap}body[data-stage=open] #foot{flex-direction:column;gap:0;padding-top:20px}#idea{font-size:20px}body[data-stage=open] #line{min-height:26px}#top{flex-direction:column;align-items:flex-end;gap:0}}
 @media(max-height:479px) and (min-width:561px){#line{padding:0}body[data-stage] #hint{font-size:18px}#more{font-size:14px;line-height:1.1}}
+/* the orbs: three ways to group them above, one line to type on below, and the mark that calls them */
+#foot{pointer-events:none}#foot>*{pointer-events:auto}#line{pointer-events:none!important}
+#seek{display:none;width:min(430px,68vw);height:46px;margin:2px 0 4px;padding:0 8px;appearance:none;background:linear-gradient(90deg,transparent,var(--light,#ffd08a),transparent) bottom/100% 1px no-repeat;border:0;border-radius:0;outline:0;text-align:center;font:inherit;font-size:22px;color:#fff;caret-color:var(--light,#ffd08a);text-shadow:0 0 14px var(--light,#ffd08a)}#seek::placeholder{color:#b9af9a;opacity:1;text-shadow:none}#seek:focus{background-size:100% 2px}
+#ways{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;justify-content:center;gap:clamp(4px,2vw,26px);pointer-events:none}#ways button{pointer-events:auto;font-size:20px;color:#b9af9a;transition:color .4s,text-shadow .4s}#ways [aria-current]{color:#fff;text-shadow:0 0 14px #ffd08a,0 0 4px #ffd08a}
+#call{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));gap:10px;min-height:52px;z-index:2;transition:opacity .5s}#call svg{width:42px;height:42px;color:var(--light,#ffd08a);filter:drop-shadow(0 0 5px var(--light,#ffd08a))}#call .shell{transform-origin:20px 20px;animation:round 14s linear infinite}#call circle{transition:transform .5s;transform-origin:20px 20px}#call:hover circle{transform:scale(1.25)}@keyframes round{to{transform:rotate(360deg)}}
+body[data-stage=orbs] #stage{touch-action:none}body[data-stage=orbs] #ways{display:flex}body[data-stage=orbs] #seek{display:block}body[data-stage=orbs] :is(#leaves,#idea,#tolist){display:none!important}body[data-stage=orbs] #hint{color:#fff;font-size:20px}body[data-stage=orbs] #foot{padding-top:0;background:none}body[data-stage=orbs] #call span{display:none}body[data-stage=orbs] #call .shell{animation-duration:5s}body[data-stage=cast] #call,body[data-stage=chosen] #call{opacity:0;pointer-events:none}body.typing :is(#line,#call){display:none}
+#marks [data-far="2"]{display:none}#marks svg{width:25px;height:25px}
+@media(max-width:800px){#marks [data-far="1"]{display:none}#marks button{min-width:30px}body[data-stage=orbs] #ways{top:calc(max(8px,env(safe-area-inset-top)) + 42px)}#call span{display:none}body[data-stage=open] #call span{display:inline}body[data-stage=open] #foot{padding-bottom:70px}body[data-stage=orbs] #hint{font-size:19px}#seek{width:calc(100vw - 132px);margin-bottom:10px}}
+@media(max-height:479px) and (min-width:561px){body[data-stage=orbs] #ways{top:2px}body[data-stage=orbs] #foot{flex-direction:column;gap:0;padding-top:0}#seek{height:36px;margin:0;font-size:18px}body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:22px}body[data-stage=orbs] #top{flex-direction:row}}
+@media(max-height:639px) and (max-width:560px){body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:30px}#seek{font-size:19px}}
 </style></head><body>
 <main id="book"><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
 <div class="only-heard" aria-live="polite"><h1>Concepts</h1><h2 id="name"></h2><p id="about"></p></div><a id="ahead" class="only-heard" tabindex="-1" aria-hidden="true"></a>
 <a id="enter" href="#"></a>
 <div id="top"><button id="sound" type="button">Sound</button><button id="tolist" type="button">All stories</button></div>
-<div id="foot"><p id="idea">The new magic is made of words.</p><div id="line"><p id="hint"></p><p id="more"></p></div><nav id="leaves" aria-label="Stories"><span id="marks"></span></nav></div></main>
+<nav id="ways" aria-label="Group the stories"></nav><p id="said" class="only-heard" aria-live="polite"></p>
+<button id="call" type="button"><span>Find a story</span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><g class="shell"><path d="M34.5 13A16 16 0 0 0 9 8.4M5.5 27A16 16 0 0 0 31 31.6M7 10.6A16 16 0 0 0 4.4 23M33 29.4A16 16 0 0 0 35.6 17"/></g><circle cx="20" cy="13.5" r="4"/><circle cx="14" cy="24" r="4"/><circle cx="26" cy="24" r="4"/></svg></button>
+<div id="foot"><p id="idea">The new magic is made of words.</p><div id="line"><p id="hint"></p><p id="more"></p></div><input id="seek" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" maxlength="40"><nav id="leaves" aria-label="Stories"><span id="marks"></span></nav></div></main>
 <header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p><button id="tobook" type="button">Open the book</button></header>
 <nav id="tags" aria-label="Show only"></nav><section id="window" aria-label="All stories"></section><p id="say" aria-live="polite"></p>
 <footer>The code of every piece is on <a href="https://github.com/rayoreher/concepts">GitHub</a>.</footer>
@@ -78,7 +90,7 @@ const can=(()=>{try{return !!document.createElement('canvas').getContext('webgl2
 const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
 async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
  await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'three.min.js',onload:ok,onerror:no})))
- book=await (await import('./book/main.js')).open(WORKS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}));window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
+ book=await (await import('./book/main.js')).open(WORKS,TAGS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}));window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
 if(can)say.add('hasbook');$('tolist').onclick=list;$('tobook').onclick=toBook
 if(can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list'))toBook()}
 </script></body></html>

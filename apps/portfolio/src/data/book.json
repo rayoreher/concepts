@@ -26,31 +26,5 @@
     "chosen": "The seal is awake. Scroll to cast it",
     "drop": "or scroll back to let it go",
     "cast": ""
-  },
-  "spell": {
-    "kolmanskop": "Bring back the town that the sand took.",
-    "still-awake": "Take me to the one who is still awake.",
-    "galveston": "Lift the city above the storm.",
-    "light-before": "Put the first great light together.",
-    "walk-kit": "Show me how the walks are made.",
-    "genoa-palaces": "Raise the street of palaces.",
-    "genoa-lost-street": "Give me back the street they tore down.",
-    "genoa-harbour": "Show me the sea before the walls.",
-    "genoa-river": "Open the road and let the river out.",
-    "voyagers": "Follow the one who was sent away.",
-    "council": "Ask the machine what would happen."
-  },
-  "light": {
-    "kolmanskop": "#ffb04f",
-    "still-awake": "#b49bff",
-    "galveston": "#7fe0c0",
-    "light-before": "#ffe09a",
-    "walk-kit": "#78b0ff",
-    "genoa-palaces": "#ffbe74",
-    "genoa-lost-street": "#ff7a50",
-    "genoa-harbour": "#56d2e6",
-    "genoa-river": "#b4dc6a",
-    "voyagers": "#4fa8ff",
-    "council": "#a6ecf0"
   }
 }

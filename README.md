@@ -31,7 +31,7 @@ The four Genoa works are kept as finished pages: each is one `index.html` with e
 One Nx workspace. Every work is an app, and so is the shop window.
 
 ```
-apps/<name>/concept.json   title, summary, tags
+apps/<name>/concept.json   what the work tells the home page: see “Add a work”
 apps/<name>/cover.jpg      its picture in the window
 apps/<name>/src/           the page itself: plain HTML and JavaScript
 apps/portfolio/            the shop window, with the tags to filter by
@@ -62,6 +62,20 @@ To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
 
 1. Make `apps/<name>/src/index.html`. Use relative links, so that it works in any folder.
 2. Add `cover.jpg` and `concept.json` next to `src`. Copy one from another app. `focus` says which part of the cover to keep in a narrow pane.
+   The home page knows a work only by its `concept.json`. From it the work gets its page in the book, its seal, its place in the orbs and its answers in the search, with no code to write:
+
+   | line | what it is for |
+   | --- | --- |
+   | `title`, `place`, `summary`, `length` | the words on its page (title up to 40 letters, summary up to 180) |
+   | `spell` | the line that is spoken on its page |
+   | `where` | the orb it joins in “by place”. A place with one work waits in “Other places” until a second one comes |
+   | `years` | `[first, last]`, for “by time” and for searching a year. Leave it out if there is no date |
+   | `tags` | the orb in “by truth”, and the filters in the list |
+   | `words` | more words that people may search for. Optional |
+   | `light` | its colour |
+   | `sigil` | its sign, drawn on a field of 10 by 10: `1,1 9,9` is a line, `o 5,5,2` a ring, `. 5,5` a dot, `c 0,5 5,0 10,5` a curve through three points, with `; ` between them. Optional: without it, one is made from the title |
+
+   `npm run check` says which line is missing or wrong. The groupings themselves are data too: `apps/portfolio/src/data/orbs.json`.
 3. Choose tags from `release/tags.json`. A new tag must be added there first, so the same thing never gets two names.
 4. `npm run check:full`, then commit and push.
 

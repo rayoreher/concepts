@@ -1,9 +1,15 @@
 {
   "title": "Kolmanskop: the swept street",
   "place": "Namibia, 1906 to today",
+  "where": "Namibia",
+  "years": [1906, 2026],
   "summary": "A diamond town in the desert, swept clean every morning until the day nobody swept. Scroll to walk, and the years move on with you.",
+  "spell": "Bring back the town that the sand took.",
   "length": "Stay a day in 1925 or today",
   "tags": ["walk", "true-story", "history", "painted", "3d"],
+  "words": ["desert", "sand", "diamonds", "ghost town", "Africa", "railway"],
+  "light": "#ffb04f",
+  "sigil": "2,6.2 2,3.6 5,1.2 8,3.6 8,5.2; 5,3.4 6,4.5 5,5.6 4,4.5 5,3.4; c 0,7.2 3.2,5.2 6.2,7.4; c 3.8,7 7.2,5.2 10,7; c 1,9 5,7.8 9,9.2",
   "shared": ["three.min.js"],
   "focus": "78% 50%",
   "ready": "!document.getElementById('wait')"

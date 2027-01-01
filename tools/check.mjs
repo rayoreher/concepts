@@ -1,5 +1,6 @@
 // Fast rules for every concept. Runs before any build, here and on GitHub.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { sigilFault } from '../shared/engine/sign.js'
 import { all, json, released, site } from './concepts.mjs'
 const bad = [], tags = json('release/tags.json'), say = (id, m) => bad.push(`${id}: ${m}`)
 for (const c of all()) {
@@ -7,6 +8,13 @@ for (const c of all()) {
   for (const k of ['title', 'summary']) if (!c[k]) say(c.id, `concept.json needs "${k}"`)
   if (!existsSync(`apps/${c.id}/src/index.html`)) say(c.id, 'src/index.html is missing')
   if (c.id === 'portfolio') continue
+  // the contract with the home page: with these, a new story gets its page in the book, its place in the orbs and in the search by itself
+  for (const k of ['place', 'where', 'spell', 'length']) if (typeof c[k] !== 'string' || !c[k]) say(c.id, `concept.json needs "${k}"`)
+  if (c.title?.length > 40) say(c.id, 'the title is longer than 40 letters'); if (c.summary?.length > 180) say(c.id, 'the summary is longer than 180 letters')
+  if (!/^#[0-9a-f]{6}$/i.test(c.light ?? '')) say(c.id, '"light" must be a colour like #ffb04f')
+  if (c.years && !(c.years.length === 2 && c.years.every(Number.isInteger) && c.years[0] <= c.years[1])) say(c.id, '"years" must be [first, last]. Leave it out if the story has no date')
+  if (c.words && !c.words.every(w => typeof w === 'string')) say(c.id, '"words" must be a list of words to search for')
+  if (c.sigil) { const m = sigilFault(c.sigil); if (m) say(c.id, '"sigil" ' + m) }
   if (!c.tags?.length) say(c.id, 'needs at least one tag')
   for (const t of c.tags ?? []) if (!tags[t]) say(c.id, `unknown tag "${t}". Add it to release/tags.json or use one from there`)
   if (!existsSync(`apps/${c.id}/cover.jpg`)) say(c.id, 'cover.jpg is missing')

@@ -1,0 +1,19 @@
+{
+  "ways": [
+    { "id": "place", "name": "by place", "from": "where", "rest": "Other places" },
+    { "id": "time", "name": "by time", "from": "years", "rest": "No date" },
+    { "id": "truth", "name": "by truth", "from": "tags", "of": { "true-story": "True stories", "fiction": "Invented", "making-of": "How it is made" }, "rest": "Others" }
+  ],
+  "weight": { "title": 6, "where": 5, "words": 4, "place": 4, "tags": 3, "spell": 2, "summary": 2, "length": 1 },
+  "stay": 0.6,
+  "enter": 1.5,
+  "say": {
+    "orbs": ["Stay on an orb, or click it, to break it open", "Touch the orb to break it open"],
+    "seals": ["Click the seal to crack it", "Touch the seal to crack it"],
+    "cracked": ["Again, to go in", "Again, to go in"],
+    "none": ["Nothing answers to that", "Nothing answers to that"],
+    "back": ["scroll to turn them, click the dark to go back", "drag to turn them, touch the dark to go back"],
+    "seek": "Type what you look for",
+    "call": "Find a story"
+  }
+}

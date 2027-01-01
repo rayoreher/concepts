@@ -1,13 +1,15 @@
 // The book itself: pages, seal, picture, letters. It is given numbers every frame and decides nothing.
 import { seeded, between } from '../engine/values.js'
-import { sheet, drawRune, runeOf, CELL, EM } from './runes.js'
+import { sheet, drawRune, runeOf } from './runes.js'
+import { type } from './type.js'
+import { glass } from './glass.js'
 import * as L from './light.js'
 import { world, traces } from './world.js'
 import { cover as skinOf } from './cover.js'
 import { metal, crack } from './old.js'
 const FONT = 'Marcellus', INK = '#2c1a0c', dent = x => .1 * (1 - Math.exp(-x * 5)) - .018 * x
 
-export function scene(canvas, works, lights, spells) {
+export function scene(canvas, works) {
   const T = window.THREE, R = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.autoClear = true
   const S = new T.Scene(), C = new T.PerspectiveCamera(32, 1, .1, 40), col = c => new T.Color(c)
   const U = { uRead: { value: 0 }, uCharge: { value: 0 }, uTime: { value: 0 }, uShow: { value: 1 }, uDim: { value: 0 }, uLit: { value: 0 }, uPic: { value: 0 }, uGrow: { value: 0 }, uFlash: { value: 0 }, uLight: { value: col('#fff') }, uInk: { value: col(INK) }, uSeal: { value: new T.Vector3() }, uScreen: { value: new T.Vector2(1, 1) }, uCentre: { value: new T.Vector2(.5, .5) }, uPx: { value: 800 }, uGaze: { value: new T.Vector2() }, uWake: { value: 0 }, uWide: { value: 4 } }
@@ -61,11 +63,9 @@ export function scene(canvas, works, lights, spells) {
     pen.font = `100px ${FONT}`; const out = [], wide = s => pen.measureText(s).width / 100, X = tall ? .24 : -1.77, W = tall ? 1.55 : 1.58, floor = .28 - H / 2; let k = low ? 1.3 : 1
     const set = (text, size, lead, y, tone) => { size *= k; const lines = ['']; for (const word of text.split(' ')) { const t = (lines.at(-1) + ' ' + word).trim(); if (wide(t) * size > W && lines.at(-1)) lines.push(word); else lines[lines.length - 1] = t }
       for (const l of lines) { y -= size * lead; for (let i = 0; i < l.length; i++) if (l[i] !== ' ') out.push({ ch: l[i], x: X + (wide(l.slice(0, i + 1)) - wide(l[i]) / 2) * size, y, size, tone, thin: between(.5, 1, wide(l[i]) / .56) }) } return y }
-    const all = top => { out.length = 0; let y = set(spells[w.id] ?? '', tall ? .1 : .098, 1.4, top, 2); y = set(w.title, tall ? .215 : .24, 1.1, y - .11, 1.08); y = set(w.place ?? '', tall ? .083 : .078, 1.5, y - .05, .74); y = set(w.summary, tall ? .104 : .1, 1.42, y - .09, .98); return set(w.length ?? '', tall ? .083 : .078, 1.5, y - .08, .74) }
+    const all = top => { out.length = 0; let y = set(w.spell ?? '', tall ? .1 : .098, 1.4, top, 2); y = set(w.title, tall ? .215 : .24, 1.1, y - .11, 1.08); y = set(w.place ?? '', tall ? .083 : .078, 1.5, y - .05, .74); y = set(w.summary, tall ? .104 : .1, 1.42, y - .09, .98); return set(w.length ?? '', tall ? .083 : .078, 1.5, y - .08, .74) }
     if (tall) { while (all(sealAt.y - sealR - .06) < floor && k > .75) k -= .03 } else { while (-all(0) > H - (low ? .46 : .5) && k > .75) k -= .03; const h = -all(0); all(h / 2 + .02) }
-    const n = out.length, g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(1, 1), rnd = seeded(41); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); g.instanceCount = n
-    const A = (k, f) => { const a = new Float32Array(n * k); out.forEach((o, i) => a.set(f(o, i), i * k)); return new T.InstancedBufferAttribute(a, k) }, box = CELL / EM
-    g.setAttribute('at', A(3, o => [o.x, o.y + o.size * box * .18, dent(Math.abs(o.x))])); g.setAttribute('thin', A(1, o => [o.thin])); g.setAttribute('size', A(1, o => [o.size * box])); g.setAttribute('rune', A(1, o => [atlas.rune(o.ch)])); g.setAttribute('letter', A(2, o => atlas.letter(o.ch))); g.setAttribute('how', A(3, (o, i) => [i / n, rnd(), o.tone]))
+    const g = type(T, atlas, out, x => dent(Math.abs(x)))
     if (letters) { bookG.remove(letters); letters.geometry.dispose() } letters = new T.Mesh(g, letters?.material ?? glow(L.LETTERS, { uSheet: { value: sheetTex }, uCell: { value: cellU }, uGrid: { value: new T.Vector2(...atlas.grid) } })); letters.frustumCulled = false; letters.renderOrder = 6; bookG.add(letters)
   }
   // the seal of a work: the same rings for everybody, but its own star, its own signs, its own name around it
@@ -85,15 +85,17 @@ export function scene(canvas, works, lights, spells) {
   const target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), lastS = new T.Scene(), lastC = new T.Camera(); lastS.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: L.LAST.vertex, fragmentShader: L.LAST.fragment, uniforms: { ...U, uMap: { value: target.texture } }, depthTest: false })))
   const v1 = new T.Vector3(), v2 = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), mix = (a, b, k) => a + (b - a) * k
   let ratio = Math.min(devicePixelRatio, 1.75), W = 0, Ht = 0, slow = 0, was = 0, wasLow = false
+  const orbs = glass(T, works, { U, glow, cover, around, FONT, sheetOf: () => ({ atlas, tex: sheetTex, cell: cellU }) })
   const api = {
+    orbs,
     async start() {
-      const chars = new Set(works.flatMap(w => [...[spells[w.id], w.title, w.place, w.summary, w.length].join('')])); chars.delete(' '); atlas = sheet(chars, FONT); sheetTex = new T.DataTexture(atlas.data, atlas.W, atlas.H, T.RedFormat); sheetTex.minFilter = sheetTex.magFilter = T.LinearFilter; sheetTex.unpackAlignment = 1; sheetTex.needsUpdate = true; cellU = new T.Vector2(...atlas.cell)
+      const chars = new Set([...'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', ...works.flatMap(w => [...[w.spell, w.title, w.place, w.where, w.summary, w.length].join('')])]); chars.delete(' '); atlas = sheet(chars, FONT); sheetTex = new T.DataTexture(atlas.data, atlas.W, atlas.H, T.RedFormat); sheetTex.minFilter = sheetTex.magFilter = T.LinearFilter; sheetTex.unpackAlignment = 1; sheetTex.needsUpdate = true; cellU = new T.Vector2(...atlas.cell)
     },
     size() { W = innerWidth; Ht = innerHeight; R.setPixelRatio(ratio); R.setSize(W, Ht, false); const b = R.getDrawingBufferSize(new T.Vector2()); target.setSize(b.x, b.y); U.uScreen.value.copy(b); U.uPx.value = b.y; C.aspect = W / Ht; C.updateProjectionMatrix(); const t = C.aspect < .95, small = t && Ht < 600; low = !t && Ht < 480; [TOP, FOOT] = low ? [10, 58] : small ? [46, 56] : [52, 100]; const h = t ? between(3.1, 3.7, Math.round((Ht - TOP - FOOT) / W * 20.4) / 10) : 2.72; if (t !== tall || low !== wasLow || (t && h !== H && W !== was)) { was = W; wasLow = low; build(t, h); if (now !== null) { const k = now; now = null; api.page(k) } } },
-    async page(i) { if (now === i) return; now = i; const w = works[i]; U.uLight.value.set(lights[w.id] ?? '#ffd08a'); spell.color.copy(U.uLight.value); write(w); if (!seals.has(i)) seals.set(i, rings(w, i)); seals.get(i).forEach((t, k) => seal[k].material.uniforms.uMap.value = t)
+    async page(i) { if (now === i) return; now = i; const w = works[i]; U.uLight.value.set(w.light ?? '#ffd08a'); spell.color.copy(U.uLight.value); write(w); if (!seals.has(i)) seals.set(i, rings(w, i)); seals.get(i).forEach((t, k) => seal[k].material.uniforms.uMap.value = t)
       const m = picture.material.uniforms; m.uMap.value = null; picture.visible = false; const t = await cover(i); if (now !== i) return; m.uMap.value = t; m.uSize.value.set(t.image.width, t.image.height); const f = (w.focus ?? '50% 50%').split(' ').map(parseFloat); m.uFocus.value.set(f[0] / 100, 1 - f[1] / 100); picture.visible = true; cover((i + 1) % works.length) },
-    /** s: front, open, dim, read, picture, charge, through, flash, show, turn (-1..1 or 0), time, lean */
-    draw(s) {
+    /** s: front, open, dim, read, picture, charge, through, flash, show, turn (-1..1 or 0), time, lean. v: the orbs in front of the book, or null */
+    draw(s, v) {
       U.uTime.value = s.time; U.uRead.value = s.read; U.uCharge.value = Math.max(s.charge, s.kick * .5); U.uShow.value = s.show * between(0, 1, s.open * 4 - 2.6); if (letters) letters.visible = sparks.visible = s.open > .6; seal.forEach(m => m.visible = s.open > .6); U.uDim.value = s.dim; U.uLit.value = between(0, 1, s.read * 1.15); U.uPic.value = s.picture; U.uGrow.value = s.through; U.uFlash.value = s.flash
       const settle = 1 - s.front; bookG.position.set(tall ? -1 : s.open - 1, settle * .25, settle * (1.05 + .05 * Math.sin(s.time * .9))); bookG.rotation.set(settle * (.86 + .02 * Math.sin(s.time * .7)), settle * .03 * Math.sin(s.time * .5), 0); bookG.updateMatrixWorld(true); U.uGaze.value.set(s.lean[0], s.lean[1]); U.uWake.value = between(0, 1, s.clock / 8); hinge.rotation.y = -Math.PI * s.open; place.draw(s, bookG, s.open, tall); spell.position.set(sealAt.x, mix(-.2, sealAt.y, s.front), mix(1, .75, s.front)); arcs.visible = s.charge > .2; margins.forEach(m => m.visible = s.open > .3); if (s.open < 1) skin0.draw(s); const flick = 1 + .05 * Math.sin(s.time * 7.3) * Math.sin(s.time * 3.1) + .03 * Math.sin(s.time * 17)
       candle.intensity = mix(mix(260, 150, s.front), 8, s.dim) * (1 - s.charge * .8) * flick; sky.intensity = mix(.7, .1, s.dim); spell.intensity = (1 - s.front) * (1.6 + 3 * U.uWake.value) + s.read * s.show * 1.1 + s.picture * s.show * 1.1 + s.near * 1.6 + s.pick * 3.2 + s.kick * 12 + s.charge * 16 * (1 + .12 * Math.sin(s.time * 23))
@@ -106,7 +108,7 @@ export function scene(canvas, works, lights, spells) {
       const r = sealR * .585; v1.copy(sealAt); v1.z += .07 + s.picture * .07 + s.charge * .2; v2.copy(C.position).addScaledVector(C.getWorldDirection(new T.Vector3()), 1.1); bookG.worldToLocal(v2); const g = s.through; picture.position.lerpVectors(v1, v2, g); const need = 1.1 * half * Math.hypot(1, C.aspect) * 1.25; picture.scale.setScalar(mix(r * (1 + s.near * .05 + s.pick * .1 + s.kick * .12 + s.charge * .22 + .004 * Math.sin(s.time * 1.2)), need, g * g)); if (g > 0) picture.quaternion.copy(C.quaternion); else picture.rotation.set(0, 0, 0)
       bookG.localToWorld(v1.copy(picture.position)).project(C); U.uCentre.value.set(v1.x / 2 + .5, v1.y / 2 + .5)
       leaf.visible = s.turn !== 0; if (leaf.visible) { const u = s.turn > 0 ? s.turn : 1 + s.turn, p = leaf.geometry.attributes.position, n = 29; for (let i = 0; i < n; i++) { const x = i / 28 * 1.96, e = between(0, 1, u * 1.35 - .35 * x / 1.96), an = Math.PI * e * e * (3 - 2 * e), px = Math.cos(an) * x, pz = Math.sin(an) * x * .8 + dent(x) + .015; for (const j of [i, i + n]) { p.setX(j, px); p.setZ(j, pz) } } p.needsUpdate = true; leaf.geometry.computeVertexNormals() }
-      const still = s.front === 1 && s.open === 1 && !leaf.visible; R.shadowMap.autoUpdate = !still || !calm; calm = still; R.setRenderTarget(target); R.render(S, C); R.setRenderTarget(null); R.render(lastS, lastC)
+      const still = s.front === 1 && s.open === 1 && !leaf.visible; R.shadowMap.autoUpdate = !still || !calm; calm = still; R.setRenderTarget(target); R.render(S, C); if (v) { orbs.render(R, target, v); U.uCharge.value = Math.max(0, v.go * 1.3 - .3); U.uGrow.value = v.go ** 3; U.uFlash.value = Math.max(0, v.go * 4 - 3) ** 2; U.uCentre.value.set(...v.centre) } R.setRenderTarget(null); R.render(lastS, lastC)
     },
     /** Where the seal is on the screen: x, y, radius. */
     where() { bookG.localToWorld(v1.copy(sealAt)).project(C); bookG.localToWorld(v2.copy(sealAt).add(new T.Vector3(sealR, 0, 0))).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht, Math.abs(v2.x - v1.x) / 2 * W] },

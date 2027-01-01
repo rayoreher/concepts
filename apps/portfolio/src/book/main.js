@@ -1,39 +1,64 @@
 // The visitor and the book. Scrolling turns the pages one after the other. A page whose seal is chosen does not turn any more: there, scrolling casts the spell.
+// A click on an empty place, or a typed letter, brings up the orbs: orbs.js says what is where.
 // All listeners and the only frame loop are here. The clock S.t says where the book is: 0 closed, 20 open, 55 read, 100 inside the story.
 import { value, between } from '../engine/values.js'
 import { player } from '../engine/sound.js'
-import { runeSvg } from './runes.js'
+import { signSvg } from '../engine/sign.js'
+import { ownSigil } from './runes.js'
+import { orbs } from './orbs.js'
 import { scene } from './scene.js'
-const $ = i => document.getElementById(i), KEEP = 'concepts.page', OPEN = 20, FRESH = 22
+const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
-export async function open(works, go, leave) {
-  const [D, sounds] = await Promise.all(['book', 'sound'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
-  const B = scene($('stage'), works, D.light, D.spell), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start()
+export async function open(works, tags, go, leave) {
+  const [D, sounds, DO] = await Promise.all(['book', 'sound', 'orbs'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
+  const B = scene($('stage'), works), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
   const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = ''
   history.scrollRestoration = 'manual'
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
   const place = () => { const p = scrollY / unit; if (p < Q.open) return { i: 0, f: 0, t: p / Q.open * OPEN }; const u = between(0, N - .001, (p - Q.open) / Q.page), i = Math.floor(u), f = u - i; return { i, f, t: Math.max(i ? FRESH : OPEN, OPEN + (REST - OPEN) * Math.min(1, f / Q.read)) } }
-  const marks = works.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = runeSvg((i * 7 + 3) % 26); b.ariaLabel = w.title; b.title = w.title; b.onclick = () => send('turn', i); $('marks').append(b); return b })
-  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [D.spell[w.id], w.place, w.summary, w.length].filter(Boolean).join(' '); $('enter').href = $('ahead').href = go(w); $('enter').ariaLabel = `Choose ${w.title}`; marks.forEach((b, i) => b.ariaCurrent = i === at ? 'true' : null); document.body.style.setProperty('--light', D.light[w.id] ?? '#ffd08a') }
+  const marks = works.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = signSvg(w.sigil ?? ownSigil(w.title), 10, 10); b.ariaLabel = w.title; b.title = w.title; b.onclick = () => send('turn', i); $('marks').append(b); return b })
+  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [w.spell, w.place, w.summary, w.length].filter(Boolean).join(' '); $('enter').href = $('ahead').href = go(w); $('enter').ariaLabel = `Choose ${w.title}`; marks.forEach((b, i) => { b.ariaCurrent = i === at ? 'true' : null; b.dataset.far = Math.abs(i - between(3, N - 4, at)) > 5 ? 2 : Math.abs(i - between(3, N - 4, at)) > 3 ? 1 : 0 }); document.body.style.setProperty('--light', w.light ?? '#ffd08a') }
   const drop = () => { chosen = null; length() }
+  const ways = O.ways.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w.name; b.onclick = () => send('way', i); $('ways').append(b); return b }), word = $('seek'); word.placeholder = DO.say.seek; word.ariaLabel = DO.say.seek
+  let keys = 0, mouse = matchMedia('(hover:hover)').matches
+  const room = () => { const h = innerHeight, phone = innerWidth < 800; O.size(innerWidth, h, [h < 480 ? 46 : phone ? 104 : 74, $('foot').offsetHeight + keys]) }, sign = () => { ways.forEach((b, i) => b.ariaCurrent = !O.query && O.keep().way === i ? 'true' : null); document.documentElement.style.overflow = O.on ? 'hidden' : ''; if (O.on) document.body.dataset.stage = 'orbs'; told = '' }
   const does = {
+    /** The orbs rise out of the book. */
+    orbs() { if (gone || turning || chosen || O.on) return; B.orbs.wake(); O.show(); word.value = ''; sign(); sound.hit('burst'); if (mouse) word.focus({ preventScroll: true }) },
+    book() { O.hide(); word.value = ''; word.blur(); sign() },
+    way(i) { word.value = ''; O.way(i); sign(); if (mouse) word.focus({ preventScroll: true }) },
+    seek() { O.seek(word.value); sign() },
+    up() { const r = O.up(); if (r === 'clear') word.value = ''; if (r === 'out') does.book(); else sign() },
     turn(to) { to = (to + N) % N; if (gone || turning) return; if (chosen) drop(); if (S.t < OPEN) { at = to; B.page(at); tell() } seek(yOf(to, .6)) },
     sound() { sound.on(!sound.playing()); $('sound').textContent = sound.playing() ? 'Sound is on' : 'Sound' },
     choose() { if (gone || turning || S.t < 46 || S.t > 60) return; if (chosen) return seek(far(), true); chosen = { y: scrollY }; length(); kick = 1; sound.hit('choose'); navigator.vibrate?.([25, 50, 70]) },
     /** Out of a story: the spell runs backwards, and the same page lies open. */
-    back() { gone = false; S.t = 97; drop(); seek(yOf(at, .6)) },
-    size() { const p = scrollY / unit, y = chosen && chosen.y / unit, was = unit; B.size(); unit = $('tall').offsetHeight || innerHeight; if (chosen) chosen.y = y * unit; length(); if (unit !== was) seek(p * unit) }
+    back() { gone = false; drop(); seek(yOf(at, .6)); const from = sessionStorage.getItem(FROM); if (!from) { S.t = 97; return } S.t = REST; B.orbs.wake(); O.back(at, O.deep ? null : JSON.parse(from)); word.value = O.query; sign() },
+    size() { const p = scrollY / unit, y = chosen && chosen.y / unit, was = unit; B.size(); unit = $('tall').offsetHeight || innerHeight; if (chosen) chosen.y = y * unit; length(); if (unit !== was) seek(p * unit); room() }
   }
   const send = (...e) => events.push(e)
   addEventListener('resize', () => send('size')); $('sound').onclick = () => send('sound')
   const e0 = $('enter'); e0.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); send('choose') }; e0.onpointerenter = e => { over = e.pointerType === 'mouse' }; e0.onpointerleave = () => { over = false }; e0.onfocus = () => { over = e0.matches(':focus-visible') }; e0.onblur = () => { over = false }
-  addEventListener('keydown', e => { if (e.key === 'ArrowRight') send('turn', at + 1); if (e.key === 'ArrowLeft') send('turn', at - 1); if (e.key === 'Escape' && chosen) { seek(chosen.y); drop() } })
-  let finger; addEventListener('touchstart', e => { finger = [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true }); addEventListener('touchend', e => { const x = e.changedTouches[0].clientX - finger[0], y = e.changedTouches[0].clientY - finger[1]; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) send('turn', at + (x < 0 ? 1 : -1)) }, { passive: true })
+  // the orbs: the wheel and the finger turn them, a click or a touch means something, letters look for stories
+  const cv = $('stage'); let wasOn = false, moved = 0
+  cv.onpointerdown = e => { wasOn = O.on; mouse = e.pointerType === 'mouse'; if (!O.on || e.button) return; cv.setPointerCapture(e.pointerId); O.grab(e.clientX, e.clientY); moved = e.timeStamp }
+  cv.onpointermove = e => { if (!O.on) return; if (!O.drag(e.clientX, e.clientY, (e.timeStamp - moved) / 1000) && e.pointerType === 'mouse') cv.style.cursor = O.move(e.clientX, e.clientY) ? 'pointer' : ''; moved = e.timeStamp }
+  cv.onpointerup = e => { if (!wasOn || !O.on || e.button || O.drop()) return; if (O.tap(e.clientX, e.clientY, mouse) === 'out') does.book(); else { if (!O.query) word.value = ''; sign() } }; cv.onpointercancel = () => O.drop()
+  cv.onclick = () => { cv.style.cursor = ''; if (!wasOn) send('orbs') }; $('call').onclick = () => send(O.on ? 'book' : 'orbs'); word.oninput = () => send('seek')
+  addEventListener('wheel', e => { if (!O.on) return; e.preventDefault(); O.roll(between(-.6, .6, (e.deltaY + e.deltaX) * (e.deltaMode ? 33 : 1) / 150)) }, { passive: false })
+  visualViewport?.addEventListener('resize', () => { const v = visualViewport, k = Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)); keys = k > 80 ? k : 0; $('foot').style.bottom = keys + 'px'; document.body.classList.toggle('typing', keys > 0); room() })
+  addEventListener('keydown', e => {
+    if (!document.body.classList.contains('book')) return; const letter = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey, free = e.target === document.body || e.target === word
+    if (!O.on) { if (letter && !chosen && !turning && !gone && S.t <= REST + 1) { does.orbs(); word.focus({ preventScroll: true }) } return }
+    const n = { ArrowDown: 1, ArrowUp: -1, ...(word.value ? {} : { ArrowRight: 1, ArrowLeft: -1 }) }[e.key]; if (n) { e.preventDefault(); O.turn(n) } else if (e.key === 'Enter' && free) { e.preventDefault(); O.act(); word.blur() } else if (e.key === 'Escape') { e.preventDefault(); send('up') } else if (letter && e.target !== word) word.focus({ preventScroll: true })
+  })
+  addEventListener('keydown', e => { if (O.on) return; if (e.key === 'ArrowRight') send('turn', at + 1); if (e.key === 'ArrowLeft') send('turn', at - 1); if (e.key === 'Escape' && chosen) { seek(chosen.y); drop() } })
+  let finger; addEventListener('touchstart', e => { finger = O.on ? null : [e.touches[0].clientX, e.touches[0].clientY] }, { passive: true }); addEventListener('touchend', e => { if (!finger) return; const x = e.changedTouches[0].clientX - finger[0], y = e.changedTouches[0].clientY - finger[1]; if (Math.abs(x) > 56 && Math.abs(x) > 2 * Math.abs(y)) send('turn', at + (x < 0 ? 1 : -1)) }, { passive: true })
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') want = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2] }, { passive: true })
   document.addEventListener('visibilitychange', () => sound.rest(document.hidden)); addEventListener('pageshow', e => { if (e.persisted) send('back') }); addEventListener('pagehide', () => sound.rest(true))
 
-  does.size(); B.page(at); tell(); if (came) does.back()
+  does.size(); B.page(at); tell(); if (came) does.back(); (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 })
   function frame(ms) {
     if (!on) return; requestAnimationFrame(frame); const dt = between(0, .05, (ms - from) / 1000); B.pace(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
@@ -45,17 +70,19 @@ export async function open(works, go, leave) {
     if (turning) { const q = D.turn, u = turning.u += dt / q.seconds; turn = turning.way * between(.001, 1, u); show = u < q.swap ? between(0, 1, 1 - u / q.swap * 1.6) : 1; if (u >= q.swap && !turning.did) { turning.did = true; at = turning.to; B.page(at); tell(); since = -.28; S.t = turning.way > 0 ? FRESH : REST } if (u >= 1) turning = null } else if (lift > .004) turn = lift
     const V = n => value(K[n], S.t), by = between(0, 1, since / D.turn.read), ready = S.t > 47 && S.t < 60 && by > .8 && !turning
     near += toward((over && ready ? 1 : 0) - near, 7); pick += toward((chosen ? 1 : 0) - pick, 6); kick *= Math.exp(-dt * 2.6); spin += dt * (near * .35 + pick * 1.1 + kick * 5); lean = lean.map((l, i) => l + toward(want[i] - l, 3))
-    const charge = V('charge'); B.draw({ front: V('front'), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), read: Math.min(V('read'), by), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6)), charge, through: V('through'), flash: V('flash'), show, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin })
+    const orb = O.frame(dt, ms / 1000), deep = orb?.deep ?? 0, charge = V('charge'); B.draw({ front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep), charge, through: V('through'), flash: V('flash'), show, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin }, orb)
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
     // what the page says now
+    if (orb?.enter >= 0 && !gone) { gone = true; at = orb.enter; B.page(at); tell(); sessionStorage.setItem(KEEP, works[at].id); sessionStorage.setItem(FROM, JSON.stringify(O.keep())); leave(go(works[at]), () => send('back')) }
+    if (O.on) { const [hint, more, heard] = O.say(); if (told !== hint + heard) { told = hint + heard; document.body.dataset.stage = O.busy ? 'cast' : 'orbs'; $('hint').textContent = hint; $('more').textContent = more; $('said').textContent = heard; $('call').ariaLabel = 'Back to the book'; room() } if (O.busy !== (document.body.dataset.stage === 'cast')) told = ''; return }
     const W = D.words, stage = S.t < 11 ? 'open' : S.t > 62 ? 'cast' : chosen ? 'chosen' : ready ? 'rest' : 'read', say = stage + (at === N - 1)
-    if (told !== say) { told = say; document.body.dataset.stage = stage; $('hint').textContent = [W[stage]].flat().at(matchMedia('(hover:hover)').matches ? 0 : -1); $('more').textContent = stage === 'rest' ? (at === N - 1 ? W.last : W.turn) : stage === 'chosen' ? W.drop : '' }
+    if (told !== say) { told = say; document.body.dataset.stage = stage; $('call').ariaLabel = DO.say.call; $('hint').textContent = [W[stage]].flat().at(matchMedia('(hover:hover)').matches ? 0 : -1); $('more').textContent = stage === 'rest' ? (at === N - 1 ? W.last : W.turn) : stage === 'chosen' ? W.drop : '' }
     if (ready || chosen) { const [x, y, r] = B.where(); e0.style.cssText = `width:${2 * r}px!important;height:${2 * r}px;transform:translate(${x - r}px,${y - r}px)` }
-    if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.setItem(KEEP, works[at].id); leave(go(works[at]), () => send('back')) }
+    if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.removeItem(FROM); sessionStorage.setItem(KEEP, works[at].id); leave(go(works[at]), () => send('back')) }
   }
   requestAnimationFrame(frame)
   return {
-    clock: S, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
+    clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
     /** For tests and pictures: the book at a certain moment of a certain page. */
     look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
   }

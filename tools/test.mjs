@@ -1,6 +1,7 @@
 // Opens real pages in Chromium. `test.mjs <id>` tests build/<id>, `test.mjs --site` tests the whole dist/.
 import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
+import { groups, finder } from '../apps/portfolio/src/book/find.js'
 import { all, json, released } from './concepts.mjs'
 const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
@@ -16,6 +17,10 @@ async function open(url, view, c = {}) {
 }
 async function portfolio() {
   const works = released(), names = json('release/tags.json')
+  // every story must be in every grouping, and must be the first answer to its own name
+  const D = json('apps/portfolio/src/data/orbs.json'), find = finder(works, names, D.weight)
+  for (const way of D.ways) { const in_ = groups(works, way).flatMap(g => g.of).sort((a, b) => a - b).join(); if (in_ !== works.map((w, i) => i).join()) fail(`${way.name}: the orbs hold ${in_}`) }
+  works.forEach((w, i) => { if (find(w.title)?.[0] !== i) fail(`searching for "${w.title}" does not find it first`) })
   for (const view of [{ width: 1440, height: 860 }, { width: 1280, height: 760 }, { width: 820, height: 700 }, { width: 375, height: 812 }]) {
     const p = await open(root, view), shown = () => p.locator('.work:not([hidden])').evaluateAll(e => e.map(x => x.dataset.id))
     const same = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || fail(`${m}: ${a} instead of ${b}`)

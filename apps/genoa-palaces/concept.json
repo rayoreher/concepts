@@ -1,8 +1,14 @@
 {
   "title": "Genoa: the street of palaces",
   "place": "Via Garibaldi, Genoa, 1550 to today",
+  "where": "Genoa",
+  "years": [1550, 2026],
   "summary": "Scroll along Via Garibaldi as its palaces rise on both sides, from a bare hillside to today. Stop in three of the years, walk about and go in.",
+  "spell": "Raise the street of palaces.",
   "length": "Stay a day in 1625, 1893 or 2026",
   "tags": ["walk", "true-story", "history", "painted", "3d"],
+  "words": ["Garibaldi", "Rolli", "Strada Nuova", "architecture", "Italy"],
+  "light": "#ffbe74",
+  "sigil": ".8,9 9.2,9; 1.8,9 1.8,3.8; 4,9 4,3.8; 6,9 6,3.8; 8.2,9 8.2,3.8; .8,3.8 9.2,3.8 5,.8 .8,3.8; . 5,2.6",
   "ready": "!document.getElementById('w')"
 }

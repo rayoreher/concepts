@@ -1,5 +1,6 @@
 // The book's own alphabet, and the sheet of shapes (distances to the edge) that lets a rune melt into a letter.
-// Each rune is drawn on a field 4 wide and 6 high. "o x,y,r" is a ring, ". x,y" a dot, "c" a curve through three points.
+// Each rune is drawn on a field 4 wide and 6 high, in the language of engine/sign.js.
+import { drawSign } from '../engine/sign.js'
 const RUNES = [
   '2,0 2,6; c 0,1 2,3 4,1', '1,0 1,6; o 2.9,1.6,1.1', '2,1.5 2,6; o 2,.9,.9; 0,4 4,4', '0,6 2,0 4,6; . 2,4.2', 'c 0,0 4,3 0,6; . 3.6,.6', '1,0 1,6; 1,1 4,0; 1,3.4 3.4,2.5',
   'o 2,2,2; 2,4 2,6; 1,5 3,5', '0,0 4,0; 2,0 2,6; c .2,5 2,3.4 3.8,5', 'c 4,0 0,3 4,6; 0,3 2.6,3', '0,0 0,6; 4,0 4,6; c 0,2 2,4 4,2', '2,0 2,6; . .5,1.5; . 3.5,4.5; 1,3 3,3', '0,1 2,3 4,1; 2,3 2,6; . 2,.6',
@@ -8,22 +9,9 @@ const RUNES = [
 ]
 export const runeOf = ch => (ch.toLowerCase().charCodeAt(0) * 11 + 5) % RUNES.length
 /** Draws rune n in a box: x,y is its top left, s the size of one field. */
-export function drawRune(g, n, x, y, s) {
-  for (const part of RUNES[n].split('; ')) {
-    const kind = 'oc.'.includes(part[0]) ? part[0] : '', p = part.slice(kind ? 2 : 0).split(' ').map(q => q.split(',').map(Number))
-    g.beginPath()
-    if (kind === 'o') g.arc(x + p[0][0] * s, y + p[0][1] * s, p[0][2] * s, 0, 7)
-    else if (kind === '.') { g.arc(x + p[0][0] * s, y + p[0][1] * s, g.lineWidth * .72, 0, 7); g.fill(); continue }
-    else if (kind === 'c') { const [a, b, c] = p; g.moveTo(x + a[0] * s, y + a[1] * s); g.quadraticCurveTo(x + (2 * b[0] - (a[0] + c[0]) / 2) * s, y + (2 * b[1] - (a[1] + c[1]) / 2) * s, x + c[0] * s, y + c[1] * s) }
-    else p.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](x + q[0] * s, y + q[1] * s))
-    g.stroke()
-  }
-}
-/** The same rune as a small picture for a button. */
-export function runeSvg(n) {
-  const c = []; const g = { lineWidth: .5, beginPath() { this.d = '' }, moveTo(x, y) { this.d += `M${x} ${y}` }, lineTo(x, y) { this.d += `L${x} ${y}` }, quadraticCurveTo(a, b, x, y) { this.d += `Q${a} ${b} ${x} ${y}` }, arc(x, y, r) { this.d += `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0` }, stroke() { c.push(`<path d="${this.d}"/>`) }, fill() { c.push(`<path d="${this.d}" fill="currentColor"/>`) } }
-  drawRune(g, n, 0, 0, 1); return `<svg viewBox="-1 -1 6 8" fill="none" stroke="currentColor" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.join('')}</svg>`
-}
+export const drawRune = (g, n, x, y, s) => drawSign(g, RUNES[n], x, y, s)
+/** A sigil for a story that brought none: three runes of its name, one on the other. */
+export const ownSigil = title => { const r = [...title.replace(/[^a-z]/gi, '')].map(runeOf), pick = [r[0], r[r.length >> 1], r.at(-1)]; return pick.map((n, i) => RUNES[n].replace(/(-?[\d.]+),(-?[\d.]+)(,([\d.]+))?/g, (_, x, y, r, q) => `${+x * .8 + [1, 3.4, 5.8][i]},${+y * .8 + [2.4, 1.2, 2.4][i]}${r ? ',' + q * .8 : ''}`)).join('; ') }
 
 const INF = 1e20
 function edt(f, n) { // distance to the nearest filled point, along rows and then columns (Felzenszwalb and Huttenlocher)

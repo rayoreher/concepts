@@ -1,9 +1,15 @@
 {
   "title": "Galveston: the lifted street",
   "place": "Texas, 1891 to today",
+  "where": "Texas",
+  "years": [1891, 2026],
   "summary": "After the storm of 1900 a city pumped sand under itself until the ground stood two metres higher. Walk one street while it rises.",
+  "spell": "Lift the city above the storm.",
   "length": "Stay a day in 1899 or 1906",
   "tags": ["walk", "true-story", "history", "painted", "3d", "sea"],
+  "words": ["storm", "hurricane", "flood", "island", "America", "houses"],
+  "light": "#7fe0c0",
+  "sigil": "2.2,4.6 5,1.8 7.8,4.6 2.2,4.6; 3,4.6 3,7.2; 5,4.6 5,7.2; 7,4.6 7,7.2; c 0,8.2 1.7,6.8 3.4,8.2; c 3.4,8.2 5,9.6 6.6,8.2; c 6.6,8.2 8.3,6.8 10,8.2; . 5,.4",
   "shared": ["three.min.js"],
   "focus": "78% 50%",
   "ready": "!document.getElementById('wait')"
