@@ -1,0 +1,32 @@
+{
+  "moves": "press",
+  "length": 120,
+  "accent": "#f2b061",
+  "go": "go",
+  "events": [
+    {"when": "button.pressed", "id": "go", "do": "go", "to": 0.01},
+    {"when": "time.reached", "at": 17, "do": "stop"},
+    {"when": "hold.done", "id": "ask", "do": "sound", "hit": "asked"},
+    {"when": "hold.done", "id": "ask", "do": "go", "to": 17.01},
+    {"when": "time.reached", "at": 36.5, "do": "stop"},
+    {"when": "button.pressed", "id": "adopt-1", "do": "go", "to": 80},
+    {"when": "button.pressed", "id": "change-1", "do": "go", "to": 40},
+    {"when": "button.pressed", "id": "drop-1", "do": "go", "to": 100},
+    {"when": "time.reached", "at": 58.5, "do": "stop"},
+    {"when": "button.pressed", "id": "adopt-2", "do": "go", "to": 80},
+    {"when": "button.pressed", "id": "change-2", "do": "go", "to": 60},
+    {"when": "button.pressed", "id": "drop-2", "do": "go", "to": 100},
+    {"when": "time.reached", "at": 78.5, "do": "stop"},
+    {"when": "button.pressed", "id": "adopt-3", "do": "go", "to": 80},
+    {"when": "button.pressed", "id": "drop-3", "do": "go", "to": 100},
+    {"when": "time.reached", "at": 95.5, "do": "stop"},
+    {"when": "button.pressed", "id": "again-1", "do": "go", "to": 11.6},
+    {"when": "time.reached", "at": 119.5, "do": "stop"},
+    {"when": "button.pressed", "id": "again-2", "do": "go", "to": 11.6}
+  ],
+  "after": [
+    {"look": "wide", "main": true, "title": "The Council", "text": ["Politicians have become people who question a machine. They design an experiment, and the machine shows how things would go if the change were made."]},
+    {"title": "Still open", "text": ["Do the little people inside an experiment feel anything?", "Can the machine refuse a question, or ask one back?", "Who is touched by a decision but never allowed in the room?"]},
+    {"title": "What this is", "text": ["Fiction. The council, the machine it questions, the room of cables and the brain are the author’s. The sea wall, the three questions, the beads and the endings were suggested by an AI while making it.", "The pictures were made with an image model on ElevenLabs. The movement and the sound are made live by this page. Typeface: Marcellus, by Astigmatic, SIL Open Font License."]}
+  ]
+}
