@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
 import { all, json, released } from './concepts.mjs'
-const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/concepts/`
+const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
 const fail = m => { throw Error(m) }
 async function open(url, view, c = {}) {

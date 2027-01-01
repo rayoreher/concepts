@@ -8,9 +8,9 @@ for (const f of c.shared ?? []) cpSync(`shared/${f}`, `${out}/${f}`)
 for (const [to, from] of Object.entries(c.copy ?? {})) { const [app, ...rest] = from.split('/'); mkdirSync(dirname(`${out}/${to}`), { recursive: true }); cpSync(`apps/${app}/src/${rest.join('/')}`, `${out}/${to}`) }
 if (existsSync(`apps/${id}/cover.jpg`)) cpSync(`apps/${id}/cover.jpg`, `${out}/cover.jpg`)
 const esc = s => s.replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x])
-const names = json('release/tags.json'), url = site().url + (id === 'portfolio' ? '' : id + '/')
+const names = json('release/tags.json'), base = site().url, url = base && base + (id === 'portfolio' ? '' : id + '/')
 const meta = [['name', 'description', c.summary], ['name', 'keywords', (c.tags ?? []).map(t => names[t]).join(', ')], ['property', 'og:title', c.title], ['property', 'og:description', c.summary], ['property', 'og:type', 'website'], ['property', 'og:url', url],
-  ['property', 'og:image', c.cover ? url + c.cover : url + 'cover.jpg']].filter(m => m[2]).map(([k, n, v]) => `<meta ${k}="${n}" content="${esc(v)}">`).join('\n')
+  ['property', 'og:image', url && url + (c.cover ?? 'cover.jpg')]].filter(m => m[2]).map(([k, n, v]) => `<meta ${k}="${n}" content="${esc(v)}">`).join('\n')
 const page = `${out}/index.html`; let h = readFileSync(page, 'utf8'); if (!h.includes('</title>')) throw Error(page + ' has no title')
 h = h.replace(/<meta name="claude:search"[^>]*>\n?/, '').replace('</title>', '</title>\n' + meta)
 if (id === 'portfolio') {
