@@ -17,6 +17,8 @@ for (const c of all()) {
   if (c.sigil) { const m = sigilFault(c.sigil); if (m) say(c.id, '"sigil" ' + m) }
   if (!c.tags?.length) say(c.id, 'needs at least one tag')
   for (const t of c.tags ?? []) if (!tags[t]) say(c.id, `unknown tag "${t}". Add it to release/tags.json or use one from there`)
+  if (!existsSync(`apps/${c.id}/first.json`)) say(c.id, `first.json is missing. Build the story and run: node tools/first.mjs ${c.id}`)
+  if (!c.ready) say(c.id, 'needs "ready": what is true in the page when the story can be seen')
   if (!existsSync(`apps/${c.id}/cover.jpg`)) say(c.id, 'cover.jpg is missing')
   for (const f of c.shared ?? []) if (!existsSync(`shared/${f}`)) say(c.id, `shared/${f} is missing`)
   for (const f of Object.values(c.copy ?? {})) { const [a, ...r] = f.split('/'); if (!existsSync(`apps/${a}/src/${r.join('/')}`)) say(c.id, `apps/${a}/src/${r.join('/')} is missing`) }

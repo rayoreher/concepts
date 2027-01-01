@@ -19,5 +19,6 @@
     "engine/walk.js": "galveston/walk.js",
     "engine/world.js": "galveston/world.js",
     "engine/index.txt": "galveston/index.html"
-  }
+  },
+  "ready": "document.readyState==='complete'"
 }

@@ -23,6 +23,8 @@ export function orbs(works, tags, D, draw, hear) {
   const px = o => { const k = FAR / (FAR - o.z), u = H / 2; return [W / 2 + o.x * k * u, H / 2 - o.y * k * u, o.r * k * u] }
   const hit = (x, y) => { let best = -1, near = -99; here().forEach((g, i) => { const o = open === null ? balls.get(g.key) : seals[g], [a, b, r] = px(o); if (Math.hypot(x - a, y - b) < r * 1.04 && o.z > near) { near = o.z; best = i } }); return best }
   const api = {
+    /** The story somebody is about to enter: its seal is cracked, or they are on the way in. */
+    get ahead() { return going >= 0 ? dir > 0 ? going : -1 : cracked }, stop() { dir = -1 },
     get on() { return on }, get deep() { return deep }, get busy() { return going >= 0 }, get query() { return query }, ways,
     show() { if (on) return; on = true; touch = false; if (deep < .02) { wheel(null); query = ''; for (const s of seals) Object.assign(s, { x: 0, y: -.6, z: -1, r: .01, show: 0, home: '' }); for (const b of balls.values()) Object.assign(b, { brk: 1, show: 0, read: 0 }) } },
     hide() { on = false; quiet() },
@@ -45,12 +47,13 @@ export function orbs(works, tags, D, draw, hear) {
     keep: () => ({ way, query }),
     size(w, h, a) { if (w !== W || h !== H) told = ''; W = w; H = h; if (a[1] !== area[1] || a[0] !== area[0]) told = ''; area = a },
     say() { const i = touch || !matchMedia('(hover:hover)').matches ? 1 : 0, s = D.say; if (open !== null && !count()) return [s.none[i], '', s.none[i]]; if (open === null) { const g = here()[focus]; return [s.orbs[i], s.back[i], `${g.name}, ${g.of.length} ${g.of.length === 1 ? 'story' : 'stories'}`] } const w = works[list[focus]]; return [cracked === list[focus] ? s.cracked[i] : s.seals[i], s.back[i], [w.title, w.place, w.summary, w.length].join('. ')] },
-    frame(dt, time) {
+    /** far: how deep one may go in, while the story is still on its way. */
+    frame(dt, time, far = 1) {
       deep = between(0, 1, deep + (on ? 1 : -1) * dt / .9); if (!deep) return null
       const L = layout(), u = H / 2, X = x => (x - W / 2) / u, Y = y => (H / 2 - y) / u, ease = (o, k, v, r) => { o[k] += (v - o[k]) * (1 - Math.exp(-dt * r)) }, D2 = deep * deep * (3 - 2 * deep)
       idle += dt; if (!hand?.moved && idle > .13 && aim !== Math.round(aim)) aim = push > 0 ? Math.ceil(aim - .18) : push < 0 ? Math.floor(aim + .18) : Math.round(aim); pos += (aim - pos) * (1 - Math.exp(-dt * 8))
       if (open === null && over >= 0 && over === focus && going < 0) { stay += dt / D.stay; if (stay >= 1) burst(focus) }
-      if (going >= 0) { go += dir * dt / (dir > 0 ? D.enter : 1.1); if (go <= 0) { go = 0; going = -1; cracked = -1 } } const G = going >= 0 ? between(0, 1, go) : 0
+      if (going >= 0) { go = dir > 0 ? Math.max(go, Math.min(far, go + dt / D.enter)) : go - dt / 1.1; if (go <= 0) { go = 0; going = -1; cracked = -1 } } const G = going >= 0 ? between(0, 1, go) : 0
       // the orbs
       const now = ways[way], n = now.groups.length
       for (const b of balls.values()) { const i = b.way === now ? now.groups.indexOf(b.g) : -1, live = i >= 0 && on && open !== 'found' && open !== i; b.brk = between(0, 1, b.brk + (live ? -1 : 1) * dt / (live ? 1 : .85)); if (i < 0 || b.brk === 1 && !live) { if (b.brk === 1) b.show = b.read = 0; continue }

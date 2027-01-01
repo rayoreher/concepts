@@ -1,0 +1,16 @@
+[
+ "data/pictures.json",
+ "data/shots.json",
+ "data/sound.json",
+ "data/story.json",
+ "data/words.json",
+ "engine/core.js",
+ "engine/look.css",
+ "engine/paint.js",
+ "engine/sound.js",
+ "engine/values.js",
+ "fonts/marcellus.woff2",
+ "img/pass.jpg",
+ "img/young.jpg",
+ "return.js"
+]

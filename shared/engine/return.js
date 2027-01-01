@@ -24,5 +24,5 @@
   // scrolling in reverse: where the page cannot go further up, the eye opens, and then it has you
   addEventListener('wheel', e => { const top = document.documentElement.scrollHeight > innerHeight * 2 && scrollY <= 0, now = e.timeStamp; if (!top || e.deltaY > 0) pull = 0; else pull = (now - last > 500 ? 0 : pull) + Math.min(120, -e.deltaY * (e.deltaMode ? 30 : 1)); last = now; if (pull > 500) { want = Math.min(1, .34 + pull / 2600); b.classList.add('wide'); stir() } else if (b.classList.contains('wide')) { b.classList.remove('wide'); want = .34; stir() } if (pull > 2200) back() }, { passive: true })
   addEventListener('pageshow', e => { if (e.persisted) { busy = false; root.querySelectorAll('.flood').forEach(f => f.remove()); want = .34; stir() } })
-  document.body.append(host); draw(); if ((framed || document.referrer === home) && !calm) flood({ opacity: 1 }, { opacity: 0 }, 1100).then(f => f.remove())
+  document.body.append(host); draw()
 }
