@@ -13,6 +13,8 @@ This is a **vetrina**, a shop window. I use it to publish experiments in **inter
 | [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
 | [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
 | [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
+| [The Voyagers](apps/voyagers) | A life inside a suit that uses its wearer as fuel, and the way home | fiction, science fiction, painted |
+| [The Council](apps/council) | Ask a machine what would happen, look, and decide | fiction, science fiction, painted |
 
 These are experiments. Each true story says on its own page what is known and what was imagined. Kolmanskop has not yet been read by Nama, Herero and Owambo historians, and it says so too.
 
@@ -21,8 +23,6 @@ Saved here, but not in the window yet:
 | Work | What it is | Tags |
 | --- | --- | --- |
 | [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
-| [The Voyagers](apps/voyagers) | A life inside a suit that uses its wearer as fuel, and the way home | fiction, science fiction, painted |
-| [The Council](apps/council) | Ask a machine what would happen, look, and decide | fiction, science fiction, painted |
 
 The four Genoa works are kept as finished pages: each is one `index.html` with everything packed inside, not the files it was built from.
 
