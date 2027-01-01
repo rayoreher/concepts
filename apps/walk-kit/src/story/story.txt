@@ -1,0 +1,89 @@
+# The town that swept the desert away every morning
+**Place:** Kolmanskop, near Lüderitz, Namibia | **Years:** 1906-2026 | **The stretch:** from the railway line up the shopping street to the hospital, about 300 m (to measure on the survey plan) | **Coordinates:** 26.704 S, 15.232 E
+
+**In one line:** A man clears sand off a railway and finds a diamond; a rich town stands on the sand for forty-eight years, then the sand comes in through the doors.
+
+## Why this one
+No other place in this region lets you walk **through** time and through rooms so simply. The houses stay; the ground moves. The sand is the clock: you can read the year from how high it stands on a door. The story also has a hard centre that most tourist pages leave out: who laid the railway, who found the stone, who dug, and who got the ice.
+
+## The walk
+| Stop | Year | What you see at eye level | Caption (final wording) |
+|---|---|---|---|
+| 1 | 1906 | Empty dunes, wind, a line of men laying rails under guard | Prisoners from the camp on Shark Island build this railway. Most of them do not survive. [1] |
+| 2 | 1908 | Finished track half under sand; one man with a shovel | Zacharias Lewala clears sand from the track. In it he sees a stone, and knows what it is. [2][3] |
+| 3 | 1909 | Pegs, tents, sieves, a first hand washing plant | The foreman claims the land and becomes a millionaire. Lewala is not paid for the stone. [2][4] |
+| 4 | 1911-12 | Stone houses rise, rails in the street, electric lamps | Doors, windows and roofs arrive by ship. A German town goes up on the sand. [5][6] |
+| 5 | 1920s | Bright street, ice on a small tram, butcher, baker, shop | Every house gets a block of ice each day. Sweepers clear the street each morning. [7][8] |
+| 6 | 1920s | Hall at night, music through windows, dunes outside | Opera singers come by sea. The contract workers live in huts at the edge. [7][9] |
+| 7 | 1928 | Half-packed carts, one house dark | Richer diamonds are found far to the south. People begin to leave. [6] |
+| 8 | 1956 | Hospital corridor, one light, an open door | The last families go. Nobody sweeps the street the next morning. [6][8] |
+| 9 | 1956-80 | Sand climbs steps, doors, window sills | The sand does not hurry. It comes in by the doors and the windows. [8] |
+| 10 | today | Blue room waist-deep in sand; visitors' footprints; hyena tracks | Visitors come to photograph the sand. Hyenas sleep in the houses. [6] |
+
+## The transitions
+1. **Rails over sand (1906-08).** Sleepers and rails lay themselves ahead of you; the wind covers them; a shovel uncovers one metre, again and again. Sound: wind, iron, one shovel.
+2. **The glint (1908).** You are close to the shovel. One grain shines. Hold it, and pegs and strings spread from that point over the whole valley.
+3. **The town assembles (1909-12).** Crates open, gables rise, a lamp line lights in sequence up the street. Sound: hammers, then a generator hum.
+4. **One morning's sweep (1920s).** At dawn the street is soft and trackless. Sweepers walk towards you and the hard street appears behind their brooms.
+5. **The first morning without brooms (1956).** The same dawn, same camera, no sweepers. The sand stays. This is the turn of the whole piece and needs only silence.
+6. **The sand walks in (1956-today).** You enter a house. With every scroll step the floor rises, the door jams half open, the wallpaper fades in stripes, the roof opens to sky. Scrolling back pulls the sand out like a tide.
+
+## Stay for a day
+**1912, a working day.** A mason unpacks German door frames; a railway gang shovels the line; a sorter picks stones from a tray; a clerk weighs them twice. Enter the **sorting room** (layout to check).
+
+**1925, from ice to opera.** An ice carrier rides the small tram; a sweeper rests his broom at seven; a nurse runs the X-ray machine, said to be the first in southern Africa and probably used also to look for swallowed diamonds [9]; an Owambo contract worker queues at the store and is served last (invented). Enter the **ice factory** and the **hall with the skittle alley**.
+
+**Today, sunrise to noon.** A guide opens the gate; a photographer waits for the light; a museum worker clears one doorway and leaves the next. Enter a **sand-filled house**, where the camera must duck under the lintel.
+
+## The turn and the ending
+The town was there because a man shovelled sand. It lived because other men swept sand. It fell when nobody did. Lewala's name is known, but it is written that he got neither payment nor recognition [2]. So the last scene returns to the railway line: the rails again half covered, a shovel leaning there. Final caption: "The sand covers the track again. This time nobody is sent to clear it."
+
+## What we know and what we would have to invent
+**Known.** The find near Grasplatz in April 1908 (14 April, or 10 April in another source) [2]. Of 2,014 prisoners put to work on the railway between January 1906 and June 1907, 1,359 died, by the colonial office's own figures [1]. Electric power, stone houses, ice factory, school and hospital from about 1911 [6]. Rich southern deposits found in 1928; town left by 1956 [6].
+
+**Disputed or unclear.**
+- Whether Lewala knew it was a diamond. One view says it is disputed; another that he had learned at Kimberley [2][3].
+- Worker numbers: travel pages say 300 German adults, 40 children and 800 Owambo workers; a UCT thesis speaks of 3,400 Owambo contract workers, most living near the diggings [5][9].
+- Date of the hall: one source says about 1927; others put a casino and theatre in the first years.
+- End of mining: 1938 or 1950. Last people: 1954, 1956 or up to 1960.
+- The prisoners' line ran inland from Lüderitz; the exact date rails reached this spot is not verified.
+
+**Invented.** Speed of sand in each single house, room colours before 1956, talk, names of sweepers, the worker at the store.
+
+## Reference material for the reconstruction
+- **Images in this package** (see `images/credits.csv`): `02-hand-digging-1918` (diamond digging by hand, State Archives of Baden-Wuerttemberg, Karlsruhe), `03-hospital-2017`, `04-town-view-2017`, `05-buildings-2016`, `06-house-2015`, `07-house-2015-b` (a real room with sand on the floor: the key picture), `08-town-2018`.
+- Nicola Alexander, *Kolmanskop: an industrial heritage resource or only a tourist attraction?*, University of Cape Town, 2010: uses a 1912 drawing by Hoffman, a survey plan of about 1914 and a 1929 survey by Remmer [5]. Start here.
+- Robert Lohmeyer, glass plate, "Primitive Diamantenwäscherei bei Kolmanskop", 1909, Ethnologisches Museum, Berlin [10].
+- *Blick über die Diamantenfelder am Kolmanskop*, Koloniales Bildarchiv, University Library Frankfurt [11].
+- *Washed-out railway embankment between Keetmanshoop and Lüderitz*, about 1910, Deutsches Historisches Museum, with the text on prisoner labour [1].
+- The buildings still stand, so they can be photographed and scanned with a permit. Licences to check.
+
+## Care
+The railway was built with prisoners during the years now known as the genocide of the Herero and Nama; see [Shark Island](https://en.wikipedia.org/wiki/Shark_Island_concentration_camp) (search result). They must be in the story from the first stop, with respect: no close-up suffering, no beatings as action. Ask Nama, Herero and Owambo historians to read it. Do not present the town as a lost paradise. Colonial photos of workers were often taken without consent; use them for study, not as textures. The site is run by the diamond company Namdeb [6] and needs a permit, so check rules for scanning and filming.
+
+## Build notes
+- **Hardest:** believable sand indoors. Use one height field per room, blended by year, with a clean contact line on walls and doors.
+- **Repeats:** gables, windows, lamps, rails, sleepers, crates. Ten buildings are enough.
+- **Crowd:** 25-35 in the 1920s, 15-20 on the railway, 3-5 today.
+- **Effects:** blowing sand, heat haze, hard light. No water, no fire.
+- **Genoa reuse:** scaffolding and rising fronts from the palaces; enterable rooms; almost no vegetation, so it will run fast.
+
+## Scores
+- **Visible change: 5.** Nothing, town, sand.
+- **Cinematic transitions: 5.** The sand works outside and inside.
+- **Evidence: 4.** Standing buildings and survey plans; workers' lives are thinly recorded.
+- **Human story: 4.** Strong irony, but few voices survive from the men who did the work.
+- **Ease of build: 5.** Small, dry, modular.
+
+## Sources
+1. Deutsches Historisches Museum: [exhibition text](https://dhm.de/en/exhibitions/archive/2016/german-colonialism/object-stories/railway-embarkment), [Google Arts & Culture record](https://artsandculture.google.com/asset/washed-out-railway-embankment-between-keetmanshoop-and-lüderitz-german-south-west-africa-present-day-namibia/_AFmioY-UWWLbQ) (search results)
+2. [Zacharias Lewala, Wikipedia](https://en.wikipedia.org/wiki/Zacharias_Lewala) (opened)
+3. [info-namibia.com, Kolmanskop](https://info-namibia.com/activities-and-places-of-interest/luederitz/kolmanskop) and [Grasplatz, Wikipedia](https://en.wikipedia.org/wiki/Grasplatz) (search results)
+4. [August Stauch, Wikipedia](https://en.wikipedia.org/wiki/August_Stauch) (search result)
+5. [Alexander thesis, UCT](https://open.uct.ac.za/handle/11427/12793) (search result)
+6. [Kolmanskop, Wikipedia](https://en.wikipedia.org/wiki/Kolmanskop) (opened)
+7. [Roxanne Reid, Namibia's ghost town](https://www.roxannereid.co.za/blog/past-and-present-collide-in-namibias-ghost-town); [Karoo Space](https://karoospace.co.za/kolmanskop/) (search results)
+8. [lovemoney.com gallery](https://www.lovemoney.com/gallerylist/108085/kolmanskop-the-abandoned-ghost-town-swallowed-by-sand); [Daily Galaxy, 2026](https://dailygalaxy.com/2026/10/a-german-diamond-town-in-namibia-has-stood-empty-since-1956-now-sand-is-swallowing-its-rooms-halfway-up-the-walls/) (search results; popular press)
+9. [Much Better Adventures, the dark history of Kolmanskop](https://www.muchbetteradventures.com/magazine/the-dark-history-of-kolmanskop-namibias-abandoned-diamond-town/); [Atlas Obscura](https://atlasobscura.com/places/kolmanskop) (search results)
+10. [Lohmeyer plate, Ethnologisches Museum Berlin](https://smb.museum-digital.de/pdf/object/21310.pdf?lang=en) (search result)
+11. [Koloniales Bildarchiv, Frankfurt](https://sammlungen.ub.uni-frankfurt.de/kolonialesbildarchiv/content/titleinfo/11466997) (search result)

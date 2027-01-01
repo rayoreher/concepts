@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const [,,out,w,h,...ts]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:+w,height:+h}});
+p.on('console',m=>{const t=m.text();if(!/deprecated|GPU stall|ReadPixels/.test(t))console.log('LOG',t.slice(0,1500))});p.on('pageerror',e=>console.log('ERR',e.message,e.stack.slice(0,400)));
+await p.goto('file:///home/user/galveston-walk/index.html?test=1');await p.waitForFunction(()=>!document.getElementById('wait'),{timeout:120000}).catch(e=>console.log('WAIT',e.message));
+for(const a of ts){const [t,md,hr,ho]=a.split(',');const r=await p.evaluate(([t,md,hr,ho])=>{const o={};o.mode=md?+md:0;if(hr)o.hour=+hr;o.hold=!!ho;walk.set(+t,o);for(let i=0;i<2;i++)walk.draw(.03);walk.R.info.autoReset=true;return [document.documentElement.scrollWidth,document.getElementById('year').textContent]},[t,md,hr,ho]);await p.waitForTimeout(350);await p.evaluate(()=>walk.draw(.001));await p.screenshot({path:`${out}/${a.replace(/,/g,'_')}.png`});}
+await b.close()})()

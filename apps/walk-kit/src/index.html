@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walk building kit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d9c39a;color:#2a2117;font:19px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+a{color:#6b2f10;text-underline-offset:.2em}a:focus-visible{outline:3px solid #6b2f10;outline-offset:3px}
+header{position:relative;min-height:78vh;display:flex;align-items:flex-end;background:#2a2117 url(story/10-town-2026.jpg) center/cover}
+header div{padding:30px max(20px,5vw);color:#fdf3dc;background:#1c150dd9;max-width:min(760px,100%)}
+h1{font-weight:400;font-size:clamp(40px,6vw,72px);line-height:1.02;margin:0 0 12px}header p{margin:0}header a{color:#ffd58f}
+section{padding:54px max(20px,5vw)}h2{font-weight:400;font-size:34px;line-height:1.1;margin:0 0 16px}section>p{max-width:36em;margin:0 0 20px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:34px 22px}figure{margin:0}
+img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}figcaption{font-size:16px;line-height:1.45;padding-top:9px}
+.files{list-style:none;margin:0;padding:0;columns:20em;column-gap:40px}.files li{break-inside:avoid;padding:7px 0}.files a{font-size:21px}.files span{display:block;font-size:16px}
+.code{background:#2a2117;color:#f6e7c8}.code a{color:#ffd58f}
+</style></head><body>
+<header><div><h1>Walk building kit</h1><p>What it takes to build a painted walk through time: a story with its sources, photographs to study, and the code that paints a street. It led to <a href="../kolmanskop/">Kolmanskop: the swept street</a>.</p></div></header>
+<section><h2>The story</h2><p>These notes were written before a single house was drawn.</p><ul class="files" id="story"></ul></section>
+<section><h2>The photographs</h2><p>They were studied for shapes and colours. None is used in the walk itself. Each links to its page on Wikimedia Commons, and all were made smaller for this kit.</p><div class="photos" id="photos"></div></section>
+<section class="code"><h2>The engine</h2><p>The code of <a href="../galveston/">Galveston: the lifted street</a>, where the next walk started. The files marked “first version” show how it looked before the rebuild.</p><ul class="files" id="engine"></ul></section>
+<script>
+{const $=i=>document.getElementById(i),el=(t,p,o={})=>p.appendChild(Object.assign(document.createElement(t),o)),
+list=(id,a)=>a.forEach(([f,d])=>{const li=el('li',$(id));el('a',li,{href:id+'/'+f,textContent:f});el('span',li,{textContent:d})})
+list('story',[['story.txt','The place, ten stops, captions and where each fact comes from'],['look.txt','How it should look'],['the-bar.txt','What a new walk has to match'],['links.txt','Films, photographs and reading'],['credits.csv','Every photograph with its author and licence']])
+list('engine',[['walk.js','The walk, the years and the day'],['world.js','Ground, sea and sky'],['houses.js','Houses'],['rooms.js','Rooms you can enter'],['figures.js','People'],['props.js','Things in the street'],['index.txt','The page around it'],['walk-v1.js','The walk, first version'],['world-v1.js','The world, first version'],['rooms-v1.js','The rooms, first version'],['test-shot.js','Takes pictures of any year'],['test-stand.js','A stand to look at one thing'],['test-stand.txt','The page for the stand']])
+const BY='https://creativecommons.org/licenses/by/4.0/',SA='https://creativecommons.org/licenses/by-sa/4.0/',W='https://commons.wikimedia.org/wiki/File:'
+for(const [f,t,who,l,p] of [
+['02-hand-digging-1918.jpg','Washing for diamonds by hand, about 1918','Landesarchiv Baden-Württemberg, Generallandesarchiv Karlsruhe',BY,'Diamantfelder_in_Kolmannskuppe_(Deutsch-S%C3%BCdafrika)._Heutige_Gewinnungsmethode_der_Diamanten_im_Handbetrieb._-_LABW_-_Generallandesarchiv_Karlsruhe_F-S_Wochenschau_Nr._203.jpg'],
+['03-hospital-2017.jpg','The hospital, 2017','Olga Ernst',SA,'Kolmanskop_hospital,_L%C3%BCderitz_(Namibia).jpg'],
+['04-town-view-2017.jpg','Three houses on the sand, 2017','Zairon',SA,'Kolmannskuppe_Blick_auf_Kolmannskuppe_04.jpg'],
+['05-buildings-2016.jpg','The town from the air, 2016','SkyPixels',SA,'Kolmanskop_Ghost_Town_Buildings.jpg'],
+['06-house-2015.jpg','A house with a wooden porch, 2015','Idobi',SA,'Kolmanskop-7964.jpg'],
+['07-house-2015-b.jpg','Sand in the rooms, 2015','Idobi',SA,'Kolmanskop-7921.jpg'],
+['08-town-2018.jpg','The town across bare rock and sand, 2018','Johan Jönsson (Julle)',SA,'Kolmanskop_2018-07-28_62.jpg'],
+['09-town-2018-b.jpg','Where the street was, 2018','Johan Jönsson (Julle)',SA,'Kolmanskop_2018-07-28_71.jpg'],
+['10-town-2026.jpg','Through an old window, 29 January 2026','Ralf Hüsges',BY,'Kolmanskop_-_ghost_town_in_Namibia1.jpg']]){
+const g=el('figure',$('photos'));el('img',g,{src:'story/'+f,alt:t,loading:'lazy'});const c=el('figcaption',g);el('a',c,{href:W+p,textContent:t});c.append('. '+who+', ');el('a',c,{href:l,textContent:l===BY?'CC BY 4.0':'CC BY-SA 4.0'})}}
+</script></body></html>

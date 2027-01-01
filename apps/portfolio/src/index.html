@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concepts</title>
+<style>
+*{box-sizing:border-box;min-width:0}html,body{margin:0;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:#16302f;color:#f7efdc;font:19px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+a{color:inherit}:focus-visible{outline:3px solid #ffc65c;outline-offset:3px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 34px;padding:20px 28px 8px}
+h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}header p{margin:0;max-width:34em}
+#tags{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 28px 12px}
+#tags button{appearance:none;background:none;border:0;margin:0;padding:0;min-height:44px;font:inherit;font-size:21px;color:#cfdccb;cursor:pointer;text-underline-offset:.3em;text-decoration-thickness:2px}
+#tags button:hover{color:#fff}#tags button[aria-pressed=true]{color:#ffc65c;text-decoration:underline}#tags button:disabled{opacity:.38;cursor:default}
+/* the window: one pane for each work, the one you look at opens wide */
+#window{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-height:500px}
+.work{position:relative;flex:1 1 150px;min-height:500px;overflow:hidden;text-decoration:none;background:#0d1d1c;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1)}
+.work[hidden]{display:none}.work.open{flex-grow:5}
+.work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.work div{position:absolute;left:0;right:0;bottom:0;padding:130px 20px 20px;background:linear-gradient(transparent,#0a1514d9 52%)}
+.work h2{font-weight:400;font-size:25px;line-height:1.12;margin:0;text-wrap:balance}.work.open h2{font-size:clamp(30px,3.2vw,46px)}
+.work p{margin:6px 0 0;font-size:17px;line-height:1.4}.work .more{display:none;max-width:33em;font-size:19px}.work.open .more{display:block}
+.work .kind{color:#ffd58f}.work .kind::first-letter{text-transform:uppercase}
+.work:focus-visible{outline-offset:-5px}
+footer{padding:12px 28px 16px;font-size:16px}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window{display:block}.work{display:block;min-height:0;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.work{transition:none}}
+</style></head><body>
+<header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p></header>
+<nav id="tags" aria-label="Show only"></nav><main id="window"></main><p id="say" aria-live="polite"></p>
+<footer>The code of every piece is on <a href="https://github.com/rayoreher/concepts">GitHub</a>.</footer>
+<script>
+{/*DATA*/
+const $=i=>document.getElementById(i),on=new Set(),el=(t,p,o={})=>p.appendChild(Object.assign(document.createElement(t),o))
+const panes=WORKS.map(w=>{const a=el('a',$('window'),{className:'work',href:w.id+'/'});a.dataset.id=w.id;el('img',a,{src:`covers/${w.id}.jpg`,alt:''}).style.objectPosition=w.focus||'';const d=el('div',a)
+ el('h2',d,{textContent:w.title});el('p',d,{textContent:w.place});el('p',d,{className:'more',textContent:w.summary});el('p',d,{className:'more',textContent:w.length});el('p',d,{className:'more kind',textContent:w.tags.map(t=>TAGS[t]).join(', ')})
+ const look=()=>panes.forEach(p=>p.a.classList.toggle('open',p.a===a));a.onpointerenter=e=>{if(e.pointerType==='mouse')look()};a.onfocus=look;return {a,w}})
+const words=Object.entries(TAGS).map(([t,name])=>{const b=el('button',$('tags'),{type:'button',textContent:name});b.dataset.tag=t;b.onclick=()=>{on.has(t)?on.delete(t):on.add(t);history.replaceState(null,'',on.size?'#'+[...on].join('.'):location.pathname);show()};return {b,t}})
+const fits=(w,s)=>[...s].every(t=>w.tags.includes(t))
+function show(){const left=panes.filter(p=>!(p.a.hidden=!fits(p.w,on)));if(!left.some(p=>p.a.classList.contains('open')))panes.forEach(p=>p.a.classList.toggle('open',p===left[0]))
+ for(const {b,t} of words){b.setAttribute('aria-pressed',on.has(t));b.disabled=!on.has(t)&&!WORKS.some(w=>fits(w,new Set([...on,t])))}
+ $('say').textContent=left.length+(left.length===1?' work':' works')}
+function read(){on.clear();for(const t of location.hash.slice(1).split('.'))if(TAGS[t])on.add(t);if(!WORKS.some(w=>fits(w,on)))on.clear();show()}
+for(const w of WORKS)if(w.coverCredit)document.querySelector('footer').append(` Picture for “${w.title}”: ${w.coverCredit}.`)
+addEventListener('hashchange',read);read()}
+</script></body></html>

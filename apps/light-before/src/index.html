@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Light Before</title>
+<meta name="claude:search" content="A short interactive true story about the first great lighthouse lens, Cordouan, France, 1823. You put seven pieces of stepped glass together by the flame you see in them, build the turning machine, find the seven degrees that make the flash longer, and take one flash apart from a ship at sea. With sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#05070b;overflow:hidden;user-select:none;-webkit-user-select:none;color:#f2e6d0;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#t{position:fixed;left:50%;transform:translateX(-50%);width:min(620px,86vw);bottom:calc(34px + env(safe-area-inset-bottom));text-align:center;font-size:20px;line-height:1.4;text-wrap:balance;pointer-events:none;transition:opacity .5s;text-shadow:0 0 3px #000,0 1px 16px #000,0 0 30px #000}
+body.strip #t{bottom:calc(112px + env(safe-area-inset-bottom))}body.sea #t{bottom:auto;top:13vh}#rb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(560px,86vw);height:78px;pointer-events:none;opacity:0;transition:opacity 1.2s}#rb.on{opacity:1}body.sea #rb.on{pointer-events:auto;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}button:hover{color:#fff}button:focus-visible{outline:2px solid #ffc36b;outline-offset:2px}
+#bar{position:fixed;top:calc(10px + env(safe-area-inset-top));right:68px;display:flex;font-size:16px;text-shadow:0 0 8px #000}#bar[hidden],#end[hidden]{display:none}#help.call{color:#ffc36b;text-decoration:underline;text-underline-offset:5px}
+#title,#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 7vw calc(9vh + env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:none;transition:opacity 1.6s;background:linear-gradient(transparent 45%,rgba(3,5,9,.72))}#title.gone{opacity:0;visibility:hidden;transition:opacity 1.6s,visibility 0s 1.6s}
+h1{font-weight:400;font-size:clamp(44px,8vw,104px);line-height:1;letter-spacing:-.02em;margin:0;text-shadow:0 2px 40px #000}#title p,#end p{font-size:20px;margin:14px 0 20px;max-width:34em;text-shadow:0 0 12px #000}#title button,#end button{pointer-events:auto;font-size:20px;border:1px solid rgba(242,230,208,.5);background:rgba(8,10,16,.45);padding:0 26px;min-height:50px;margin:4px 6px}#title button:hover,#end button:hover{border-color:#ffc36b}
+dialog{color:#f2e6d0;background:#10131b;border:1px solid #3a3a40;border-radius:6px;max-width:min(620px,88vw);max-height:80vh;overflow:auto;padding:28px 30px;font-size:18px;line-height:1.5;user-select:text;-webkit-user-select:text;box-sizing:border-box}dialog::backdrop{background:rgba(2,4,8,.7)}dialog h2{font-weight:400;font-size:28px;margin:0 0 10px}dialog h3{font-size:18px;margin:18px 0 4px}dialog p{margin:0 0 8px}dialog button{border:1px solid #777;margin-top:12px}dialog a{color:#ffc36b}
+#end{justify-content:space-between;padding-top:9vh;padding-bottom:calc(5vh + env(safe-area-inset-bottom));background:linear-gradient(rgba(3,5,9,.45),transparent 40%)}
+@media(max-width:600px){#t{font-size:18px;bottom:calc(16px + env(safe-area-inset-bottom))}#bar{right:60px}#end div{display:flex;flex-direction:column}}</style></head>
+<body><canvas id="c"></canvas><canvas id="rb" aria-hidden="true"></canvas><div id="t" role="status"></div><div id="bar" hidden><button id="help">Help</button><button id="mute">Sound on</button></div>
+<div id="title"><h1>The Light Before</h1><p>A true story in pieces of glass. France, 1823. Best with sound.</p><button id="go">Light the lamp</button></div>
+<div id="end" hidden><section><h1>The Light Before</h1><p>Augustin Fresnel’s lens was lit at Cordouan in 1823. Lighthouses all over the world copied it.</p></section><div><button id="again">Again</button><button class="truth">What is true</button></div></div>
+<dialog id="true"><h2>What is true</h2>
+<h3>True</h3><p>Augustin Fresnel described this machine in 1822: eight square panes of stepped glass, 76 cm wide, around one oil lamp with four wicks. The glass was made in short pieces and glued. It was greenish, as it is here.</p><p>He put eight small lenses and mirrors above, to save the light that went up. He set them about seven degrees ahead, so that the weak flash came before the strong one. He wrote that after the strong one, the dazzled eye would lose part of it.</p><p>On 20 August 1822 the lamp was tested in Paris and watched from about 32 km away. The machine took over from the old mirrors at Cordouan on 20 July 1823, as a note in his collected works says.</p>
+<h3>Not certain</h3><p>I could not confirm that the seven degrees were kept in the machine that went to Cordouan, or how fast it turned there. Here it turns faster than a real one, so you don’t have to wait.</p>
+<h3>Made up for this piece</h3><p>Cutting the pane into eight parts, seven of them loose. The shape of the tower, the stand and the tilt of the small lenses. In a real loose piece the flame would vanish after a few centimetres; here it stays, so you can follow it. The ship is much nearer than 32 km. The strip shows roughly what an eye would notice; it is not a measurement.</p>
+<h3>Source</h3><p><a href="https://www.ebooksgratuits.com/html/fresnel_memoire_systeme_eclairage_phares.html" target="_blank" rel="noopener">Fresnel’s own text, 1822 (in French)</a></p><button id="shut">Close</button></dialog>
+<script id="lib" type="x">#version 300 es
+precision highp float;
+uniform vec2 res;uniform vec3 eye,cx,cy,cz;uniform float tanF,T,a1,a2,seed;uniform vec2 jit;uniform vec4 sig;uniform sampler2D NZ,SK;uniform vec4 ca[8];uniform vec2 pw;
+const float PI=3.14159265,N=1.51,A=.92,B=.010,H=.0235,S=.381,F2=.50,H2=.017,SEA=-56.;
+float ss(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}float h1(float x){return fract(sin(x*127.1)*43758.5453);}float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(NZ,(i+f+.5)/256.,0.).x;}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+vec2(17.,9.);a*=.5;}return s;}
+vec3 ray(vec2 uv){vec2 q=(uv*2.-1.)*vec2(res.x/res.y,1.)*tanF;return normalize(cz+cx*q.x+cy*q.y);}
+mat3 face(vec2 c){return mat3(vec3(c.x,0.,-c.y),vec3(0,1,0),vec3(c.y,0.,c.x));} // columns: along, up, out
+</script>
+<script id="scene" type="x">
+in vec2 uv;out vec4 O;uniform float far;
+float sq(float x){return x*x;}
+// how steep the glass must be at radius r so that light from the flame leaves parallel (flat side to the lamp)
+float slope(float r,float f){float s=r/sqrt(r*r+f*f);return s/(sqrt(N*N-s*s)-1.);}
+uniform vec4 lp[8],cn[8],pr[8];uniform vec3 cut;uniform float room,cap,wide; // loose pieces: centre+shift, turn, height | centre, home, glow | lifts of the panes | cut radii
+// how far inside piece i the point q lies
+float inside(vec2 q,int i){float r=length(q);if(i==0)return cut.x-r;if(i<4){float an=atan(q.x,q.y),ad=abs(mod(an-(float(i)-1.)*2.0944-.5+PI,2.*PI)-PI);return min(min(r-cut.x,cut.y-r),(PI/3.-ad)*r);}
+ vec2 s=vec2(i==4||i==6?1.:-1.,i<6?1.:-1.),p=q*s;return min(min(p.x,p.y),min(r-cut.y,min(S-.016-p.x,S-.012-p.y)));}
+uniform vec4 fit; // G(r)=r*r*(a+b*r*r), for the large and the small lens
+float G(float r,vec2 c){float q=r*r;return q*(c.x+c.y*q);}
+vec3 flame(vec3 o,vec3 d,float mx){ // light gathered through the flame, which stands at the origin
+ float a=dot(d.xz,d.xz);if(a<1e-6)return vec3(0);float b=dot(o.xz,d.xz),c=dot(o.xz,o.xz)-.0049,D=b*b-a*c;if(D<0.)return vec3(0);D=sqrt(D);float t0=max(0.,(-b-D)/a),t1=min(mx,(-b+D)/a);if(t1<=t0)return vec3(0);
+ if(max(o.y+d.y*t0,o.y+d.y*t1)<-.04||min(o.y+d.y*t0,o.y+d.y*t1)>.12)return vec3(0);
+ vec3 s=vec3(0);float dt=(t1-t0)/8.;for(int i=0;i<8;i++){vec3 p=o+d*(t0+dt*(float(i)+.5));float y=(p.y+.032)/.145;if(y<0.||y>1.)continue;
+  float w=(vn(vec2(p.y*30.-T*5.,T*1.3))-.5)*.022*y;p.x+=w;p.z+=(vn(vec2(p.y*26.-T*4.4,7.+T))-.5)*.022*y;float r=length(p.xz),R=.046*pow(1.-y,.62)*(1.+.35*y*(1.-y))*(1.+.07*sin(atan(p.x,p.z)*4.+T*2.)*y);float rg=mix(.55+.45*cos(r*465.),1.,ss(.10,.45,y));
+  float k=ss(R,R*.62,r)*ss(R*.05-.004,R*.55,r+.012);s+=rg*k*mix(vec3(.12,.25,1.1)*.25,mix(vec3(1.,.70,.32),vec3(1.,.42,.10),y*y),ss(.0,.16,y))*(1.-.45*y);}
+ return s*dt*mix(430.,230.,room);}
+vec3 sky(vec3 d){return textureLod(SK,vec2(atan(d.x,d.z)/6.28318+.5,.5+.5*sqrt(clamp(d.y,0.,1.))),0.).xyz;}
+// soft studio-like cues so glass and metal have something to catch
+
+uniform sampler2D EN,FV;vec3 env(vec3 d){return textureLod(EN,vec2(atan(d.x,d.z)/6.28318+.5,.5+.5*sign(d.y)*sqrt(abs(d.y))),0.).xyz;}
+vec3 copper(vec3 p,vec3 n,vec3 d,float rough){float rr=length(p.xz),an=atan(p.x,p.z);bool flat_=abs(n.y)>.7;float g=fb(vec2(an*7.,flat_?rr*9.:p.y*9.)+3.),sc=vn(flat_?vec2(rr*520.,an*3.):vec2(an*4.,p.y*620.));vec3 F0=mix(vec3(.95,.62,.36),vec3(.42,.27,.19),ss(.45,.80,g)*.6);n=normalize(n+.030*(vec3(vn(p.yz*90.),vn(p.zx*90.),vn(p.xy*90.))-.5));
+ vec3 r=reflect(d,n),L=normalize(-p);float dist=length(p);vec3 c=F0*(env(r)*.7+env(normalize(r+vec3(.12,.05,0.)))*.35+env(normalize(r-vec3(.12,-.05,0.)))*.35)*(1.15-.5*sc);c+=F0*vec3(1.,.60,.26)*(max(0.,dot(n,L))*(flat_?.28:.7)+pow(max(0.,dot(r,L)),mix(140.,22.,rough))*9.)*.20/(dist*dist+.06);c+=F0*vec3(.10,.13,.19)*max(0.,dot(n,normalize(vec3(.62,.34,-.70))));return c*(.7+.3*n.y);}
+float hT;int hW;float hK;vec3 hQ,hN,hX,hY,hZ;float hO;
+vec3 toP(vec3 v){return vec3(dot(v,hX),dot(v,hY),dot(v,hZ));}vec3 toW(vec3 v){return hX*v.x+hY*v.y+hZ*v.z;}
+// through one stepped pane. q,e are in the pane's own space: x along, y up, z out; flat back at z=0. Returns colour picked up on the way
+void pane(inout vec3 q,inout vec3 e,bool outside,float f,float HH,vec2 c,float id,out vec3 add,out vec3 mul,out vec3 nn){
+ add=vec3(0);mul=vec3(1);float top=B+HH;vec3 n;bool wall=false;
+ if(outside){float L=top/max(-e.z,.05),dt=L/13.,t=0.,pt=0.;bool hit=false;for(int i=0;i<14;i++){vec3 p=q+e*t;float r=length(p.xy),g=G(r,c)/HH;if(p.z<=B+HH*(1.-fract(g))){hit=true;break;}pt=t;t+=dt;}
+  float lo=pt,hi=t;float i0=floor(G(length((q+e*lo).xy),c)/HH);for(int i=0;i<5;i++){float m=.5*(lo+hi);vec3 p=q+e*m;if(p.z<=B+HH*(1.-fract(G(length(p.xy),c)/HH)))hi=m;else lo=m;}
+  vec3 pa=q+e*lo,pb=q+e*hi;wall=floor(G(length(pa.xy),c)/HH)!=floor(G(length(pb.xy),c)/HH);q=pb;}
+ else{n=vec3(0,0,-1);float F=.04+.96*pow(1.-clamp(e.z,0.,1.),5.);e=refract(e,n,1./N);
+  float L=top/max(e.z,.2),dt=L/11.,t=B/max(e.z,.2)*.98,pt=t;for(int i=0;i<12;i++){vec3 p=q+e*t;if(p.z>=B+HH*(1.-fract(G(length(p.xy),c)/HH)))break;pt=t;t+=dt;}
+  float lo=pt,hi=t;for(int i=0;i<4;i++){float m=.5*(lo+hi);vec3 p=q+e*m;if(p.z>=B+HH*(1.-fract(G(length(p.xy),c)/HH)))hi=m;else lo=m;}
+  wall=floor(G(length((q+e*lo).xy),c)/HH)!=floor(G(length((q+e*hi).xy),c)/HH);mul*=exp(-vec3(5.5,1.6,3.6)*hi);q+=e*hi;}
+ float r=length(q.xy),g=G(r,c)/HH,ring=floor(g),fr=fract(g),an=atan(q.x,q.y);vec2 rh=q.xy/max(r,1e-5);
+ // every ring was made of short arcs, glued: each sits a hair out of true, so each holds the flame a little differently
+ float m=ring<.5?1.:floor(5.+ring*2.2),pa=(an/6.2832+h1(ring+id*3.))*m,pc=floor(pa),jo=abs(fract(pa)-.5);float jw=ring<.5?0.:ss(.0011,.0004,(.5-jo)/m*6.2832*r);
+ vec2 tl=(vec2(h2(vec2(ring*7.+id,pc)),h2(vec2(pc,ring*3.+id+9.)))-.5)*.016;
+ float sl=slope(r,f);vec2 wv=(vec2(vn(q.xy*55.+id),vn(q.yx*55.+9.+id))-.5)*.010+(vec2(vn(q.xy*240.),vn(q.yx*240.+5.))-.5)*.0025;
+ n=wall?normalize(vec3(rh,.18)):normalize(vec3(rh*sl+tl+wv,1.));float ed=ss(.055,.0,min(fr,1.-fr)*clamp(HH/max(sl,.01)/.06,.4,2.));nn=n;
+ float bub=ss(.987,.995,h2(floor(q.xy*190.)+id))*ss(.5,.2,length(fract(q.xy*190.)-.5));
+ vec3 v=e;
+ if(outside){float F=.04+.96*pow(1.-clamp(-dot(e,n),0.,1.),5.);vec3 R=reflect(e,n);add+=F*env(toW(R))*1.6;
+  if(wall){add+=vec3(.10,.20,.13)*env(toW(R))+vec3(.035,.026,.014)*exp(-abs(q.x)*1.5);mul*=vec3(.16,.24,.18);}
+  e=refract(e,n,1./N);float t=q.z/max(-e.z,.12);mul*=exp(-vec3(5.5,1.6,3.6)*t)*(1.-F);q+=e*t;q.z=0.;vec3 x=refract(e,vec3(0,0,1),N);if(dot(x,x)<.5){x=reflect(e,vec3(0,0,1));mul*=vec3(.25,.36,.29);x.z=-abs(x.z);}e=x;q.z=-1e-4;}
+ else{vec3 x=refract(e,-n,N);if(dot(x,x)<.5){x=normalize(vec3(e.xy,abs(e.z)));mul*=vec3(.2,.3,.24);}if(wall)mul*=vec3(.25,.36,.28);e=x;q.z=max(q.z,B)+HH+1e-4;}
+ mul*=1.-(outside?.7:.35)*jw;mul*=1.-.35*ed;add+=ed*vec3(.022,.034,.030)*(.5+env(toW(reflect(v,normalize(vec3(rh*(fr<.5?1.4:-.6),1.)))))*12.)*(outside?1.:.3);add+=bub*vec3(.05,.045,.03);add*=1.-.6*jw;}
+void cyl(vec3 o,vec3 d,float R,float y0,float y1,float sgn){float a=dot(d.xz,d.xz),b=dot(o.xz,d.xz),D=b*b-a*(dot(o.xz,o.xz)-R*R);if(D>0.){float u=(-b-sgn*sqrt(D))/a,y=o.y+d.y*u;if(u>1e-4&&u<hT&&y>y0&&y<y1){hT=u;hW=4;vec3 g=o+d*u;hN=vec3(g.x,0.,g.z)/R*sgn;}}}
+void disc(vec3 o,vec3 d,float y,float r0,float r1,float up,int w){float u=(y-o.y)/d.y;if(u>1e-4&&u<hT){float r=length(o.xz+d.xz*u);if(r>=r0&&r<r1){hT=u;hW=w;hN=vec3(0.,up,0.);}}}
+void hit(vec3 o,vec3 d){hT=1e9;hW=0;hK=0.;hO=0.;hQ=vec3(0.);hN=vec3(0.,1.,0.);vec2 C=vec2(1.,0.);float Q=.70710678;
+ for(int k=0;k<8;k++){vec4 c=ca[k];
+  vec4 lf=pr[k];vec3 p=vec3(o.x*c.x-o.z*c.y,o.y-lf.x,o.x*c.y+o.z*c.x),e=vec3(d.x*c.x-d.z*c.y,d.y,d.x*c.y+d.z*c.x);
+  float side=e.z<0.?1.:0.,z=A+side*(B+H),u=(z-p.z)/e.z;vec3 g=p+e*u;
+  if(lf.x<4.&&u>1e-4&&u<hT&&(side>.5?p.z>A+B:p.z<=A)&&abs(g.x)<=S+.012&&abs(g.y)<=S+.022){hT=u;hW=1;hK=float(k);hO=lf.x;C=c.xy;hQ=vec3(g.xy,g.z-A);}
+  p=vec3(o.x*c.z-o.z*c.w,o.y-lf.y,o.x*c.w+o.z*c.z);e=vec3(d.x*c.z-d.z*c.w,d.y,d.x*c.w+d.z*c.z);
+  vec3 p2=vec3(p.x,(p.y-p.z)*Q,(p.y+p.z)*Q),e2=vec3(e.x,(e.y-e.z)*Q,(e.y+e.z)*Q);
+  side=e2.z<0.?1.:0.;z=F2+side*(B+H2);u=(z-p2.z)/e2.z;g=p2+e2*u;
+  if(lf.y<4.&&u>1e-4&&u<hT&&(side>.5?p2.z>F2+B:p2.z<=F2)&&abs(g.y)<=.185&&abs(g.x)<=(F2-g.y)*Q*.4142){hT=u;hW=2;hO=lf.y;hK=float(k);C=c.zw;hQ=vec3(g.xy,g.z-F2);}
+  float dn=-e.z*.38268+e.y*.92388,pn=-(p.z-.80)*.38268+(p.y-.80)*.92388;u=-pn/dn;g=p+e*u;
+  float s1=(g.z-.80)*.92388+(g.y-.80)*.38268,hw=min(.235,g.z*.40);
+  if(lf.y<4.&&u>1e-4&&u<hT&&abs(s1)<=.47&&abs(g.x)<=hw){hT=u;hW=3;hO=lf.y;hK=float(k);C=c.zw;hQ=vec3(g.x/hw,s1/.47,0.);}}
+ hX=vec3(C.x,0.,-C.y);hY=vec3(0.,1.,0.);hZ=vec3(C.y,0.,C.x);
+ if(hW==3)hN=hY*.92388-hZ*.38268;
+ if(hW==2){vec3 y=(hY-hZ)*Q,zz=(hY+hZ)*Q;hY=y;hZ=zz;}
+ disc(o,d,-.415,0.,1.16,1.,4);disc(o,d,-.475,0.,1.16,-1.,4);cyl(o,d,1.16,-.475,-.415,1.);cyl(o,d,.24,-12.,-.475,1.);cyl(o,d,.030,-.42,-.062,1.);cyl(o,d,.056,-.10,-.032,1.);disc(o,d,-.032,0.,.056,1.,5);
+ if(pr[0].y<4.){float a=dot(d.xz,d.xz);for(int k=0;k<8;k++){vec4 c=ca[k];vec2 w=vec2(c.w*.92388+c.z*.38268,c.z*.92388-c.w*.38268)*.97;vec2 q=o.xz-w;float b=dot(q,d.xz),D=b*b-a*(dot(q,q)-.00020);if(D>0.){float u=(-b-sqrt(D))/a,y=o.y+d.y*u-pr[k].y;if(u>1e-3&&u<hT&&y>.445&&y<.885){hT=u;hW=4;vec2 g=q+d.xz*u;hN=normalize(vec3(g.x,0.,g.y));}}}
+  vec3 oc=o-vec3(0.,pr[0].y,0.);cyl(oc,d,.985,.862,.885,1.);cyl(oc,d,.955,.862,.885,-1.);disc(oc,d,.862,.955,.985,-1.,4);disc(oc,d,.885,.955,.985,1.,4);}
+ if(cap<4.){vec3 ot=o-vec3(0.,cap,0.);disc(ot,d,.415,.90,1.045,-1.,4);disc(ot,d,.445,.90,1.045,1.,4);cyl(ot,d,1.045,.415,.445,1.);cyl(ot,d,.90,.415,.445,-1.);}}
+// tall workshop windows, far out of focus, behind the lamp
+vec3 shop(vec3 d){float x=atan(d.x,-d.z)+.02,y=d.y;vec3 c=vec3(.016,.013,.014)*(1.+.8*exp(-x*x*8.))*(.35+.65*ss(-.42,-.12,y));vec2 w=vec2(mod(x,.34)-.17,y+.01);float in_=ss(.088,.076,abs(w.x))*ss(-.104,-.090,w.y)*ss(.30,.29,w.y);float bar=ss(.0015,.0075,abs(w.x))*ss(.0015,.0075,abs(mod(w.y+.02,.14)-.07));return c+vec3(.013,.021,.040)*in_*bar*(.5+4.*max(0.,y+.1));}
+void main(){vec3 o=eye,d=ray(uv+jit/res),c=vec3(0.),m=vec3(1.);float dep=1e4,go=1.,raw=1.;vec3 oc=o-vec3(0.,.25,0.);float qb=dot(oc,d);
+ if(wide<.5&&qb*qb-dot(oc,oc)+2.4<0.&&abs(o.x*d.z-o.z*d.x)>.25*length(d.xz))go=0.;
+ for(int s=0;s<7;s++){if(go<.5)break;
+  hit(o,d);int bi=-1;vec2 bq=vec2(0.),cs=vec2(1.,0.);
+  if(s==0&&room>0.){vec4 c0=ca[0];vec3 p=vec3(o.x*c0.x-o.z*c0.y,o.y,o.x*c0.y+o.z*c0.x),e=vec3(d.x*c0.x-d.z*c0.y,d.y,d.x*c0.y+d.z*c0.x);
+   for(int i=0;i<8;i++){vec4 l=lp[i],n=cn[i];if(n.z<.5){float u=(A+B+H+l.w-p.z)/e.z,co=cos(l.z),si=sin(l.z);vec2 g=p.xy+e.xy*u-l.xy;vec2 q=vec2(g.x*co+g.y*si,g.y*co-g.x*si)+n.xy;if(u>0.&&u<hT&&inside(q,i)>0.){hT=u;bi=i;bq=q;cs=vec2(co,si);}}}
+   if(bi>=0){vec3 X=vec3(c0.x,0.,-c0.y),Y=vec3(0.,1.,0.);hZ=vec3(c0.y,0.,c0.x);hX=X*cs.x+Y*cs.y;hY=Y*cs.x-X*cs.y;}}
+  c+=m*flame(o,d,hT);vec3 P=o+d*hT;if(s==0&&(hW>0||bi>=0))dep=hT;
+  if(bi>=0){raw=0.;
+   // a real loose piece loses the flame within a few centimetres; here its picture slides less and less, so every piece keeps some of it
+   vec4 lq=vec4(0.),nq=vec4(0.);for(int i=0;i<8;i++)if(i==bi){lq=lp[i];nq=cn[i];}vec2 dl=lq.xy-nq.xy,sh=dl*(1.-.032/(.032+length(dl)));vec4 c1=ca[0];P-=vec3(c1.x,0.,-c1.y)*sh.x+vec3(0.,sh.y,0.);d=normalize(P-eye);P-=hZ*(lq.w+.036);vec3 e=toP(d),q=vec3(bq,B+H),q0=q,ad,mu,nn;pane(q,e,true,A,H,fit.xy,7.,ad,mu,nn);float f=inside(bq,bi),ed=ss(.0065,.0012,f),gl2=cn[bi].w;
+   c+=m*(ad*1.4+ed*(vec3(.030,.060,.048)+env(toW(reflect(toP(d),normalize(vec3(bq,.4)))))*2.2+vec3(1.,.62,.28)*.35*gl2)+vec3(1.,.70,.40)*.012*gl2);m*=mu*(1.-.55*ed);o=P+toW(q-q0);d=normalize(toW(e));}
+  else if(hW==0){go=0.;}
+  else if(hW<3){float big=hW==1?1.:0.;float lx=(F2-hQ.y)*.2929,bx=hW==1?max(abs(hQ.x)-S+.016,abs(hQ.y)-S+.012):max(abs(hQ.y)-.170,abs(hQ.x)-lx+.014);
+   bool hole=false;if(room>0.&&hW==1&&hK<.5&&bx<=0.){hole=true;for(int i=0;i<8;i++)if(cn[i].z>.5&&inside(hQ.xy,i)>0.)hole=false;}
+   if(hole){o=P+d*2e-3;}
+   else if(bx>0.){float sd=hW==1?step(abs(hQ.y)+.002,abs(hQ.x)):step(abs(hQ.y),.170),ro=clamp(bx/.024*2.-1.,-1.,1.);vec3 n=vec3(sd*ro*.8*sign(hQ.x),(1.-sd)*ro*.8*sign(hQ.y),-sign(dot(d,hZ)));
+    c+=m*copper(P,normalize(toW(n)),d,.5);m=vec3(0.);go=0.;}
+   else{raw=0.;vec3 e=toP(d),q=hQ,ad,mu,nn;bool fromOut=e.z<0.;
+    if(!fromOut){float F=.04+.96*pow(1.-clamp(e.z,0.,1.),5.);c+=m*F*flame(P,reflect(d,hZ),4.);}
+    pane(q,e,fromOut,hW==1?A:F2,hW==1?H:H2,hW==1?fit.xy:fit.zw,hK*13.+big*7.,ad,mu,nn);
+    c+=m*ad;m*=mu*(hW==1?1.:.16);o=toW(vec3(q.xy,q.z+(hW==1?A:F2)));o.y+=hO;d=normalize(toW(e));if(max(m.x,max(m.y,m.z))<.02){m=vec3(0.);go=0.;}}}
+  else if(hW==3){float eg=max(abs(hQ.x)-.94,abs(hQ.y)-.97),dn=dot(d,hN);
+   if(eg>0.||dn<0.){c+=m*copper(P,dn<0.?hN:-hN,d,eg>0.?.4:.9)*(eg>0.?1.:.35);m=vec3(0.);go=0.;}
+   else{vec3 n=normalize(-hN+(vec3(vn(P.xz*9.),0.,vn(P.zx*9.+4.))-.5)*.006);float ta=fb(P.xz*14.+hK);m*=vec3(.90,.87,.80)*(1.-.30*ss(.45,.8,ta));c+=m*.004*ta;d=reflect(d,n);o=P+n*2e-4;}}
+  else if(hW==5){float r=length(P.xz);c+=m*vec3(1.,.42,.10)*(.12+2.2*ss(.0035,.0,abs(mod(r,.0135)-.0068)));m=vec3(0.);go=0.;}
+  else{c+=m*copper(P,hN,d,.6);m=vec3(0.);go=0.;}}
+ // the stone room of night around the machine; the open sea far below
+ if(far>0.&&go<.5){vec4 fv=textureLod(FV,uv,0.);if(dep>9e3||fv.w<dep){float k=dep>9e3?1.:far;vec3 bg=sky(d);if(dep>9e3){O=vec4(mix(d.y>0.?bg:fv.xyz,fv.xyz,far),fv.w);return;}c=mix(c,fv.xyz,k);dep=k>.5?fv.w:dep;}O=vec4(min(c+m*env(d)*(1.-far),vec3(90.)),dep);return;}
+ if(room>.99&&raw>.5){c+=m*shop(d);O=vec4(min(c,vec3(90.)),dep);return;}
+ vec3 b=dep>9e3?sky(d):env(d);if(d.y<0.){vec2 w=d.xz/(-d.y+.02)*6.;float wv=vn(w+T*.3)*vn(w*2.3-T*.2);b=mix(sky(vec3(d.x,.01,d.z)),vec3(.006,.012,.020)+sky(vec3(d.x,.15,d.z))*.5*wv,ss(0.,.12,-d.y));}
+ if(raw<.5)b=mix(b,env(d)*.7,room);if(raw>.5)b=mix(b,shop(d),room);c+=m*b;if(any(isnan(c))||any(isinf(c)))c=vec3(0.);O=vec4(min(c,vec3(90.)),dep);}
+</script>
+<script id="skyb" type="x">
+in vec2 uv;out vec4 O;uniform int which;
+vec3 skyRaw(vec3 d){float y=max(d.y,0.);vec3 c=mix(vec3(.026,.040,.070),vec3(.007,.013,.032),1.-exp(-y*4.5));c+=vec3(.12,.050,.022)*exp(-y*15.)*pow(max(0.,.5+.5*dot(normalize(d.xz+1e-5),vec2(-.86,-.5))),2.);
+ vec3 m=normalize(vec3(.62,.34,-.70));float k=dot(d,m);c+=vec3(.55,.66,.85)*(ss(.99990,.99993,k)*6.+.09*exp((k-1.)*420.)+.026*exp((k-1.)*18.));
+ vec2 q=d.xz/(d.y+.16);float cl=ss(.42,.78,fb(q*1.3+vec2(T*.004,3.)));c=mix(c,vec3(.030,.038,.055)+vec3(.10,.12,.15)*exp((k-1.)*7.),cl*.75*ss(0.,.1,d.y));
+ if(d.y>0.){vec2 g=vec2(atan(d.x,d.z)*300.,d.y*320.);vec2 i=floor(g);float r=h2(i);c+=vec3(.8,.9,1.)*step(.9935,r)*ss(.26,.0,length(fract(g)-.5))*(.12+.55*fract(r*7919.))*(1.-cl)*ss(.03,.3,d.y);}return c;}
+vec3 envRaw(vec3 d){vec3 c=d.y>0.?skyRaw(d):mix(skyRaw(vec3(d.x,0.,d.z)),vec3(.006,.010,.017),ss(0.,.35,-d.y));float az=atan(d.x,d.z);c+=vec3(.30,.40,.58)*ss(.30,.22,abs(az-2.1))*ss(.02,.1,d.y)*ss(.75,.6,d.y)*.8;c+=vec3(.30,.40,.58)*.55*ss(.20,.13,abs(az+1.0))*ss(.02,.1,d.y)*ss(.8,.6,d.y);return c;}
+void main(){float az=(uv.x-.5)*6.28318;float s=uv.y*2.-1.,y=which==0?max(s,0.)*max(s,0.):sign(s)*s*s;float r=sqrt(max(0.,1.-y*y));vec3 d=vec3(sin(az)*r,y,cos(az)*r);O=vec4(which==0?skyRaw(d):envRaw(d),1.);}
+</script>
+<script id="farv" type="x">
+in vec2 uv;out vec4 O;uniform float far;float sq(float x){return x*x;}
+vec3 sky(vec3 d){return textureLod(SK,vec2(atan(d.x,d.z)/6.28318+.5,.5+.5*sqrt(clamp(d.y,0.,1.))),0.).xyz;}
+float sigAt(vec3 p){float f=PI/4.,z=atan(p.x,p.z),x=mod(z-a1+f*.5,f)-f*.5,y=mod(z-a2+f*.5,f)-f*.5;return pw.x*exp(-sq(x/.046))+pw.y*.30*exp(-sq(y/.050))+.006;}
+float gT=1e4;vec3 back(vec3 o,vec3 d){
+ // the tower, only seen from outside
+ float tt=1e9;vec3 tc=vec3(0);if(far>.01){float t=max(0.,length(o.xz)-9.);for(int i=0;i<70;i++){vec3 p=o+d*t;float r=length(p.xz),y=p.y;float R=y<-6.?mix(8.6,5.2,ss(SEA,-6.,y))+.5*ss(.5,.2,abs(y+30.))+.6*ss(.5,.2,abs(y+14.)):0.;
+   float g=y<-5.5?max(r-R,y+6.)*.8:1e3;g=min(g,max(r-5.9,abs(y+5.7)-.35));g=min(g,max(r-2.5,abs(y+3.4)-2.0));float an=mod(atan(p.x,p.z)+PI/16.,PI/8.)-PI/16.;g=min(g,max(length(vec2(r-2.35,r*an))-.028,abs(y-.4)-2.));
+   g=min(g,max(length(p-vec3(0,.6,0))-2.85,2.35-y));g=min(g,length(p-vec3(0,3.75,0))-.22);g=min(g,max(length(vec2(r-5.7,r*(mod(atan(p.x,p.z)+PI/48.,PI/24.)-PI/48.)))-.04,abs(y+4.8)-.6));g=min(g,length(vec2(r-5.7,y+4.2))-.06);
+   if(g<.002*t+.004){tt=t;gT=t;float an2=atan(p.x,p.z);vec3 n=normalize(vec3(p.x,y>1.9?p.y-.6:0.,p.z));float st=.8+.35*vn(vec2(an2*30.,y*2.))*vn(vec2(an2*9.,y*.5));float wn=(y<-8.&&y>-50.)?ss(.16,.13,abs(mod(an2,PI/3.)-PI/6.)*r*.5)*ss(1.,.9,abs(mod(y,8.)-4.)):0.;
+    vec3 al=y>1.9?vec3(.10,.085,.07):vec3(.36,.33,.28)*st;tc=al*(vec3(.030,.040,.062)*(.6+.4*n.y)+vec3(.13,.16,.22)*max(0.,dot(n,normalize(vec3(.62,.34,-.70))))+vec3(.05,.03,.018)*max(0.,dot(n,normalize(vec3(-.8,.1,-.4)))));tc*=1.-.85*wn;tc+=al*vec3(1.,.62,.28)*(y>-6.2&&y<3.5?.55*ss(-6.4,-.6,y)/(1.+.15*r*r):.0);break;}
+   t+=g;if(t>length(o)+30.)break;}}
+ vec3 L=normalize(-o);
+ if(d.y<-.0004){float t=(SEA-o.y)/d.y;if(t<tt){vec3 p=o+d*t;float w=1./(1.+t*.006);vec2 q=p.xz;vec2 g=vec2(0);float a=1.,k=.045;vec2 dir=vec2(.8,.6);for(int i=0;i<9;i++){float ph=dot(q,dir)*k*6.283+T*sqrt(k)*2.6+vn(q*k*.6+float(i)*7.)*6.;float fade=1./(1.+sq(t*k*.012));g+=dir*cos(ph)*a*.13*fade;q+=dir*sin(ph)*.10/k*.2;k*=1.62;a*=.93;dir=mat2(.737,.676,-.676,.737)*dir;}
+   vec3 n=normalize(vec3(-g.x,1.,-g.y));float fr=.02+.98*pow(1.-max(0.,dot(-d,n)),5.);fr=min(fr,.75);vec3 r=reflect(d,n);r.y=abs(r.y);vec3 c=mix(vec3(.004,.010,.015),sky(r),fr);
+   vec3 l=normalize(vec3(0,0,0)-p);float dd=length(p);float s=pow(max(0.,dot(r,l)),1500.)*sigAt(p)*far;c+=vec3(1.,.66,.32)*s*fr*95./(1.+dd*.004);
+   float rk=length(p.xz);c+=vec3(.20,.24,.29)*ss(13.,9.,rk+3.*fb(p.xz*.4+T*.2))*.5*far;
+   vec3 hz=sky(normalize(vec3(d.x,.004,d.z)));return mix(hz,c,exp(-t*.00016));}}
+ if(tt<1e8)return mix(sky(normalize(vec3(d.x,.01,d.z))),tc,exp(-tt*.00016));
+ return sky(d);}
+void main(){vec3 d=ray(uv+jit/res),c=back(eye,d);float D=length(eye);float show=ss(7.,20.,D);vec3 L=-eye/D;float a=acos(clamp(dot(ray(uv),L),-1.,1.)),I=sigAt(eye)*show,px=2.*tanF/res.y;c+=vec3(1.,.70,.36)*I*(60.*exp(-sq(a/(px*2.2)))+1.3*exp(-a/(px*13.))+.10*exp(-a/(px*90.)));
+ if(any(isnan(c)))c=vec3(0.);O=vec4(min(c,vec3(90.)),gT);}
+</script>
+<script id="haze" type="x">
+in vec2 uv;out vec4 O;uniform float far;uniform sampler2D SD;
+void main(){vec3 d=ray(uv),o=eye;float md=texture(SD,uv).w;float D=length(o.xz),b=dot(o.xz,d.xz)/max(dot(d.xz,d.xz),1e-4);vec3 s=vec3(0);float span=max(6.,D*2.2);if(far>.9)span=max(span,400.);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+mod(seed,16.)*5.588238,vec2(.06711056,.00583715))));
+ float tc=max(0.,-b),prev=0.;for(int i=0;i<36;i++){float x=(float(i)+j)/36.;float k=x*2.-1.;float t=tc+sign(k)*k*k*span;if(t<0.||t>md)continue;float dt=4.*abs(k)*span/36.+.004;vec3 p=o+d*t;if(p.y<-56.)continue;float z0=atan(p.x,p.z),f=PI/4.;float R=length(p.xz);
+  float x1=mod(z0-a1+f*.5,f)-f*.5,x2=mod(z0-a2+f*.5,f)-f*.5;float z=R*cos(x1),u=R*sin(x1),w=.36+(z-A)*.045;float I=0.;if(z>A+.04)I+=pw.x*ss(w,w*.7,abs(u))*ss(w,w*.7,abs(p.y))*.13/(w*w)*mix(1.,.6,ss(1.,9.,R));
+  z=R*cos(x2);u=R*sin(x2);w=.19+max(0.,z-1.)*.05;if(z>1.0)I+=.30*pw.y*ss(w,w*.7,abs(u))*ss(w,w*.7,abs(p.y-.80+z*0.))*.036/(w*w);
+  float n=.55+.9*vn(p.xz*vec2(.5,.5)/(1.+R*.02)+vec2(p.y*.7+T*.10,T*.16));float ph=.6+1.4*pow(max(0.,dot(d,-normalize(p))*.5+.5),6.);I*=n*ph*ss(.2,3.,t);I+=.010*exp(-dot(p,p)*.9)*n;s+=vec3(1.,.63,.30)*I*dt*min(1.,R)*(1./(1.+R*.012));}
+ O=vec4(s*mix(.055,.20,far),1.);}
+</script>
+<script id="post" type="x">
+in vec2 uv;out vec4 O;uniform sampler2D a,b,c;uniform int mode;uniform vec2 px;uniform float k,focus,apt,ship,lit;
+// the ship we stand on: a wet rail below, rope and ladder of rope at the side
+float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.));}
+void deck(inout vec3 s,vec2 uv){float as=res.x/res.y;vec2 p=(uv-.5)*vec2(as,1.);float ro=sin(T*.55+.6)*.018,yy=sin(T*.7+.8)*.012;p=vec2(p.x*cos(ro)-p.y*sin(ro),p.y*cos(ro)+p.x*sin(ro)+yy);p.y-=(1.-ship)*-.6;
+ float L=-as*.5,w=min(as,1.6),bl=.0022,e=1e3;vec2 a0=vec2(L+.015*w,-.5),a1_=vec2(L+.12*w,.62),b0=vec2(L+.17*w,-.5),b1=vec2(L+.155*w,.62);e=min(seg(p,a0,a1_),seg(p,b0,b1))-.0042;
+ for(int i=0;i<7;i++){float h=-.24+float(i)*.125,u=(h+.5)/1.12;vec2 q0=mix(a0,a1_,u),q1=mix(b0,b1,u);vec2 mid=mix(q0,q1,.5)-vec2(0.,.010);e=min(e,min(seg(p,q0,mid),seg(p,mid,q1))-.0022);}
+ float tw=.6+.4*sin(p.y*900.+p.x*500.);s=mix(s,vec3(.0035,.0045,.007)*tw+vec3(1.,.66,.36)*lit*.010*tw,ss(bl,-bl,e));
+ float top=-.335,y=p.y-top;float g=vn(vec2(p.x*7.,p.y*150.))*.6+vn(vec2(p.x*31.,p.y*420.))*.4,wet=ss(.55,.8,vn(vec2(p.x*9.,p.y*26.)+3.));vec3 wd=vec3(.0065,.0062,.0070)*(.5+g)*(1.-.5*ss(-.02,-.17,y));wd+=vec3(.014,.018,.030)*ss(-.016,-.002,y)*(.5+g);wd+=vec3(1.,.66,.36)*lit*(.010*exp(-p.x*p.x*9.)*(.4+g)*ss(-.10,0.,y)+.030*ss(-.012,-.003,y)*exp(-p.x*p.x*5.))*(1.+2.*wet);wd*=1.-.8*ss(.003,.0,abs(y+.045));
+ s=mix(s,wd,ss(.002,-.002,y));}
+vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ if(mode==0){vec4 n=texture(a,uv),h=texture(b,uv);vec3 lo=n.xyz,hi=n.xyz;for(int i=0;i<8;i++){vec2 q=vec2(ivec2((0x9A512>>(i*2))&3,0))*0.;vec2 e=vec2(float(i%3)-1.,float(i/3)-1.);vec3 z=texture(a,uv+e*px).xyz;lo=min(lo,z);hi=max(hi,z);}h.xyz=mix(h.xyz,clamp(h.xyz,lo,hi),clamp(k*3.-.3,0.,1.));O=mix(h,n,k);O.w=n.w;}
+ else if(mode==1&&apt<=0.)O=texture(a,uv);
+ else if(mode==1){vec4 s=texture(a,uv);float cc=clamp(abs(1./min(s.w,60.)-1./focus)*apt,0.,1.)*22.;vec3 q=s.xyz;float w=1.;for(int i=1;i<34;i++){float r=sqrt(float(i)/34.),t=float(i)*2.39996;vec2 e=vec2(cos(t),sin(t))*r*22.;vec4 z=textureLod(a,uv+e*px,0.);float cz=clamp(abs(1./min(z.w,60.)-1./focus)*apt,0.,1.)*22.;if(z.w>s.w)cz=min(cz,cc);float g=ss(r*22.-1.5,r*22.+.5,cz);q+=min(z.xyz,vec3(30.))*g;w+=g;}O=vec4(q/w,s.w);}
+ else if(mode==2){vec3 s=vec3(0);for(int x=0;x<2;x++)for(int y=0;y<2;y++){vec3 z=texture(a,uv+(vec2(x,y)*2.-1.)*px).xyz;s+=z/(1.+max(z.x,z.y)*k);}O=vec4(s*.25,1.);}
+ else if(mode==3){vec3 s=vec3(0);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)s+=texture(b,uv+vec2(x,y)*px).xyz*(x==0?2.:1.)*(y==0?2.:1.);O=vec4(texture(a,uv).xyz+s/16.*k,1.);}
+ else{vec2 q=uv-.5;vec2 e=q*dot(q,q)*.006;vec3 s=vec3(texture(a,uv+e).x,texture(a,uv).y,texture(a,uv-e).z);vec2 h=1./vec2(textureSize(c,0));vec3 hz=texture(c,uv).xyz*2.;for(int i=0;i<12;i++){float t=float(i)*2.39996+.5;hz+=texture(c,uv+h*vec2(cos(t),sin(t))*(.8+2.4*sqrt(float(i)/12.))).xyz;}s+=hz/14.;if(ship>.001)deck(s,uv);s+=texture(b,uv).xyz*.030;s*=k*(1.-.75*dot(q,q));s=aces(s);s=pow(s,vec3(1./2.2));s+=(h2(gl_FragCoord.xy+seed*97.)-.5)*.022;O=vec4(s,1.);}}
+</script>
+<script src="view.js"></script><script src="sound/sounds.js"></script><script src="story.js"></script></body></html>

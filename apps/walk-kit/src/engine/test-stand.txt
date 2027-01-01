@@ -1,0 +1,7 @@
+<!doctype html><body style="margin:0"><canvas id=c></canvas><script src="file:///home/user/galveston-walk/three.min.js"></script><script src="file:///home/user/galveston-walk/world.js"></script><script src="file:///home/user/galveston-walk/figures.js"></script>
+<script>
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true});R.setSize(1500,820);R.shadowMap.enabled=true;const sc=new THREE.Scene;sc.background=C('#b9c8c8');const cam=new THREE.PerspectiveCamera(30,1500/820,.1,100);
+const l=new THREE.DirectionalLight('#fff0d8',2.8);l.position.set(3,5,5);l.castShadow=true;sc.add(l,new THREE.HemisphereLight('#cfe0ee','#a08a68',1.7));const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshLambertMaterial({color:'#c9b68c'}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+const add=(g,x,ry,z=0)=>{g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);return g};
+window.view=(x,y,z,tx,ty,tz)=>{cam.position.set(x,y,z);cam.lookAt(tx,ty,tz);R.render(sc,cam);return R.info.render.triangles};
+</script>

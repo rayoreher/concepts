@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Someone is still awake</title>
+<meta name="claude:search" content="A story told in one endless zoom. The reader scrolls inward through five dark, dreamlike painted places: a plain at dusk, a nave of glowing cocoons, a colossal head, two figures embracing, hands holding open a gap of light. It then begins again, told from the other side. Original pictures in the spirit of Polish fantastic painting.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f3e6d2;--dim:#c9b498}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#120a07;color:var(--ink);font:400 18px/1.4 Grenze,"Iowan Old Style",Georgia,serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none;outline:none}
+.no canvas{display:none}
+#veil{position:fixed;inset:0;background:#120a07;pointer-events:none;transition:opacity 2.4s ease}
+.on #veil{opacity:0}
+#words{position:fixed;inset:0;pointer-events:none}
+.line{position:absolute;max-width:min(17em,78vw);font-weight:300;font-size:clamp(25px,2.7vw,42px);line-height:1.16;letter-spacing:.002em;opacity:0;text-wrap:balance;will-change:opacity,transform;text-shadow:0 0 .7em #0a0504,0 0 .25em #0a0504b0,0 0 2.2em #0a0504}
+.line::before{content:"";position:absolute;z-index:-1;inset:-3.4em -5em;background:radial-gradient(closest-side,#0a050478,#0a050452 40%,#0a050420 70%,#0a050400)}
+.line.small{font-size:clamp(19px,1.7vw,25px);font-style:italic}
+h1.line::before{inset:-1.2em -1.6em;opacity:.55}
+h1.line{font-size:clamp(46px,7.4vw,112px);line-height:.92;margin:0;max-width:min(7.2em,88vw)}
+nav{position:fixed;left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;transition:opacity .8s;opacity:.86}
+.idle nav{opacity:0}.idle nav:focus-within{opacity:.9}
+button{font:inherit;font-size:18px;color:var(--ink);background:none;border:0;padding:10px 12px;min-height:44px;cursor:pointer;text-shadow:0 0 .6em #0a0504,0 0 .2em #0a0504}
+button:hover{color:#ffc77a}button[aria-pressed=true]{color:#ffb35c}
+:focus-visible{outline:2px solid #ffb35c;outline-offset:-2px;border-radius:3px}
+#thread{margin-left:auto;display:flex;align-items:center;position:relative}
+#thread::before{content:"";position:absolute;left:21px;right:21px;top:50%;height:1px;background:#f3e6d266}
+#thread button{width:42px;padding:0;position:relative}
+#thread button::after{content:"";display:block;width:7px;height:7px;margin:auto;border-radius:50%;background:#b39a7c;box-shadow:0 0 0 3px #120a0788;transition:.5s}
+#thread button[aria-current]::after{background:#ffd08a;box-shadow:0 0 14px 4px #ff9a3c}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#plain{display:none;max-width:34em;margin:auto;padding:12vh 24px;font-size:22px}.no{overflow:auto!important}.no #plain{display:block}.no nav,.no #words,.no #veil{display:none}
+@media(max-width:600px){nav{gap:0}#thread button{width:32px}#thread::before{left:16px;right:16px}button{padding:10px 8px}}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img" aria-label="An endless painting. Scroll, pinch or use the arrow keys to go deeper."></canvas>
+<div id="veil"></div><div id="words" aria-hidden="true"></div>
+<nav aria-label="Story"><button id="drift" aria-pressed="false">Drift</button><button id="sound" aria-pressed="false">Sound</button><div id="thread"></div></nav>
+<div id="say" class="vh" aria-live="polite"></div>
+<main id="plain"></main>
+<script src="story.js"></script><script src="eye.js"></script>
+</body></html>

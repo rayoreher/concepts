@@ -1,0 +1,31 @@
+# What your four pages do, and what a new one must match
+
+Opened and run: The street of palaces, The lost street, The harbour walk (all Genoa), and The street that used to be a river. Each was scrolled in eight steps in a small window; the later parts of the longer walks were read from the page text, not seen.
+
+## The idea
+- One stretch of ground. Scrolling walks you forward and moves the years on, in the same gesture.
+- You always stand at eye level. No flying, no map first.
+- The year is large in the corner. Under it, one or two plain sentences. Nothing else on screen.
+- Everything is drawn as oil paint: brush dabs follow the surfaces, shadows lean blue, lights lean warm.
+
+## Why the transitions work
+- **You see the in-between.** Scaffolds, timber arches, carts of stone, half a wall. Things are not swapped, they are built.
+- **The change blocks or opens your view.** The harbour wall takes the sea away; the gate gives back one framed piece of it.
+- **The street gives the rhythm.** Dark and narrow, then open.
+- **People tell you the year** before you read it: hats, skirts, carts.
+
+## What you can do besides scroll
+- Drag to look around.
+- "Stay in 1625 for a day": walk freely, drag the sun to change the hour, follow people who each have a small line for each hour, open a map.
+- "Hold to remember" in the lost street; "See the rebuilt rooms" in the street of palaces.
+
+## How they are made
+- One HTML file each, 2.6 to 5.2 MB, with three.js and all data inside. No 3D model files were found: the scene is generated in code.
+- Paving, grass and stone are painted in the shader.
+- The code inside is minified. To build a new story, start from your original source, not from these files.
+
+## The bar for a new story
+1. Can you name the ONE thing that moves (ground, water, sand, church, gate, sky)?
+2. Is there a first and a last image that answer each other?
+3. Can each caption be backed by a source?
+4. Is at least one transition something the Genoa pages have never done?

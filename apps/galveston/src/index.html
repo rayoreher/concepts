@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galveston: the lifted street</title>
+<meta name="claude:search" content="A painted 3D walk through time along one beach street in Galveston, Texas, from 1891 to today. Scrolling walks forward and moves the years on: a storm, a seawall, houses raised on posts, and the ground itself pumped up past eye level. The reader can look around, stay in 1899 or 1906 for a day, and go into a house in each year. Looks like an oil painting; a scroll story, history walk, virtual street.">
+<style>
+html,body{margin:0;background:#aebfc4}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+#stage{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage.held{cursor:grabbing}
+canvas{display:block}
+#stage,button{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+#wait{position:absolute;inset:0;margin:auto;height:1.4em;text-align:center;font-size:clamp(20px,3vh,32px);color:#2b2f2e}
+#top,#low,.say{color:#fbf6ea;text-shadow:1px 0 #1f2422,-1px 0 #1f2422,0 1px #1f2422,0 -1px #1f2422,1px 1px #1f2422,0 0 9px rgba(20,24,22,.45)}
+#top{position:absolute;left:max(clamp(18px,3vw,48px),env(safe-area-inset-left));right:18px;top:calc(clamp(14px,3vh,36px) + env(safe-area-inset-top));pointer-events:none}
+#year{font-size:clamp(44px,7.4vh,84px);line-height:1}
+#line{font-size:clamp(19px,2.9vh,30px);line-height:1.3;margin:.35em 0 0;max-width:25em;transition:opacity .45s}
+#low{position:absolute;left:18px;right:18px;bottom:clamp(18px,5vh,54px);text-align:center;font-size:clamp(20px,3vh,30px);line-height:1.3;pointer-events:none}
+.say{appearance:none;background:none;border:0;padding:8px 12px;margin:0;min-height:44px;font-size:clamp(20px,3vh,30px);line-height:1.3;cursor:pointer}
+.say:hover{color:#f6d489}.say:focus-visible,#arc:focus-visible{outline:3px solid #f6d489;outline-offset:2px}
+#stay,#hold,#notes{position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(54px,12vh,120px);white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s;font-size:clamp(23px,3.6vh,38px)}
+#notes{font-size:clamp(20px,3vh,28px);bottom:clamp(20px,5vh,54px)}
+.open{visibility:visible!important;opacity:1!important}
+#sound{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font-size:17px;font-style:italic}
+#day{display:none}.stay #day{display:block}.stay #stage{touch-action:none}.stay #stay,.stay #hold,.stay #notes{display:none}
+#arc{position:absolute;left:clamp(6px,2vw,30px);bottom:clamp(8px,2.4vh,26px);width:clamp(150px,17vw,240px);aspect-ratio:300/128;cursor:pointer;touch-action:none}
+#out{position:absolute;right:clamp(6px,2vw,30px);bottom:clamp(44px,7vh,64px)}
+.stay #low{left:24vw;right:24vw;bottom:clamp(18px,4vh,44px)}
+#in{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(160px,33vh,250px);white-space:nowrap}.stay #in{display:block}
+#dip{position:absolute;inset:0;background:#171b1b;opacity:0;pointer-events:none;transition:opacity .45s}
+#sheet{width:min(660px,calc(100vw - 32px));max-height:82vh;box-sizing:border-box;overflow:auto;border:0;padding:26px 30px 30px;background:#f3ecdb;color:#26302f;font:17px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+#sheet::backdrop{background:rgba(24,32,32,.6)}
+#sheet h2{font-size:25px;line-height:1.2;margin:0 0 10px}#sheet h3{font-size:19px;margin:22px 0 4px}#sheet p,#sheet ul{margin:0 0 8px}#sheet ul{padding-left:20px}
+#sheet a{color:#215f6b}#sheet button{font:inherit;min-height:44px;padding:6px 20px;margin-top:14px;border:0;background:#215f6b;color:#fff;cursor:pointer}
+#sheet button:focus-visible{outline:3px solid #c8803a;outline-offset:2px}
+@media(max-width:1150px){.stay #low{left:16px;right:16px;bottom:clamp(100px,24vh,150px)}}
+@media(max-width:700px){#low,#notes{bottom:66px}.stay #low{left:14px;right:14px;bottom:128px}#arc{width:150px}.say{font-size:20px}#sheet{padding:20px}}
+</style></head>
+<body>
+<div id="len"></div>
+<main id="stage">
+<canvas id="c" role="img" aria-label="A painted walk along 25th Street in Galveston, Texas, from 1891 to today. As you scroll, a storm takes the houses, a wall hides the sea, and the street is raised with pumped sand until the sea comes back into view."></canvas>
+<p id="wait">Painting the street…</p>
+<div id="top"><div id="year"></div><p id="line" aria-live="polite"></p></div>
+<div id="low" aria-live="polite"></div>
+<button id="stay" class="say" type="button"></button>
+<button id="in" class="say" type="button"></button>
+<button id="hold" class="say" type="button">Hold to see the old street</button>
+<button id="notes" class="say" type="button">What is known, what is drawn</button>
+<button id="sound" class="say" type="button">Sound: off</button>
+<div id="day"><canvas id="arc" tabindex="0" role="slider" aria-label="Hour of the day. Drag the sun to change it." aria-valuemin="0" aria-valuemax="24" aria-valuenow="10"></canvas>
+<button id="out" class="say" type="button">Walk on through time</button></div>
+<div id="dip"></div>
+</main>
+<dialog id="sheet" aria-labelledby="sh">
+<h2 id="sh">What is known, what is drawn</h2>
+<h3>Known</h3>
+<ul>
+<li>Isaac Cline’s two-storey house stood at 25th Street and Avenue Q, on ground 5.2 feet (1.6 m) above the sea. About fifty people sheltered there. (<a href="https://www.americanheritage.com/galveston-september-8-1900-when-hurricane-struck">American Heritage</a>)</li>
+<li>In 1891 he wrote that a hurricane could not seriously harm the city. The storm of 8 September 1900 killed from 6,000 to 12,000 people, and his wife, Cora. (<a href="https://en.wikipedia.org/wiki/Isaac_Cline">Isaac Cline</a>)</li>
+<li>The first part of the seawall, about 17 feet (5.2 m) high, was built from 1902 to 1904. (<a href="https://en.wikipedia.org/wiki/Galveston_Seawall">Galveston Seawall</a>)</li>
+<li>Dredge boats came in by a canal and pumped sand under raised houses. Owners paid to raise their own. (<a href="https://www.galvestonhistorycenter.org/research/grade-raising">Galveston and Texas History Center</a>)</li>
+<li>A photograph of 1906 shows the dredge Leviathan pumping at 25th Street and Avenue P½. (<a href="https://www.galvestonhistorycenter.org/archive/exhibits/graderaising/Buildings/G-59262FF2-1.htm">catalogue</a>)</li>
+</ul>
+<h3>Worked out by us</h3>
+<p>The lift of about two metres is a sum: the planned level of 12 feet at Avenue P, less about 5 feet of old ground. No measured depth for this corner was found, and no record that says the sea came back into view here.</p>
+<h3>Drawn from imagination</h3>
+<p>Both rooms you can enter, and everything in them. The houses other than their general type, where each stood, every face, the yards, wagons, animals, tents and tools, the shops on the pier, what people say, the sounds, and the order of things on the storm night. The sand domes, the raised houses, the derrick and the dredge follow old postcards and photographs.</p>
+<button id="shut" type="button">Close</button>
+</dialog>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="figures.js"></script>
+<script src="houses.js"></script>
+<script src="rooms.js"></script>
+<script src="props.js"></script>
+<script src="walk.js"></script>
+</body></html>

@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "origin/main",
+  "neverConnectToCloud": true,
+  "analytics": false,
+  "useDaemonProcess": false,
+  "parallel": 3,
+  "plugins": ["./tools/nx/projects.cjs"],
+  "namedInputs": {
+    "tooling": [
+      "{workspaceRoot}/nx.json",
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/tools/**/*",
+      "{workspaceRoot}/shared/**/*"
+    ]
+  }
+}

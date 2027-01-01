@@ -1,0 +1,17 @@
+{
+  "title": "Walk building kit",
+  "place": "The workshop",
+  "summary": "How the walks are made: the story notes, the old and new photographs that were studied, and the code that paints a street.",
+  "length": "Working files",
+  "coverCredit": "Ralf Hüsges, CC BY 4.0",
+  "tags": ["making-of", "walk", "history"],
+  "copy": {
+    "engine/figures.js": "galveston/figures.js",
+    "engine/houses.js": "galveston/houses.js",
+    "engine/props.js": "galveston/props.js",
+    "engine/rooms.js": "galveston/rooms.js",
+    "engine/walk.js": "galveston/walk.js",
+    "engine/world.js": "galveston/world.js",
+    "engine/index.txt": "galveston/index.html"
+  }
+}

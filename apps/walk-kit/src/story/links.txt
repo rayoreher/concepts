@@ -1,0 +1,51 @@
+# Links: The town that swept the desert away every morning (Kolmanskop)
+"(search result)" = came back in a search, not opened. "(opened)" = read in this session. Check rights before using any film or photo.
+
+## Videos
+- **Ghost Town Kolmanskop (4K)**, Dennis Schmelz, 2019, drone and ground cameras: *light, dunes, whole layout.* [page with video](https://vidondi.blogspot.com/2019/05/ghost-town-kolmanskop-4k.html) (search result)
+- **Kolmanskop**, YouTube, cinematic drone film: *roofs and street from above.* [link](https://www.youtube.com/watch?v=Km9ZrLt-_pk) (search result; the description may belong to another of these videos)
+- **Kolmanskop Ghost Town near Luderitz**, YouTube: visitor walk. [link](https://www.youtube.com/watch?v=7jL4zUBK-dk) (search result)
+- **The Luxury Town Swallowed by the Namib Desert**, YouTube: [link](https://www.youtube.com/watch?v=Le3NVbRELEw) (search result)
+- **Modern Ruins, episode 5: Kolmanskuppe**, documentary series, filmfriend: *history with interviews (to check).* [link](https://filmfriend.de/en/episodes/modern-ruins-s1-e5) (search result)
+- **Kolmanskop in 360 degrees**, AirPano: *not film, but the best way to stand inside and above the town.* [link](https://www.airpano.com/360photo/kolmanskop-namibia/) (search result)
+- **Magic spot: the eerie ghost town of Kolmanskop**, Matador Network: [link](https://matadornetwork.com/videos/magic-spot-the-eerie-namibian-ghost-town-of-kolmanskop/) (search result)
+- **Fish River Canyon, Kolmanskop Ghost Town Luderitz**, SkyPixels, 2016, Wikimedia Commons, CC BY-SA 4.0: *free aerial video that may be reused with credit.* [link](https://commons.wikimedia.org/wiki/File:Fish_River_Canyon,_Kolmanskop_Ghost_Town_L%C3%BCderitz.webm) (search result)
+- Feature films shot here, from Wikipedia: *The King Is Alive* (2000), *Samsara* (2011) (opened). No archive film of the working town was found.
+
+## Documents
+- **Kolmanskop: an industrial heritage resource or only a tourist attraction?**, Nicola Alexander, University of Cape Town, 2010, about 125 pages: *survey plans of about 1914, 1929 and 1980, the workers' compound, the "native" hospital, the processing plant. Open this first.* [record](https://open.uct.ac.za/handle/11427/12793), [PDF](https://open.uct.ac.za/server/api/core/bitstreams/ffb65439-ba9b-46d6-80d6-a75e29e66687/content) (search results)
+- **Railway embankment between Keetmanshoop and Luderitz**, Deutsches Historisches Museum: *prisoner labour and the death figures.* [link](https://dhm.de/en/exhibitions/archive/2016/german-colonialism/object-stories/railway-embarkment) (search result)
+- **Shark Island**, Forensic Architecture: *evidence and a model of the camp; a guide to careful method.* [link](https://forensic-architecture.org/investigation/shark-island) (search result)
+- **Was Namibia too quick to forget genocide?**, Global Voices, 2024: [link](https://globalvoices.org/2024/07/09/was-namibia-too-quick-to-forget-genocide/) (search result)
+- **Zacharias Lewala**, Wikipedia, with his 1908 photo: [link](https://en.wikipedia.org/wiki/Zacharias_Lewala) (opened)
+- **Kolmanskop memories**, newsletter document, Oranjemund Online: *family memories; check details.* [DOC](https://www.oranjemundonline.com/Forum/Newsletters/Kolmanskop.doc) (search result)
+- **Alluvial diamonds from Namibia, reading list**, GIA: *how sand was sieved and sorted.* [link](https://www.gia.edu/articles/alluvial-diamonds-from-namibia-reading-list) (search result)
+- **Kolmanskop, where no expense was spared**, The Namibian: [link](https://www.namibian.com.na/kolmanskop/) (search result)
+
+## More images, maps and archives
+- Koloniales Bildarchiv, Frankfurt, view over the diamond fields at Kolmanskop: [record](https://sammlungen.ub.uni-frankfurt.de/kolonialesbildarchiv/content/titleinfo/11466997) (search result)
+- Ethnologisches Museum Berlin, Robert Lohmeyer, diamond washing near Kolmanskop, 1909: [record](https://smb.museum-digital.de/pdf/object/21310.pdf?lang=en) (search result)
+- Namibweb photo album, with memories of 1923: [link](https://www.namibweb.com/kolmanskop.htm) (search result)
+- Karoo Space, *Beer and Skittles in Kolmanskop*: interiors and skittle alley: [link](https://karoospace.co.za/kolmanskop/) (search result)
+- Dark Tourism, building by building: architect, teacher, quartermaster, doctor, hospital, boarding house: [link](https://dark-tourism.com/index.php/1417-kolmanskop) (search result)
+- *Ghost Town Visitor*, Wim van den Heever, Wildlife Photographer of the Year 2025, brown hyena at Kolmanskop: [museum page](https://www.nhm.ac.uk/discover/news/2025/october/wildlife-photographer-of-the-year-2025-winning-images.html) (search result). Not free: look, do not copy.
+
+## 3D models and reconstructions
+None found in our search. The houses still stand, so a photo scan with a permit is realistic; ask the site operator.
+
+## Sound and music references
+- **Shark Island**, Thylacine: electronic track with Nama singing; words made with a Nama chief: [article](https://www.afrik.com/thylacine-avec-shark-island-l-electro-francaise-rallume-la-memoire-du-genocide-des-herero-et-nama) (search result). A model of how to ask first.
+- Songs of praise are sung at the yearly Shark Island remembrance. Do not use without the communities' agreement.
+- Ideas: one shovel as the heartbeat of the piece; brooms at dawn; generator hum under every 1920s scene; a small orchestra heard through a wall; then wind with a door that no longer closes.
+
+## Map data
+From Wikipedia: **26.70406 S, 15.23237 E**.
+```
+[out:json][timeout:60];
+(way(around:400,-26.70406,15.23237)[building];
+ way(around:400,-26.70406,15.23237)[highway];
+ way(around:400,-26.70406,15.23237)[railway];
+ way(around:400,-26.70406,15.23237)[tourism];);
+out geom;
+```
+Paste in https://overpass-turbo.eu (not tested from here).

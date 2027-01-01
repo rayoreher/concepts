@@ -1,0 +1,38 @@
+// Opens real pages in Chromium. `test.mjs <id>` tests build/<id>, `test.mjs --site` tests the whole dist/.
+import { chromium } from 'playwright-core'
+import { serve } from './serve.mjs'
+import { all, json, released } from './concepts.mjs'
+const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/concepts/`
+const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
+const fail = m => { throw Error(m) }
+async function open(url, view, c = {}) {
+  const x = await b.newContext({ viewport: view, reducedMotion: 'reduce' }), p = await x.newPage(), bad = []
+  p.on('pageerror', e => bad.push('error: ' + e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(root) && !r.url().endsWith('favicon.ico')) bad.push(r.status() + ' ' + r.url()) })
+  await p.goto(url, { waitUntil: 'load', timeout: 60000 })
+  if (c.ready) await p.waitForFunction(c.ready, null, { timeout: 150000 })
+  await p.waitForTimeout(800)
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) bad.push('wider than the screen by ' + wide)
+  if (bad.length) fail(url + '\n' + bad.join('\n')); return p
+}
+async function portfolio() {
+  const works = released(), names = json('release/tags.json')
+  for (const view of [{ width: 1280, height: 760 }, { width: 375, height: 812 }]) {
+    const p = await open(root, view), shown = () => p.locator('.work:not([hidden])').evaluateAll(e => e.map(x => x.dataset.id))
+    const same = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || fail(`${m}: ${a} instead of ${b}`)
+    same(await shown(), works.map(w => w.id), 'all works')
+    for (const t of Object.keys(names).filter(t => works.some(w => w.tags.includes(t)))) {
+      await p.click(`[data-tag="${t}"]`); same(await shown(), works.filter(w => w.tags.includes(t)).map(w => w.id), 'tag ' + t)
+      same(await p.evaluate(() => location.hash), '#' + t, 'address'); await p.click(`[data-tag="${t}"]`)
+    }
+    same(await shown(), works.map(w => w.id), 'after clearing')
+    const two = works.find(w => w.tags.length > 1).tags.slice(0, 2); await p.goto(root + '#' + two.join('.')); await p.waitForTimeout(200)
+    same(await shown(), works.filter(w => two.every(t => w.tags.includes(t))).map(w => w.id), 'two tags from the address')
+    const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length); if (broken) fail(broken + ' pictures missing')
+    await p.context().close()
+  }
+}
+try {
+  if (whole || arg === 'portfolio') await portfolio()
+  for (const c of whole ? released() : all().filter(c => c.id === arg && arg !== 'portfolio')) { const p = await open(whole ? root + c.id + '/' : root, { width: 800, height: 500 }, c); await p.context().close(); console.log('opens:', c.title) }
+  console.log('passed', arg)
+} finally { await b.close(); s.close() }

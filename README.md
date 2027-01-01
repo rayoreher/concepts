@@ -1,0 +1,77 @@
+# Concepts
+
+This is a **vetrina**, a shop window. I use it to publish experiments in **interactive storytelling for the web**: stories you walk through, zoom into, or put together by hand.
+
+**See it: https://rayoreher.github.io/concepts/**
+
+| Work | What it is | Tags |
+| --- | --- | --- |
+| [Kolmanskop: the swept street](apps/kolmanskop) | A diamond town in the Namib desert, from 1906 to today | walk through time, true story, history, painted, 3D |
+| [Someone is still awake](apps/still-awake) | One endless zoom through five dark painted places | endless zoom, fiction, painted |
+| [Galveston: the lifted street](apps/galveston) | A city that raised its own ground after the storm of 1900 | walk through time, true story, history, painted, 3D, the sea |
+| [The Light Before](apps/light-before) | Put together the first great lighthouse lens | true story, history, puzzle, 3D, the sea |
+| [Walk building kit](apps/walk-kit) | How the walks are made: notes, photographs, code | making of, walk through time, history |
+
+These are experiments. Each true story says on its own page what is known and what was imagined. Kolmanskop has not yet been read by Nama, Herero and Owambo historians, and it says so too.
+
+## How it is arranged
+
+One Nx workspace. Every work is an app, and so is the shop window.
+
+```
+apps/<name>/concept.json   title, summary, tags
+apps/<name>/cover.jpg      its picture in the window
+apps/<name>/src/           the page itself: plain HTML and JavaScript
+apps/portfolio/            the shop window, with the tags to filter by
+shared/                    files used by more than one app
+release/site.json          which works are live, and the release number
+release/tags.json          the tags that exist
+tools/                     build, checks, tests, release
+```
+
+Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
+
+## Work on it
+
+You need Node 22.12 or newer.
+
+```
+npm ci --ignore-scripts
+npx playwright-core install chromium --only-shell
+npm run build
+npm run preview        # http://127.0.0.1:4300/concepts/
+npm run check:full     # opens every app in a real browser
+npm run test:site      # opens the whole site and tries every tag
+```
+
+To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
+
+## Add a work
+
+1. Make `apps/<name>/src/index.html`. Use relative links, so that it works in any folder.
+2. Add `cover.jpg` and `concept.json` next to `src`. Copy one from another app. `focus` says which part of the cover to keep in a narrow pane.
+3. Choose tags from `release/tags.json`. A new tag must be added there first, so the same thing never gets two names.
+4. `npm run check:full`, then commit and push.
+
+It is now saved here, but it is not in the window yet.
+
+## Release
+
+Pushing ordinary work runs the checks and never changes the live site. The site changes only when `release/site.json` does:
+
+```
+npm run release -- <name>   # put a new work in the window
+npm run release             # update the works already there
+git push origin main
+```
+
+GitHub then builds everything again, tests the whole site and puts it on GitHub Pages. If a test fails, the old site stays. To go back, revert the commits you don't want and run `npm run release` again. `release.json` on the live site says which release and which commit it is.
+
+## Credits
+
+- [three.js](https://threejs.org/), Copyright 2010-2023 Three.js Authors, MIT licence.
+- The photographs in the walk building kit are from Wikimedia Commons, under CC BY 4.0 and CC BY-SA 4.0. Authors and links: [credits.csv](apps/walk-kit/src/story/credits.csv).
+- The sounds and music in The Light Before were generated with ElevenLabs.
+- Someone is still awake uses the typeface Grenze, by Omnibus-Type, SIL Open Font License.
+
+Everything else: all rights reserved. You are welcome to read the code and learn from it. Please ask before using the works.

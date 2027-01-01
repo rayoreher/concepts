@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kolmanskop: the swept street</title>
+<meta name="claude:search" content="A painted 3D walk through time in Kolmanskop, the diamond town in the Namib desert, from 1906 to today. Scrolling walks forward and moves the years on: a railway built by prisoners, a stone in the sand, a German town that is swept every morning, and then the sand that comes in through the doors. You can stay in 1925 or today for a day and go into rooms. It looks like an oil painting.">
+<style>
+html,body{margin:0;background:#d9cdb4}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{overflow-x:hidden}
+#stage{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage.held{cursor:grabbing}
+canvas{display:block}
+#stage,button{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+#wait{position:absolute;inset:0;margin:auto;height:1.4em;text-align:center;font-size:clamp(20px,3vh,32px);color:#2f2a22}
+#top,#low,.say{color:#fbf6ea;text-shadow:1px 0 #2a2119,-1px 0 #2a2119,0 1px #2a2119,0 -1px #2a2119,1px 1px #2a2119,0 0 9px rgba(36,26,16,.5)}
+#top{position:absolute;left:max(clamp(18px,3vw,48px),env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));top:calc(clamp(14px,3vh,36px) + env(safe-area-inset-top));pointer-events:none}
+#year{font-size:clamp(44px,7.4vh,84px);line-height:1}
+#line{font-size:clamp(19px,2.9vh,30px);line-height:1.3;margin:.35em 0 0;max-width:25em;transition:opacity .45s}
+#low{position:absolute;left:18px;right:18px;bottom:calc(clamp(18px,5vh,54px) + env(safe-area-inset-bottom));text-align:center;font-size:clamp(20px,3vh,30px);line-height:1.3;pointer-events:none}
+.say{appearance:none;background:none;border:0;padding:8px 12px;margin:0;min-height:44px;min-width:44px;font-size:clamp(20px,3vh,30px);line-height:1.3;cursor:pointer}
+.say:hover{color:#ffdf9a}.say:focus-visible,#arc:focus-visible{outline:3px solid #ffdf9a;outline-offset:2px}
+#stay,#notes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(clamp(54px,12vh,120px) + env(safe-area-inset-bottom));white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .4s,visibility .4s;font-size:clamp(23px,3.6vh,38px)}
+#notes{font-size:clamp(20px,3vh,28px);bottom:calc(clamp(20px,5vh,54px) + env(safe-area-inset-bottom))}
+.open{visibility:visible!important;opacity:1!important}
+#sound{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));font-size:17px;font-style:italic}
+#day{display:none}.stay #day{display:block}.stay #stage{touch-action:none}.stay #stay,.stay #notes{display:none}
+#arc{position:absolute;left:max(clamp(6px,2vw,30px),env(safe-area-inset-left));bottom:calc(clamp(8px,2.4vh,26px) + 40px + env(safe-area-inset-bottom));width:clamp(150px,17vw,240px);aspect-ratio:300/128;cursor:pointer;touch-action:none}
+#night{position:absolute;left:max(clamp(6px,2vw,30px),env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));width:clamp(150px,17vw,240px);font-size:17px;font-style:italic}
+#out{position:absolute;right:max(clamp(6px,2vw,30px),env(safe-area-inset-right));bottom:calc(clamp(44px,7vh,64px) + env(safe-area-inset-bottom))}
+.stay #low{left:24vw;right:24vw;bottom:clamp(18px,4vh,44px)}
+#in{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:clamp(170px,33vh,250px);white-space:nowrap;visibility:hidden;opacity:0;transition:opacity .3s,visibility .3s}.stay #in{display:block}
+#dip{position:absolute;inset:0;background:#1c1610;opacity:0;pointer-events:none;transition:opacity .45s}
+#sheet{width:min(680px,calc(100vw - 32px));max-height:82vh;box-sizing:border-box;overflow:auto;border:0;padding:26px 30px 30px;background:#f5ecd9;color:#33291d;font:17px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;overflow-wrap:anywhere}
+#sheet::backdrop{background:rgba(38,28,18,.6)}
+#sheet h2{font-size:25px;line-height:1.2;margin:0 0 10px}#sheet h3{font-size:19px;margin:22px 0 4px}#sheet p,#sheet ul{margin:0 0 8px}#sheet ul{padding-left:20px}#sheet li{margin-bottom:5px}
+#sheet a{color:#7a3f16}#sheet button{font:inherit;min-height:44px;padding:6px 20px;margin-top:14px;border:0;background:#7a3f16;color:#fff;cursor:pointer}
+#sheet button:focus-visible,#sheet a:focus-visible{outline:3px solid #d08a3a;outline-offset:2px}
+@media(max-width:1150px){.stay #low{left:16px;right:16px;bottom:clamp(130px,26vh,190px)}#in{bottom:clamp(230px,42vh,330px)}}
+@media(max-width:700px){#low,#notes{bottom:calc(66px + env(safe-area-inset-bottom))}.stay #low{left:14px;right:14px;bottom:168px}.stay #sound{top:calc(10px + env(safe-area-inset-top));bottom:auto}#arc,#night{width:150px}#arc{bottom:52px}.say{font-size:20px}#sheet{padding:20px}}
+@media(prefers-reduced-motion:reduce){#line,#dip,.say{transition:none!important}}
+</style></head>
+<body>
+<div id="len"></div>
+<main id="stage">
+<canvas id="c" role="img" aria-label="A painted walk through Kolmanskop, Namibia, from 1906 to today. As you scroll, a railway is laid over the sand, a diamond is found, a town rises along one street, men sweep the sand away each morning, and after the last people leave the sand fills the houses."></canvas>
+<p id="wait">Sweeping the street…</p>
+<div id="top"><div id="year"></div><p id="line" aria-live="polite"></p></div>
+<div id="low" aria-live="polite"></div>
+<button id="stay" class="say" type="button"></button>
+<button id="in" class="say" type="button"></button>
+<button id="notes" class="say" type="button">What is known, what is drawn</button>
+<div id="day"><canvas id="arc" tabindex="0" role="slider" aria-label="Hour of the day. Drag the sun to change it." aria-valuemin="0" aria-valuemax="24" aria-valuenow="10"></canvas>
+<button id="night" class="say" type="button">Day or night</button>
+<button id="out" class="say" type="button">Walk on through time</button></div>
+<button id="sound" class="say" type="button">Sound: off</button>
+<div id="dip"></div>
+</main>
+<dialog id="sheet" aria-labelledby="sh">
+<h2 id="sh">What is known, what is drawn</h2>
+<p>Kolmanskop is a real town near Lüderitz in Namibia. This walk is a painting of it, not a survey.</p>
+<h3>Known</h3>
+<ul>
+<li>Prisoners were put to work on the railway in the years now known as the genocide of the Herero and Nama. Of 2,014 prisoners between January 1906 and June 1907, 1,359 died, by the colonial office’s own figures. (<a href="https://dhm.de/en/exhibitions/archive/2016/german-colonialism/object-stories/railway-embarkment">Deutsches Historisches Museum</a>; <a href="https://en.wikipedia.org/wiki/Shark_Island_concentration_camp">Shark Island</a>)</li>
+<li>Zacharias Lewala found the stone near Grasplatz station in April 1908. It is written that he got neither payment nor recognition. (<a href="https://en.wikipedia.org/wiki/Zacharias_Lewala">Zacharias Lewala</a>)</li>
+<li>His foreman was August Stauch, who claimed the land and became very rich. (<a href="https://en.wikipedia.org/wiki/August_Stauch">August Stauch</a>)</li>
+<li>From about 1911 the town had electric power, stone houses, an ice factory, a school and a hospital. Rich diamonds were found far to the south in 1928. The town was left by 1956. (<a href="https://en.wikipedia.org/wiki/Kolmanskop">Kolmanskop</a>)</li>
+</ul>
+<h3>Not agreed, or not sure</h3>
+<ul>
+<li>Whether Lewala knew that the stone was a diamond. Some say he had learned it at Kimberley; others doubt it. (<a href="https://info-namibia.com/activities-and-places-of-interest/luederitz/kolmanskop">info-namibia.com</a>)</li>
+<li>When the rails reached this place. The line went inland from Lüderitz; we did not find the exact day for this spot.</li>
+<li>How many people worked here. Travel pages speak of 800 contract workers; a university study speaks of 3,400, and says that most lived near the diggings. (<a href="https://open.uct.ac.za/handle/11427/12793">N. Alexander, University of Cape Town, 2010</a>)</li>
+<li>When the mining stopped here: 1938 or 1950.</li>
+<li>When the hall was built: about 1927, or in the first years. We show it in 1925.</li>
+<li>The year the last people left: 1954, 1956, or as late as 1960.</li>
+<li>The daily ice, the singers from Europe, the morning sweepers, and the use of the X-ray machine to look for swallowed diamonds. These come from travel writing. (<a href="https://www.roxannereid.co.za/blog/past-and-present-collide-in-namibias-ghost-town">Roxanne Reid</a>; <a href="https://karoospace.co.za/kolmanskop/">Karoo Space</a>; <a href="https://www.muchbetteradventures.com/magazine/the-dark-history-of-kolmanskop-namibias-abandoned-diamond-town/">Much Better Adventures</a>; <a href="https://atlasobscura.com/places/kolmanskop">Atlas Obscura</a>; <a href="https://www.lovemoney.com/gallerylist/108085/kolmanskop-the-abandoned-ghost-town-swallowed-by-sand">lovemoney.com</a>)</li>
+</ul>
+<h3>Drawn from imagination</h3>
+<ul>
+<li>At the railway, the line of men gets shorter each time the wind blows thick. This is our quiet way to show how many died. It is not a picture of one real day.</li>
+<li>All faces, clothes and words. Zacharias Lewala is seen only from behind, because we do not want to invent his face. Nobody in the day scenes is a real person.</li>
+<li>The order of the houses on the street, their names and signs, the lamps, the small rails and the ice tram’s shape. The houses follow photographs of real buildings in Kolmanskop.</li>
+<li>All rooms and all things in them: the hall, the ice factory, the hospital corridor, and the house with the yellow, green and blue rooms.</li>
+<li>The workers’ huts. We know too little about them: the lives of the contract workers, many of them Owambo men from the north, are thinly recorded. In the day scene one of them is served last in the shop; that is invented too.</li>
+<li>How fast the sand came into each house, which roofs fell and when, and where the hyena walks.</li>
+<li>All sounds, and the small waltz.</li>
+</ul>
+<h3>How well this was checked</h3>
+<p>Only the pages on Zacharias Lewala and on Kolmanskop were read in full for this story. The other pages were read only in short form, in search results. More to read: <a href="https://en.wikipedia.org/wiki/Grasplatz">Grasplatz station</a>; <a href="https://smb.museum-digital.de/pdf/object/21310.pdf?lang=en">a 1909 photograph of a diamond washing plant, Ethnologisches Museum, Berlin</a>; <a href="https://sammlungen.ub.uni-frankfurt.de/kolonialesbildarchiv/content/titleinfo/11466997">a view over the diamond fields, University Library, Frankfurt</a>.</p>
+<h3>Pictures we looked at</h3>
+<p>Photographs of Kolmanskop on Wikimedia Commons (houses, hospital, rooms, 2015 to 2026) and a picture of diamond digging by hand, about 1918, from the State Archives of Baden-Württemberg. They were used only to study shapes and colours. No photograph is used in this page.</p>
+<p>Nama, Herero and Owambo historians have not yet read this page. They should.</p>
+<button id="shut" type="button">Close</button>
+</dialog>
+<script>addEventListener("error",()=>{const w=document.getElementById("wait");if(w)w.textContent="This walk needs 3D graphics (WebGL). Please try another browser or device."})</script>
+<script src="three.min.js"></script>
+<script src="paint.js"></script>
+<script src="land.js"></script>
+<script src="build.js"></script>
+<script src="town.js"></script>
+<script src="people.js"></script>
+<script src="things.js"></script>
+<script src="rooms.js"></script>
+<script src="cast.js"></script>
+<script src="walk.js"></script>
+</body></html>

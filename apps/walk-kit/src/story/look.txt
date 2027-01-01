@@ -1,0 +1,48 @@
+# Look: The town that swept the desert away every morning
+**Status:** two pictures were really seen, `02-hand-digging-1918` and `03-hospital-2017`. The rest comes from written descriptions and captions. **The colours are proposals, not measured**, and wait for the other pictures.
+
+**What 02 shows:** a hand washing plant in a hollow of bare dark gravel and sand: wooden sluice boxes, round sieves on stands, pumps with big hand wheels, barrels of water, a shed of corrugated iron. About fifteen people: men in flat caps and waistcoats, one in a peaked cap, African workers wrapped in head cloths and long coats against wind and sand. Small groups dig far off. Use it for stop 3.
+
+## Palette (proposals)
+- `#d9b98a` dry sand in sun
+- `#a9855c` sand in shade and indoors
+- `#e9e3d4` lime plaster, sun-bleached
+- `#7fa3a0` faded blue-green wall paint
+- `#c98d6b` faded salmon wall paint
+- `#6e6a63` stone bases, concrete
+- `#5a3b2a` old timber, rusted rails
+- `#8fb4cf` high clear sky
+
+## Light and weather per key year
+- **1906-08:** white glare, wind, half-visible horizon. No blue sky at the first stop.
+- **1909-12:** clean morning light, long shadows of scaffolds.
+- **1920s:** golden dawn for the sweepers; electric lamps and dark blue sky for the hall.
+- **1956:** grey fog morning. Coastal fog is common on this coast (general knowledge, to check).
+- **Today:** early sun through empty windows makes bright squares on the sand. This is the signature picture.
+
+## Ground and materials
+One sand shader with ripples outside and smooth drifts inside. Hard swept street under it. Plaster that flakes in layers, wallpaper strips, painted stencil borders, floor boards. One source says floor tiles came by ship in 1912 (travel blog, weak).
+
+## Buildings (all sizes estimated)
+- Street 10-12 m wide between house fronts.
+- Large houses on the row (manager, architect, teacher, quartermaster, doctor): two floors, 10-12 m to the roof.
+- Shops, butcher and ice factory: one floor, 4-5 m.
+- Hall with stage, bar and skittle alley: about 30 x 15 m.
+- Hospital (03): **one floor**, raised on a base, ten steps up to an arched door; beige rough plaster with smooth cream bands; arched windows with many small panes; shallow gable roof of corrugated iron; a long wing with more than eight equal arched windows running back. About 5-6 m to the eaves with the base (estimate). Sign "Krankenhaus" (modern). It ends the walk.
+- Room height 3.5 m; doors 2.2 m, so sand at 1.2 m blocks half a door.
+- Workers' compound: apart from the town, near the processing plant. Look for it in the plans of about 1914 and 1929 in Alexander's thesis, and show it at the same quality as the villas.
+
+## People and clothes per key year
+- **1906-08:** prisoners in rags and blankets, seen from a distance and from behind; guards; then Lewala in railway work clothes. A 1908 photo of him exists on his Wikipedia page: use it with care, and do not invent a close-up.
+- **1912:** work shirts, hats against sun, suspenders, long skirts.
+- **1920s:** linen suits, summer dresses, nurses in white; contract workers in plain work clothes.
+- **1956:** travel coats and suitcases.
+
+## Objects and props
+Shovel (the key object), broom, sieve, sorting tray, tweezers, scales, sleepers, hand pump cart, ice blocks in sacking, small tram, lemonade bottles, piano, skittles, X-ray stand, iron beds, bath tub, door off its hinge, tripod, hyena tracks.
+
+## Camera path
+Eye height 1.65 m. Start low beside the rail at 1.2 m, on the shovel, then rise. Walk up the shopping street with the hospital always at the end. For the building of the town look **along** the street, not at one house. At stop 6 pass through the hall. In 1956 stand still at the hospital door and look back down the street for a full dawn. Then enter a house: the floor rises, the eye goes up with it, and you bend under the door frame. End by turning to the railway.
+
+## Sound per stop
+1 wind, hammers, no voices. 2 one shovel. 3 sieves. 4 saws, a ship's horn far off. 5 brooms, ice saw, tram wheels. 6 piano through a wall, dunes hissing. 7 a cart. 8 footsteps, one lock. 9 sand against glass. 10 shutter clicks, then only wind.

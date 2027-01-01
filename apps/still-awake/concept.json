@@ -1,0 +1,8 @@
+{
+  "title": "Someone is still awake",
+  "place": "A plain, at dusk",
+  "summary": "One endless zoom through five dark painted places. The last opens onto the first, and the second time round the light is yours.",
+  "length": "No end",
+  "tags": ["zoom", "fiction", "painted"],
+  "ready": "document.body.classList.contains('on')"
+}
