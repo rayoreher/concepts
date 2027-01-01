@@ -1,0 +1,16 @@
+{
+  "moves": "scroll",
+  "length": 74,
+  "pace": 120,
+  "accent": "#8fdcdf",
+  "go": "go",
+  "events": [],
+  "after": [
+    {"look": "wide", "main": true, "title": "Somebody has to find out how he came home, and why they do this.", "text": ["Nobody in that world explains it. These are four answers. They cannot all be true."]},
+    {"title": "How: every spine is a pair", "text": ["Each glass spine is grown as two. One stays at home in a stone. What is written in one appears in the other, so nothing has to travel."]},
+    {"title": "How: the copy was always there", "text": ["The stone runs his mind in step with him for the whole voyage. Death sends nothing. It only ends the difference between them."]},
+    {"title": "Why: only a life can record", "text": ["Machines brought back numbers and never understanding. A world is known once somebody has lived beside it."]},
+    {"title": "Why: the cemetery is hungry", "text": ["Minds that work for ever run out of new thoughts. Each arrival keeps the others from falling silent. They call it an honour. It may be feeding."]},
+    {"look": "wide", "title": "What this is", "text": ["Fiction. The voyagers as saints, the suit that uses its wearer as fuel, the triggers, the way home and the cemetery of servers are the author’s. The three worlds, the crowd with lights, the lines on the screen and the four answers were suggested by an AI while making it.", "The pictures were made with an image model on ElevenLabs. The movement and the sound are made live by this page. Typeface: Marcellus, by Astigmatic, SIL Open Font License."]}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "The Voyagers",
+  "place": "Another world, no date",
+  "summary": "A scientist is sent into space in a suit that slowly uses him as fuel. Go through his life at your own speed, and come home with him.",
+  "length": "A little over a minute, with sound",
+  "tags": [
+    "fiction",
+    "science-fiction",
+    "painted"
+  ],
+  "focus": "50% 30%",
+  "ready": "document.documentElement.dataset.ready==='1'",
+  "start": "#go",
+  "shared": [
+    "engine/core.js",
+    "engine/values.js",
+    "engine/paint.js",
+    "engine/sound.js",
+    "engine/look.css",
+    "fonts/marcellus.woff2",
+    "fonts/marcellus-LICENSE.txt"
+  ]
+}

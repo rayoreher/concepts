@@ -17,6 +17,8 @@ Saved here, but not in the window yet:
 | Work | What it is | Tags |
 | --- | --- | --- |
 | [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
+| [The Voyagers](apps/voyagers) | A life inside a suit that uses its wearer as fuel, and the way home | fiction, science fiction, painted |
+| [The Council](apps/council) | Ask a machine what would happen, look, and decide | fiction, science fiction, painted |
 | [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
 | [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
 | [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
@@ -90,6 +92,7 @@ The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only 
 - Map data in three of the Genoa walks: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
 - The photographs in the walk building kit are from Wikimedia Commons, under CC BY 4.0 and CC BY-SA 4.0. Authors and links: [credits.csv](apps/walk-kit/src/story/credits.csv).
 - The sounds and music in The Light Before were generated with ElevenLabs.
+- The pictures in The Voyagers and The Council were made with an image model on ElevenLabs. Their sound is made live, by code. Both use the typeface [Marcellus](shared/fonts/marcellus-LICENSE.txt), by Astigmatic, SIL Open Font License.
 - Someone is still awake uses the typeface Grenze, by Omnibus-Type, SIL Open Font License.
 
 Everything else: all rights reserved. You are welcome to read the code and learn from it. Please ask before using the works.
