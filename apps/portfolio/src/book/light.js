@@ -66,10 +66,10 @@ export const CABLE = {
   vertex: `uniform vec3 uA,uB,uC,uD;uniform float uThick;varying float vT,vS,vFar;varying vec3 vN;
 vec3 at(float t){float u=1.-t;return u*u*u*uA+3.*u*u*t*uB+3.*u*t*t*uC+t*t*t*uD;}
 void main(){float t=position.y;vec3 p=at(t),d=normalize(at(t+.01)-at(t-.01)),s=normalize(cross(d,vec3(.13,.21,1.))),n=cross(s,d);vN=s*cos(position.x)+n*sin(position.x);vT=t*length(uD-uA);vS=position.x;p+=vN*uThick*(1.+.18*step(t,.035));vec4 m=viewMatrix*vec4(p,1.);vFar=-m.z;gl_Position=projectionMatrix*m;}`,
-  fragment: `uniform vec3 uLight;uniform float uTime,uCharge,uRead,uSeed,uWarm;varying float vT,vS,vFar;varying vec3 vN;
+  fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uCharge,uRead,uSeed,uWarm;varying float vT,vS,vFar;varying vec3 vN;
 void main(){vec3 n=normalize(vN);float weave=.62+.38*sin(vT*64.+vS*3.)*sin(vT*64.-vS*3.);float cuff=step(vT,.13)+step(.985,sin(vT*2.1+uSeed*9.));vec3 base=mix(vec3(.03,.034,.038)*weave,vec3(.2,.13,.055),clamp(cuff,0.,1.));
 vec3 c=base*(.22+vec3(1.,.72,.45)*uWarm*max(0.,dot(n,normalize(vec3(-.5,-.4,.8))))*2.6+vec3(.35,.6,.75)*pow(max(0.,dot(n,normalize(vec3(.2,.9,.4)))),2.)*1.3);
-float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,cos(vS-1.2));c+=uLight*vein*(pow(p,14.)*(.5+uRead+uCharge*3.)+.03);c=mix(c,vec3(.006,.012,.016),1.-exp(-pow(vFar*.05,2.)));gl_FragColor=vec4(c,1.);}`
+float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,cos(vS-1.2));c+=uLight*vein*(pow(p,14.)*(.5+uRead+uCharge*3.)+.03);float di=ns(vec2(vT*2.3+uSeed*50.,cos(vS)*.9))*.65+ns(vec2(vT*7.,sin(vS)*2.+uSeed*9.))*.35,wv=.55+.6*weave;c=mix(c,vec3(.06,.044,.03)*wv,smoothstep(.25,.75,di)*.8);c=mix(c,vec3(.15,.135,.11)*(.35+uWarm*.65)*wv,smoothstep(.1,1.,vN.z)*(.25+.5*smoothstep(.3,.7,di)));c=mix(c,vec3(.006,.012,.016),1.-exp(-pow(vFar*.05,2.)));gl_FragColor=vec4(c,1.);}`
 }
 /** The eye in the cover. It looks at you. */
 export const EYE = {
@@ -82,7 +82,7 @@ gl_Position=projectionMatrix*modelViewMatrix*p;}`,
 void main(){float R=length(vP);if(R>1.)discard;float z=sqrt(1.-R*R);vec2 q=(vP-uGaze*.34*z)*(1.+.12*R*R);float r=length(q),a=atan(q.y,q.x);float hole=.15+.05*sin(uTime*.7)+.16*uWake;
 float fib=fbm(vec2(a*5.,r*5.-uTime*.12))*.7+.3*ns(vec2(a*26.,r*3.));float iris=smoothstep(hole,hole+.05,r)*smoothstep(.72,.55,r);float cut=.55+.45*step(.12,abs(fract(a/6.28318*12.)-.5)*2.-.8*(1.-smoothstep(.45,.5,r)));
 float rings=smoothstep(.02,0.,abs(r-.74))+.7*smoothstep(.012,0.,abs(r-.82))*step(.3,fract(a/6.28318*24.+uTime*.03));vec3 c=uLight*(iris*(.25+1.5*fib*fib)*cut+rings*.8)*(.75+uWake);c+=uLight*.9*smoothstep(.06,0.,abs(r-hole-.02));
-c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;float blink=pow(max(0.,sin(uTime*.43+1.)),260.),ap=mix(.56,1.08,uWake)*(1.-.93*blink),g=.7854,t=atan(vP.y,vP.x)+ap*1.3,sec=mod(t,g)-g*.5,far=R*cos(sec),n8=floor(t/g);if(far>ap){float sh=.5+.5*sin(n8*2.4+1.),ln=smoothstep(.0,.05,far-ap);c=mix(vec3(.3,.19,.08),vec3(.05,.055,.06)*(.6+sh),ln)*(.55+.45*sin(vP.y*2.+sec*4.+n8))+uLight*.5*smoothstep(.035,.0,far-ap)+vec3(.035)*ns(vec2(sec*90.,far*3.));}gl_FragColor=vec4(c,1.);}`
+c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;float blink=pow(max(0.,sin(uTime*.43+1.)),260.),ap=mix(.56,1.08,uWake)*(1.-.93*blink),g=.7854,t=atan(vP.y,vP.x)+ap*1.3,sec=mod(t,g)-g*.5,far=R*cos(sec),n8=floor(t/g);if(far>ap){float sh=.5+.5*sin(n8*2.4+1.),ln=smoothstep(.0,.05,far-ap);c=mix(vec3(.3,.19,.08),vec3(.05,.055,.06)*(.6+sh),ln)*(.55+.45*sin(vP.y*2.+sec*4.+n8))+uLight*.5*smoothstep(.035,.0,far-ap)+vec3(.035)*ns(vec2(sec*90.,far*3.));}float film=smoothstep(.3,.62,fbm(vP*2.6+4.)*.75+.3*R*R),sp=smoothstep(.55,.75,ns(vP*23.)*.6+ns(vP*51.)*.4);c=mix(c,vec3(.15,.125,.09)*(.35+1.1*fbm(vP*9.)),clamp(film*.72+sp*.35,0.,.85)*(1.-.5*uWake));float cr=abs(vP.y-.28*vP.x-.34+.09*(fbm(vP*5.)-.47)*2.);c+=vec3(.5,.46,.38)*smoothstep(.011,.0,cr)*step(-.35,vP.x)*.35;float s1=abs(fract((vP.x*.8+vP.y*.55)*9.)-.5);c+=vec3(.1,.09,.07)*smoothstep(.03,0.,s1)*step(.66,ns(vP*7.))*.7;gl_FragColor=vec4(c,1.);}`
 }
 /** Lightning between the seal and the page. */
 export const ARCS = {
@@ -90,6 +90,16 @@ export const ARCS = {
   fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uCharge,uGrow;varying vec2 vP;
 void main(){float r=length(vP);if(r>1.)discard;float a=atan(vP.y,vP.x),s=0.;for(int i=0;i<5;i++){float f=float(i),t=floor(uTime*(3.+f*.6)+f*.37),h=h2(vec2(f,t));float b=h*6.28318+ (fbm(vec2(r*7.+h*30.,uTime*2.+f*9.))-.47)*1.5*(.25+r);float d=abs(mod(a-b+3.14159,6.28318)-3.14159)*r;s+=.011/(d+.005)*step(.3,h2(vec2(t,f+3.)))*smoothstep(.36,.42,r)*smoothstep(.55+.45*h,.4,r);}
 gl_FragColor=vec4(uLight*s*smoothstep(.25,.8,uCharge)*(1.-uGrow)*1.3,0.);}`
+}
+/** Put into the light of every old thing: rust first, then dirt, then dust on top. uOld: rust, dust, film */
+export const OLD = `{vec2 q=vOwn.xy+vOwn.z*vec2(.63,.41);vec4 a=texture2D(uGrit,q*.21+.13),b=texture2D(uGrit,q*.83+.37),c=texture2D(uGrit,mat2(.8,.6,-.6,.8)*q*2.9+a.rg*.5),f=texture2D(uGrit,mat2(.38,.92,-.92,.38)*q*6.3+b.ba*.6);float up=dot(inverseTransformDirection(normal,viewMatrix),vec3(0.,.5,.866));
+float ru=uOld.x>0.?smoothstep(.7-uOld.x*.36,.78-uOld.x*.2,a.r*.3+b.g*.36+c.b*.34):0.;vec3 rc=mix(uRustA,uRustB,smoothstep(.32,.72,c.g*.7+b.b*.3))*(.55+.9*c.a);diffuseColor.rgb=mix(diffuseColor.rgb,rc,ru*.94);metalnessFactor*=1.-.95*ru;roughnessFactor=mix(roughnessFactor,.96,ru);
+diffuseColor.rgb*=(1.-uOld.z*.75*smoothstep(.42,.72,b.a*.6+c.g*.4))*(.72+.56*f.b);roughnessFactor=mix(roughnessFactor,1.,uOld.z*.6*smoothstep(.4,.7,b.a));
+float lies=smoothstep(.5,.95,up),film=uOld.z*smoothstep(.4,.68,a.b*.5+b.r*.32+c.r*.18),du=uOld.y*clamp(lies*(.35+.9*a.g)+film,0.,1.)*(.35+.5*c.r+.45*f.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.232,.196)*(.25+.9*c.a+.75*f.r),du);metalnessFactor*=1.-du;roughnessFactor=mix(roughnessFactor,1.,du);totalEmissiveRadiance*=1.-.5*du;}`
+/** Dust in the air. It hardly moves, and shines when it turns. */
+export const MOTES = {
+  vertex: `attribute vec4 seed;uniform float uTime,uPx,uShow,uDim;varying float vA;void main(){vec3 p=vec3((seed.x-.5)*8.,(seed.y-.5)*6.-.6,-.2+seed.z*3.4);p+=vec3(sin(uTime*.13+seed.w*40.),cos(uTime*.1+seed.x*50.),sin(uTime*.08+seed.y*60.))*.35;vA=(.25+.75*pow(.5+.5*sin(uTime*(.4+seed.w)+seed.z*50.),3.))*(1.-uDim*.8);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=uPx*(.008+.014*seed.w*seed.w)/-m.z;}`,
+  fragment: `varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,.1,d)*vA*.42;gl_FragColor=vec4(vec3(1.,.82,.6)*a,0.);}`
 }
 /** Mist, and the far glow behind the stones. */
 export const MIST = {

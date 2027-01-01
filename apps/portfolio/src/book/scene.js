@@ -7,9 +7,10 @@ import * as L from './light.js'
 import { world, traces } from './world.js'
 import { cover as skinOf } from './cover.js'
 import { metal, crack } from './old.js'
+import { age } from './age.js'
 const FONT = 'Marcellus', INK = '#2c1a0c', dent = x => .1 * (1 - Math.exp(-x * 5)) - .018 * x
 
-export function scene(canvas, works) {
+export function scene(canvas, works, aged) {
   const T = window.THREE, R = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.autoClear = true
   const S = new T.Scene(), C = new T.PerspectiveCamera(32, 1, .1, 40), col = c => new T.Color(c)
   const U = { uRead: { value: 0 }, uCharge: { value: 0 }, uPull: { value: 0 }, uKick: { value: 0 }, uTime: { value: 0 }, uShow: { value: 1 }, uDim: { value: 0 }, uLit: { value: 0 }, uPic: { value: 0 }, uGrow: { value: 0 }, uFlash: { value: 0 }, uLight: { value: col('#fff') }, uInk: { value: col(INK) }, uSeal: { value: new T.Vector3() }, uScreen: { value: new T.Vector2(1, 1) }, uCentre: { value: new T.Vector2(.5, .5) }, uPx: { value: 800 }, uGaze: { value: new T.Vector2() }, uWake: { value: 0 }, uWide: { value: 4 } }
@@ -32,8 +33,8 @@ export function scene(canvas, works) {
   const sky = new T.HemisphereLight('#86a8b4', '#140d08', .5), candle = new T.SpotLight('#ffdcb4', 60, 20, .62, .7, 2), spell = new T.PointLight('#fff', 0, 9, 1.6); candle.position.set(-2.4, 2.6, 5.4); candle.castShadow = true; candle.shadow.mapSize.set(1024, 1024); candle.shadow.bias = -.0006; candle.shadow.normalBias = .02; candle.shadow.radius = 5; const moon = new T.DirectionalLight('#7fb6cf', 1.6); moon.position.set(1.5, 9, 4); S.add(sky, candle, candle.target, moon)
 
   const around = (() => { const q = new T.Scene(), put = (c, k, x, y, z, w, h, d) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: col(c).multiplyScalar(k) })); m.position.set(x, y, z); q.add(m) }; q.background = col('#07090a'); put('#ffb870', 9, -4, 1, 4, 1.4, 1.4, 1.4); put('#8fc4dc', 3, 1, 7, 3, 9, .4, 2); put('#ffcf9a', 3, 4, -3, 3, 2, .5, 2); put('#38505a', 1, 0, 0, 8, 7, 7, .2); const p = new T.PMREMGenerator(R), t = p.fromScene(q, .03).texture; p.dispose(); return t })()
-  const old = { iron: metal(paint, blots, grain, '#4a5256', [['12,14,15', 60, 10, 50, .7], ['112,52,20', 46, 5, 34, .85], ['150,160,160', 20, 4, 20, .3]], 15), brass: metal(paint, blots, grain, '#b58446', [['24,14,6', 60, 10, 50, .75], ['58,120,102', 34, 5, 30, .8], ['255,214,140', 20, 4, 20, .35]], 19) }
-  const place = world(T, S, { paint, blots, grain, glow, U, mat, iron: old.iron, around })
+  const old = { iron: metal(paint, blots, grain, '#3c4346', [['12,14,15', 60, 10, 50, .7], ['112,52,20', 46, 5, 34, .85], ['150,160,160', 20, 4, 20, .3]], 15), brass: metal(paint, blots, grain, '#8f6a3c', [['24,14,6', 80, 10, 50, .85], ['58,120,102', 34, 5, 30, .8], ['255,214,140', 20, 4, 20, .35]], 19) }
+  const A = age(T, aged, { paint, blots, mat, glow, U }), place = world(T, S, { paint, blots, grain, glow, U, mat, iron: old.iron, around, A })
   let calm = false, skin0, low = false, TOP = 52, FOOT = 100, arcs, margins = [], tall, H, sealAt, sealR, bookG = new T.Group(), hinge, leaf, cur, other, sparks, light = null, now = null, atlas, sheetTex, cellU; S.add(bookG)
   
   const sheetGeo = (dir, z = 0) => { const g = new T.PlaneGeometry(1.96, H - .1, 28, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .98; p.setX(i, x * dir); p.setZ(i, dent(x) + z) } if (dir < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]] } g.computeVertexNormals(); return g }
@@ -41,7 +42,7 @@ export function scene(canvas, works) {
 
   function build(isTall, high) { // the book is taller on a phone, where one page fills the screen
     tall = isTall; H = high; bookG.clear(); hinge = new T.Group(); hinge.position.z = 0; bookG.add(hinge)
-    place.build(tall, H); const skin = mat({ map: leather, bumpMap: pits, bumpScale: 2.2, roughness: .5 }), block = mat({ map: edges, roughness: .55, metalness: .3 }); skin0 = skinOf(T, hinge, H, { paint, blots, grain, glow, U, mat, around, ...old, FONT }); const { iron, brass } = skin0
+    place.build(tall, H); const skin = A.old(mat({ map: leather, bumpMap: pits, bumpScale: 2.2, roughness: .7 }), { film: .7 }), block = A.old(mat({ map: edges, roughness: .8, metalness: .2 }), { film: .5 }); skin0 = skinOf(T, hinge, H, { paint, blots, grain, glow, U, mat, around, A, ...old, FONT }); const { iron, brass } = skin0
     add(bookG, new T.BoxGeometry(2.1, H + .1, .06), skin, 1.03, 0, -.3); add(bookG, new T.BoxGeometry(1.95, H - .12, .24), block, .98, 0, -.15); add(bookG, sheetGeo(1), mat({ map: P1 }))
     add(bookG, new T.CylinderGeometry(.15, .15, H + .1, 20), skin, 0, 0, -.18); for (let i = 0; i < 26; i++) { const y = (i / 25 - .5) * (H - .3); if (i % 6 < 4) add(bookG, new T.CylinderGeometry(.172, .172, .028, 24), iron, 0, y, -.18) } for (const e of [-1, 1]) { add(bookG, new T.CylinderGeometry(.18, .18, .1, 24), brass, 0, e * (H / 2 + .03), -.18); add(bookG, new T.CylinderGeometry(.1, .1, .08, 20), iron, 0, e * (H / 2 + .11), -.18) }
     const turned = new T.Group(); turned.rotation.y = Math.PI; hinge.add(turned) // built as it lies when open, then closed by the hinge
@@ -52,7 +53,7 @@ export function scene(canvas, works) {
     // the sheet that turns: on its front what lies on the right page, on its back what lies on the left one
     leaf = new T.Group(); const sheetG = new T.PlaneGeometry(1.96, H - .1, 48, 12), sides = [[P1, lines2[0], T.FrontSide], [P2, lines2[1], T.BackSide]]; for (const [map, ink, side] of sides) { const paper = new T.Mesh(sheetG, mat({ map }, side)), copper = new T.Mesh(sheetG, ink.clone()); Object.assign(copper.material, { side, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); paper.castShadow = paper.receiveShadow = copper.receiveShadow = true; paper.frustumCulled = copper.frustumCulled = false; leaf.add(paper, copper) } leaf.visible = false; bookG.add(leaf)
     sealR = tall ? .74 - (3.7 - H) * .45 : .93; sealAt = new T.Vector3(1.01, tall ? H / 2 - sealR - .14 : .02, dent(1)); U.uSeal.value.copy(sealAt).add(new T.Vector3(0, 0, .12)); U.uWide.value = tall ? 2.6 : 4.4; bookG.add(spell); arcs = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), glow(L.ARCS)); arcs.position.copy(sealAt); arcs.position.z += .2; arcs.renderOrder = 3; bookG.add(arcs)
-    sets(); light = null
+    A.settle(bookG); sets(); light = null
     const n = tall ? 260 : 420, rnd = seeded(77), sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); sg.setAttribute('seed', new T.BufferAttribute(Float32Array.from({ length: n * 4 }, rnd), 4)); sparks = new T.Points(sg, glow(L.SPARKS)); sparks.frustumCulled = false; sparks.renderOrder = 5; bookG.add(sparks)
   }
   // What is written on the pages: letters, seal and picture of one story. There are two of them, because while a sheet turns two stories lie in the book.
