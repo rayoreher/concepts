@@ -1,0 +1,54 @@
+{
+  "limits": {
+    "noData": 0,
+    "codeKB": 40,
+    "fileKB": 1500,
+    "coverKB": 250,
+    "listeners": 0,
+    "frameLoops": 0,
+    "timers": 0,
+    "random": 0,
+    "noReducedMotion": 0,
+    "firstLoadKB": 2000,
+    "outside": 0,
+    "drawCalls": 200,
+    "trianglesK": 1000,
+    "shaders": 20,
+    "gpuMB": 250,
+    "pixelRatio": 1.75
+  },
+  "inFiles": {
+    "noData": "has no src/data/*.json",
+    "codeKB": "KB of its own code",
+    "fileKB": "KB in its largest file",
+    "coverKB": "KB in cover.jpg",
+    "listeners": "event listeners made by hand",
+    "frameLoops": "frame loops made by hand",
+    "timers": "timers made by hand",
+    "random": "uses of Math.random",
+    "noReducedMotion": "does not look at prefers-reduced-motion"
+  },
+  "whenOpen": {
+    "firstLoadKB": "KB to download before it can start, compressed",
+    "outside": "other websites it contacts",
+    "drawCalls": "draw calls in one frame",
+    "trianglesK": "thousand triangles in one frame",
+    "shaders": "shader programs",
+    "gpuMB": "MB on the graphics card",
+    "pixelRatio": "canvas pixels for each screen point"
+  },
+  "notForFinishedPages": ["noData", "codeKB", "listeners", "frameLoops", "timers", "random"],
+  "older": {
+    "genoa-palaces": { "finishedPage": 1, "firstLoadKB": 6810, "drawCalls": 440, "trianglesK": 1150, "gpuMB": 360, "fileKB": 9829 },
+    "genoa-lost-street": { "finishedPage": 1, "firstLoadKB": 7860, "drawCalls": 320, "trianglesK": 1310, "gpuMB": 360, "fileKB": 9717 },
+    "genoa-harbour": { "finishedPage": 1, "firstLoadKB": 4820, "drawCalls": 380, "trianglesK": 2130, "fileKB": 7050 },
+    "genoa-river": { "finishedPage": 1, "firstLoadKB": 3350, "trianglesK": 1170, "fileKB": 4974 },
+    "galveston": { "drawCalls": 300, "trianglesK": 1110, "noData": 1, "codeKB": 209, "listeners": 23, "frameLoops": 4, "timers": 3, "random": 7 },
+    "kolmanskop": { "trianglesK": 1150, "noData": 1, "codeKB": 296, "listeners": 22, "frameLoops": 4, "timers": 2, "random": 8 },
+    "still-awake": { "firstLoadKB": 3900, "outside": 2, "noData": 1, "listeners": 13, "frameLoops": 3, "timers": 3, "random": 5 },
+    "light-before": { "firstLoadKB": 2250, "noData": 1, "codeKB": 56, "fileKB": 2990, "listeners": 14, "frameLoops": 2, "timers": 3, "random": 1, "noReducedMotion": 1 },
+    "holes-in-the-sky": { "firstLoadKB": 2530, "noData": 1, "codeKB": 95, "fileKB": 3376, "listeners": 13, "frameLoops": 2, "timers": 3, "random": 30, "noReducedMotion": 1 },
+    "walk-kit": { "noData": 1, "codeKB": 108, "listeners": 23, "frameLoops": 4, "timers": 3, "random": 7 },
+    "portfolio": { "noData": 1, "listeners": 4 }
+  }
+}

@@ -3,5 +3,6 @@
   "place": "Cordouan, France, 1823",
   "summary": "Put the first great lighthouse lens together by the flame you see in the glass, then find the seven degrees that make its flash last longer.",
   "length": "About three minutes, with sound",
-  "tags": ["true-story", "history", "puzzle", "3d", "sea"]
+  "tags": ["true-story", "history", "puzzle", "3d", "sea"],
+  "start": "#go"
 }

@@ -1,6 +1,7 @@
 // Fast rules for every concept. Runs before any build, here and on GitHub.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { all, json, released, site } from './concepts.mjs'
+import { check as rules } from './rules.mjs'
 const bad = [], tags = json('release/tags.json'), say = (id, m) => bad.push(`${id}: ${m}`)
 for (const c of all()) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) say(c.id, 'folder names are lower case words with hyphens')
@@ -20,6 +21,7 @@ for (const f of ['apps', 'release', 'shared', 'tools', '.github'].flatMap(walk).
   if (statSync(f).size > 20e6) say(f, 'is over 20 MB')
   if (/\.(js|mjs|cjs|html|css|json|md|txt|csv|yml|glsl|sh)$/.test(f) && f !== 'tools/check.mjs') { const m = readFileSync(f, 'utf8').match(secret); if (m) say(f, 'looks private: ' + m[0].slice(0, 12) + '…') }
 }
+bad.push(...rules()) // the rules of RULES.md, with the limits in release/limits.json
 if (!Number.isInteger(site().release)) say('release/site.json', '"release" must be a whole number')
 try { released() } catch (e) { say('release', e.message) }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }

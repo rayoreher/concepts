@@ -38,6 +38,7 @@ apps/portfolio/            the shop window, with the tags to filter by
 shared/                    files used by more than one app
 release/site.json          which works are live, and the release number
 release/tags.json          the tags that exist
+release/limits.json        the limits for weight, speed and code
 tools/                     build, checks, tests, release
 ```
 
@@ -57,6 +58,10 @@ npm run test:site      # opens the whole site and tries every tag
 ```
 
 To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
+
+## The rules
+
+Data says what, one shared engine does it, and the limits for weight and speed are checked by machine: [RULES.md](RULES.md). The reasons: [STUDY.md](STUDY.md).
 
 ## Add a work
 

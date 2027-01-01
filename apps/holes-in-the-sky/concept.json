@@ -4,5 +4,6 @@
   "summary": "Three gray whales are trapped under new ice. Cut openings, lead them with a lamp, find the road to the sea, and at the end take the light away.",
   "length": "About six minutes, with sound",
   "tags": ["true-story", "history", "3d", "sea"],
-  "ready": "typeof scene !== 'undefined'"
+  "ready": "typeof scene !== 'undefined'",
+  "start": "#go"
 }
