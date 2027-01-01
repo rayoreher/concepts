@@ -3,7 +3,7 @@ import { seeded } from '../engine/values.js'
 import { drawRune } from './runes.js'
 import { noise, worn, crack } from './old.js'
 import * as L from './light.js'
-const FLOOR = -1.5, TW = 320, TH = 1024
+const TW = 320, TH = 1024
 
 // what can be cut into a stone; each draws on the stone (c), as light (l), and may be dead
 const PARTS = {
@@ -16,12 +16,11 @@ const PARTS = {
   vent(c, l, x, y, w, h) { h = Math.min(h, 120); c.fillStyle = 'rgba(0,0,0,.85)'; for (let v = y; v < y + h - 8; v += 13) c.fillRect(x + 6, v, w - 12, 7); l.fillStyle = 'rgba(255,255,255,.1)'; for (let v = y; v < y + h - 8; v += 13) l.fillRect(x + 6, v + 5, w - 12, 2) },
   bare() {}
 }
-const MIX = 'rune column column rack rune column lines rune rack column screen wheel column vent rune bare'.split(' ')
-function faces(S0, paint, blots, grain, v) {
+function faces(S0, paint, blots, grain, v, { parts, dead }) {
   const rnd = seeded(300 + v * 17), l = document.createElement('canvas').getContext('2d'); l.canvas.width = TW; l.canvas.height = TH; l.fillStyle = '#000'; l.fillRect(0, 0, TW, TH); l.lineCap = l.lineJoin = 'round'
   const map = paint(TW, TH, (c, w, h) => {
     c.drawImage(S0.image, v * 31, 0, 400, 512, 0, 0, w, h); c.fillStyle = `rgba(${v % 2 ? '60,44,30' : '8,20,24'},.3)`; c.fillRect(0, 0, w, h); c.lineCap = c.lineJoin = 'round'
-    for (let y = 30 + rnd() * 50, n = v; y < h - 60; n++) { const big = 90 + rnd() * 210, names = MIX, kind = n % 2 ? names[Math.floor(rnd() * names.length)] : rnd() < .6 ? 'column' : 'rune', x = 16 + rnd() * 44, W = w - x - 16 - rnd() * 60, H = Math.min(kind === 'bare' ? big * .6 : big, h - y - 20); PARTS[kind](c, l, x, y, W, H, rnd, rnd() < .2); y += H + 14 + rnd() * 34 }
+    for (let y = 30 + rnd() * 50, n = v; y < h - 60; n++) { const big = 90 + rnd() * 210, kind = n % 2 ? parts[Math.floor(rnd() * parts.length)] : rnd() < .6 ? 'column' : 'rune', x = 16 + rnd() * 44, W = w - x - 16 - rnd() * 60, H = Math.min(kind === 'bare' ? big * .6 : big, h - y - 20); PARTS[kind](c, l, x, y, W, H, rnd, rnd() < dead); y += H + 14 + rnd() * 34 }
     // then a few hundred years pass
     for (let i = 0; i < 8; i++) { const x = rnd() * w, y = rnd() * h, r = 14 + rnd() * 46; for (const g of [c, l]) { g.fillStyle = g === c ? `rgba(${30 + rnd() * 16},${36 + rnd() * 14},${38 + rnd() * 10},.96)` : '#000'; g.beginPath(); for (let a = 0; a < 6.3; a += .5) g.lineTo(x + Math.cos(a) * r * (.5 + rnd() * .6), y + Math.sin(a) * r * (.6 + rnd() * .7)); g.fill() } }
     for (let i = 0; i < 22; i++) { const s = [rnd() * w, rnd() * h]; c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = 1 + rnd() * 3; const e = crack(c, rnd, ...s, 9, 20, 1.57 + (rnd() - .5) * 1.6); if (i < 3) { l.strokeStyle = 'rgba(255,255,255,.55)'; l.lineWidth = 1.6; crack(l, rnd, ...e, 7, 16, 1.57) } }
@@ -30,8 +29,8 @@ function faces(S0, paint, blots, grain, v) {
   return { map, light }
 }
 /** One stone, one wide, one deep and one high, standing on 0. */
-function shape(T, v) {
-  const rnd = seeded(900 + v * 7), g = new T.BoxGeometry(1, 1, 1, 10, 6, 40), p = g.attributes.position, uv = g.attributes.uv, nm = g.attributes.normal, top = ['broken', 'point', 'fork', 'broken', 'round', 'slant'][v % 6], thin = .08 + rnd() * .3, cut = .72 + rnd() * .16, tilt = (rnd() - .5) * .5, s = v * 13.7, turn = (rnd() - .5) * .22, flip = v % 2 ? -1 : 1
+function shape(T, v, tops) {
+  const rnd = seeded(900 + v * 7), g = new T.BoxGeometry(1, 1, 1, 10, 6, 40), p = g.attributes.position, uv = g.attributes.uv, nm = g.attributes.normal, top = tops[v % tops.length], thin = .08 + rnd() * .3, cut = .72 + rnd() * .16, tilt = (rnd() - .5) * .5, s = v * 13.7, turn = (rnd() - .5) * .22, flip = v % 2 ? -1 : 1
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i) + .5; const side = Math.abs(nm.getY(i)) > .5; uv.setXY(i, flip * (side ? x : y) + .5, z + (v % 3) * .31)
     const over = z > .6 ? (z - .6) / .4 : 0, to = top === 'broken' ? cut + .06 + tilt * .36 * x + (noise(x * 6 + s, y * 4, 2) - .5) * .13 : top === 'slant' ? .93 + tilt * .5 * x : top === 'fork' ? (Math.abs(x + tilt * .2) < .13 ? cut : x > 0 ? 1 : .93) : top === 'round' ? 1 - x * x * .22 : 1; z = over ? .6 + over * (to - .6) : z
@@ -44,34 +43,32 @@ function shape(T, v) {
 /** Below, everything sinks into the dark. */
 const dusk = (m, U) => { m.userData.dusk = true; m.onBeforeCompile = s => { s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wAt=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwAt=instanceMatrix*wAt;\n#endif\nvAt=(modelMatrix*wAt).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime;varying vec3 vAt;').replace('#include <fog_fragment>', '#include <fog_fragment>\nfloat up=vAt.z+.3*sin(vAt.x*1.3+uTime*.11)+.22*sin(vAt.x*2.9-uTime*.17+vAt.y);gl_FragColor.rgb=mix(vec3(.007,.014,.018),gl_FragColor.rgb,smoothstep(-.5,1.35,up));') }; return m }
 
-export function stones(T, G, { paint, blots, grain, glow, U, mat, stone, iron, around, A }) {
-  const rnd = seeded(23), N = 12, skins = [0, 1, 2, 3, 4, 5].map(v => faces(stone, paint, blots, grain, v)), shapes = Array.from({ length: N }, (_, v) => shape(T, v)), all = [], e = new T.Euler(), P = (x, y, z) => new T.Vector3(x, y, z), M = (p, r, s) => new T.Matrix4().compose(p, new T.Quaternion().setFromEuler(e.set(...r)), s)
+export function stones(T, G, { paint, blots, grain, glow, U, mat, stone, iron, around, A, room }) {
+  const Q = room.crowd, FLOOR = room.floor.high, rnd = seeded(Q.seed), N = Q.shapes, range = (n, f) => Array.from({ length: n }, (_, v) => f(v)), skins = range(Q.skins, v => faces(stone, paint, blots, grain, v, Q)), shapes = range(N, v => shape(T, v, Q.tops)), all = [], e = new T.Euler(), P = (x, y, z) => new T.Vector3(x, y, z), M = (p, r, s) => new T.Matrix4().compose(p, new T.Quaternion().setFromEuler(e.set(...r)), s)
   // where they stand: a crooked crowd, higher at the back, with a gap for the eye to go through
-  for (let row = 0; row < 4; row++) for (let i = -5 - row; i <= 5 + row; i++) { const x = i * (1.5 + row * .22) + (row % 2) + (rnd() - .5) * 1, y = 5.3 + row * 3.1 + rnd() * 2, h = (3.4 + rnd() ** 1.3 * 3.4) * (1 + row * .17), w = .42 + rnd() ** 1.6 * .62; if (Math.abs(x) < 1.5 && row < 2) continue; all.push({ x, y, h, w, d: w * (.5 + rnd() * .5), v: Math.floor(rnd() * N), r: [(rnd() - .5) * .14, rnd() < .09 ? (rnd() < .5 ? -.34 : .34) : (rnd() - .5) * .15, (rnd() - .5) * 1], row }) }
-  const skin = shapes.map((g, v) => dusk(mat({ map: skins[v % 6].map, bumpMap: skins[v % 6].map, bumpScale: 3, emissiveMap: skins[v % 6].light, emissive: '#fff', roughness: .9 }), U)), put = (g, m, list) => { if (!list.length) return; const I = new T.InstancedMesh(g, m, list.length); list.forEach((q, i) => I.setMatrixAt(i, q)); I.frustumCulled = false; G.add(I); return I }
+  for (let row = 0; row < Q.rows; row++) for (let i = -Q.side - row; i <= Q.side + row; i++) { const x = i * (Q.step + row * Q.wider) + (row % 2) + (rnd() - .5) * 1, y = Q.from + row * Q.deep + rnd() * 2, h = (Q.high[0] + rnd() ** 1.3 * (Q.high[1] - Q.high[0])) * (1 + row * Q.grow), w = Q.thick[0] + rnd() ** 1.6 * (Q.thick[1] - Q.thick[0]); if (Math.abs(x) < Q.gap && row < Q.gapRows) continue; all.push({ x, y, h, w, d: w * (.5 + rnd() * .5), v: Math.floor(rnd() * N), r: [(rnd() - .5) * .14, rnd() < Q.fallen ? (rnd() < .5 ? -.34 : .34) : (rnd() - .5) * .15, (rnd() - .5) * 1], row }) }
+  const skin = shapes.map((g, v) => dusk(mat({ map: skins[v % Q.skins].map, bumpMap: skins[v % Q.skins].map, bumpScale: 3, emissiveMap: skins[v % Q.skins].light, emissive: '#fff', roughness: .9 }), U)), put = (g, m, list) => { if (!list.length) return; const I = new T.InstancedMesh(g, m, list.length); list.forEach((q, i) => I.setMatrixAt(i, q)); I.frustumCulled = false; G.add(I); return I }
   for (const s of all) { s.m = M(P(s.x, s.y, FLOOR - .2), s.r, P(1, 1, 1)); s.g = shapes[s.v].userData; s.half = t => [s.w * (1 - s.g.thin * t), s.d * (1 - s.g.thin * t)]; s.on = (p, r, q) => s.m.clone().multiply(M(p, r, q)) }
   shapes.forEach((g, v) => put(g, skin[v], all.filter(s => s.v === v).map(s => s.on(P(0, 0, 0), [0, 0, 0], P(s.w, s.d, s.h)))))
   // iron that holds them together, pipes, rods on top, eyes
   const old = A.old(dusk(mat({ ...iron, envMap: around, envMapIntensity: .55, color: '#8d9496' }), U), { kind: 'iron' }), bands = [], pipes = [], rods = [], rims = [], eyes = [], tips = [], tops = []
   for (const s of all) {
-    for (let t = .3 + rnd() * .2; t < s.g.high - .08; t += .16 + rnd() * .4) if (rnd() < .6) { const [w, d] = s.half(t); bands.push(s.on(P(0, 0, t * s.h), [(rnd() - .5) * .1, (rnd() - .5) * .14, 0], P(w * 1.05, d * 1.07, .04 + rnd() * .1))) }
+    for (let t = .3 + rnd() * .2; t < s.g.high - .08; t += .16 + rnd() * .4) if (rnd() < Q.bands) { const [w, d] = s.half(t); bands.push(s.on(P(0, 0, t * s.h), [(rnd() - .5) * .1, (rnd() - .5) * .14, 0], P(w * 1.05, d * 1.07, .04 + rnd() * .1))) }
     for (let k = Math.floor(rnd() * 4); k--;) { const a = .1 + rnd() * .3, b = a + .2 + rnd() * .35, [w, d] = s.half((a + b) / 2), r = .018 + rnd() * .035; pipes.push(s.on(P((rnd() - .5) * w * .9, -d / 2 - r, (a + b) / 2 * s.h), [0, (rnd() - .5) * .08, 0], P(r, r, (b - a) * s.h))) }
-    if (rnd() < .5) for (let k = 1 + Math.floor(rnd() * 3); k--;) { const q = .3 + rnd() * .9, x = (rnd() - .5) * s.w * .5, lean = (rnd() - .5) * .3; rods.push(s.on(P(x, 0, s.h * s.g.high + q / 2 - .15), [0, lean, 0], P(.016, .016, q))); tips.push(s.on(P(x + Math.sin(lean) * q / 2, 0, s.h * s.g.high + q - .15), [0, 0, 0], P(.035, .035, .035))) }
-    if (rnd() < .22) { const t = .5 + rnd() * .2, [w, d] = s.half(t), r = w * (.17 + rnd() * .12); rims.push(s.on(P((rnd() - .5) * w * .3, -d / 2 - .03, t * s.h), [Math.PI / 2, 0, 0], P(r, r, r))); eyes.push(rims.at(-1)) }
+    if (rnd() < Q.rods) for (let k = 1 + Math.floor(rnd() * 3); k--;) { const q = .3 + rnd() * .9, x = (rnd() - .5) * s.w * .5, lean = (rnd() - .5) * .3; rods.push(s.on(P(x, 0, s.h * s.g.high + q / 2 - .15), [0, lean, 0], P(.016, .016, q))); tips.push(s.on(P(x + Math.sin(lean) * q / 2, 0, s.h * s.g.high + q - .15), [0, 0, 0], P(.035, .035, .035))) }
+    if (rnd() < Q.eyes) { const t = .5 + rnd() * .2, [w, d] = s.half(t), r = w * (.17 + rnd() * .12); rims.push(s.on(P((rnd() - .5) * w * .3, -d / 2 - .03, t * s.h), [Math.PI / 2, 0, 0], P(r, r, r))); eyes.push(rims.at(-1)) }
     tops.push(s.on(P(0, 0, s.h * s.g.high - .05), [0, 0, 0], P(1, 1, 1)))
   }
   const lamp = new T.MeshBasicMaterial({ fog: false }), tube = new T.CylinderGeometry(1, 1, 1, 8).rotateX(Math.PI / 2)
   put(worn(new T.BoxGeometry(1, 1, 1, 6, 6, 1), .03, 3), old, bands); put(tube, old, pipes); put(tube, old, rods); put(new T.TorusGeometry(1, .22, 8, 28), old, rims); put(new T.SphereGeometry(1, 8, 6), lamp, tips); put(new T.CircleGeometry(.84, 28), Object.assign(glow(L.EYE, { uWake: { value: .35 } }), { depthTest: true, transparent: false, blending: T.NormalBlending }), eyes)
   // pieces that broke off and never came down
-  const bits = all.filter(s => s.g.top === 'broken' && s.row < 3).slice(0, 7).flatMap((s, i) => [0, 1].map(k => { const g = worn(new T.BoxGeometry(1, 1, 1, 4, 4, 4), .2, 2.4, i * 5 + k), m = new T.Mesh(g, skin[s.v]), q = s.w * (k ? .28 : .62); m.scale.set(q, q * .8, q * (k ? .7 : .9)); m.position.setFromMatrixPosition(s.m).add(P((k ? .3 : 0) * s.w, 0, s.h * s.g.high + .3 + k * .55)); m.userData = { z: m.position.z, i: i * 2 + k }; G.add(m); return m }))
+  const bits = all.filter(s => s.g.top === 'broken' && s.row < 3).slice(0, Q.loose).flatMap((s, i) => [0, 1].map(k => { const g = worn(new T.BoxGeometry(1, 1, 1, 4, 4, 4), .2, 2.4, i * 5 + k), m = new T.Mesh(g, skin[s.v]), q = s.w * (k ? .28 : .62); m.scale.set(q, q * .8, q * (k ? .7 : .9)); m.position.setFromMatrixPosition(s.m).add(P((k ? .3 : 0) * s.w, 0, s.h * s.g.high + .3 + k * .55)); m.userData = { z: m.position.z, i: i * 2 + k }; G.add(m); return m }))
   // cables from stone to stone
   const line = new T.PlaneGeometry(Math.PI * 2, 1, 7, 30); line.translate(Math.PI, .5, 0); const warm = { value: .25 }
   for (let i = 0; i < all.length - 1; i++) { const a = all[i], b = all[i + 1]; if (a.row !== b.row || rnd() < .35) continue; const A = P().setFromMatrixPosition(tops[i]), B = P().setFromMatrixPosition(tops[i + 1]), sag = .5 + rnd() * 1.5; A.z -= rnd() * 1.2; B.z -= rnd() * 1.2; const m = new T.Mesh(line, glow(L.CABLE, { uA: { value: A }, uB: { value: A.clone().lerp(B, .3).add(P(0, -.3, -sag)) }, uC: { value: A.clone().lerp(B, .7).add(P(0, -.3, -sag)) }, uD: { value: B }, uThick: { value: .018 + rnd() * .03 }, uSeed: { value: rnd() }, uWarm: warm })); Object.assign(m.material, { transparent: false, depthWrite: true, depthTest: true, blending: T.NormalBlending }); m.frustumCulled = false; G.add(m) }
-  // webs as big as doors, from stone to stone
-  for (const [x, y, z, size, turn, n] of [[-3.5, 6, 3.3, 2.1, 0, 0], [3.9, 6.1, 3.1, 1.9, -1.5708, 1], [-6.6, 8.4, 4.3, 2.8, 0, 2], [1.6, 9.2, 4.4, 2.6, -1.5708, 0]]) A.spin(G, x, y, z, size, turn, 1.5708, n)
   // dark fog between the rows, so that no foot is seen
-  for (const [y, w, h, z, how] of [[13.6, 44, 7, 1, .96], [10.4, 36, 5.4, .3, .95], [7.3, 28, 4.4, -.1, .94], [4.5, 22, 3.3, -.35, .96]]) { const m = new T.Mesh(new T.PlaneGeometry(w, h), glow(L.DUSK, { uHow: { value: how }, uSeed: { value: y * 1.7 } })); m.material.depthTest = true; m.rotation.x = Math.PI / 2; m.position.set(0, y, z); m.renderOrder = 1; G.add(m) }
+  for (const { at, size, strong } of room.dark) { const m = new T.Mesh(new T.PlaneGeometry(...size), glow(L.DUSK, { uHow: { value: strong }, uSeed: { value: at[1] * 1.7 } })); m.material.depthTest = true; m.rotation.x = Math.PI / 2; m.position.set(...at); m.renderOrder = 1; G.add(m) }
   // light that lives down there; it stays on with no strength, because switching it off would cost a stop
-  const deep = [[-4.2, 5.4, 1.7, '#4fb3c4'], [4.4, 5.6, 2.1, null], [0, 9.4, 3, '#3f8ea6']].map(([x, y, z, c]) => { const q = new T.PointLight(c ?? '#fff', 0, 9, 1.5); q.position.set(x, y, z); q.userData = c; G.parent.add(q); return q })
-  return { dusk, draw(s) { const far = 1 - s.front; lamp.color.copy(U.uLight.value).multiplyScalar(1.5 + Math.sin(s.time * 2.3)); skin.forEach((m, i) => { const t = s.time * (.5 + i * .13) + i * 2.1, out = Math.sin(t * 3.7) * Math.sin(t * 1.9 + i) > .82 ? .25 : 1; m.emissive.copy(U.uLight.value); m.emissiveIntensity = (2.5 + .6 * Math.sin(t)) * out * far }); deep.forEach((q, i) => { if (!q.userData) q.color.copy(U.uLight.value); q.intensity = far * [7, 7, 12][i] * (1 + .12 * Math.sin(s.time * (1.1 + i * .4))) }); bits.forEach(m => { const { z, i } = m.userData; m.position.z = z + .07 * Math.sin(s.time * .5 + i * 1.9); m.rotation.set(.2 * Math.sin(s.time * .17 + i), .25 * Math.sin(s.time * .13 + i * 2), i + s.time * .04) }) } }
+  const deep = room.light.deep.map(l => { const own = l.color === 'story', q = new T.PointLight(own ? '#fff' : l.color, 0, 9, 1.5); q.position.set(...l.at); q.userData = { own, power: l.power }; G.parent.add(q); return q })
+  return { dusk, draw(s) { const far = 1 - s.front; lamp.color.copy(U.uLight.value).multiplyScalar(1.5 + Math.sin(s.time * 2.3)); skin.forEach((m, i) => { const t = s.time * (.5 + i * .13) + i * 2.1, out = Math.sin(t * 3.7) * Math.sin(t * 1.9 + i) > .82 ? .25 : 1; m.emissive.copy(U.uLight.value); m.emissiveIntensity = (2.5 + .6 * Math.sin(t)) * out * far }); deep.forEach((q, i) => { if (q.userData.own) q.color.copy(U.uLight.value); q.intensity = far * q.userData.power * (1 + .12 * Math.sin(s.time * (1.1 + i * .4))) }); bits.forEach(m => { const { z, i } = m.userData; m.position.z = z + .07 * Math.sin(s.time * .5 + i * 1.9); m.rotation.set(.2 * Math.sin(s.time * .17 + i), .25 * Math.sin(s.time * .13 + i * 2), i + s.time * .04) }) } }
 }

@@ -41,6 +41,8 @@ release/tags.json          the tags that exist
 tools/                     build, checks, tests, release
 ```
 
+The room around the book is data: `apps/portfolio/src/data/room.json` says what stands where, how strong each light is, and how the crowd of stones grows. Code only knows how a thing looks (`book/things.js`) and which numbers it needs (`book/room.js`). To move a candle or add a web, change a line there. `npm run check` names every thing that hangs over the table, stands in the book or is not known.
+
 Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
 
 ## Work on it
@@ -74,6 +76,9 @@ To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
    | `words` | more words that people may search for. Optional |
    | `light` | its colour |
    | `sigil` | its sign, drawn on a field of 10 by 10: `1,1 9,9` is a line, `o 5,5,2` a ring, `. 5,5` a dot, `c 0,5 5,0 10,5` a curve through three points, with `; ` between them. Optional: without it, one is made from the title |
+   | `ready` | what is true in the page when the story can be seen, for example `!document.querySelector('#w')`. Until then the visitor flies through the spell |
+
+   Then build it and run `node tools/first.mjs <name>`. It writes `first.json`, the files the story needs first. The book downloads them while the spell runs.
 
    `npm run check` says which line is missing or wrong. The groupings themselves are data too: `apps/portfolio/src/data/orbs.json`.
 3. Choose tags from `release/tags.json`. A new tag must be added there first, so the same thing never gets two names.

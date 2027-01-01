@@ -20,6 +20,8 @@ p{left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));margin:0;padding:0
   const look = now => { const gap = now - was; was = now; if (!since && is()) since = now; calm = since && gap < 90 ? calm + 1 : 0
     if (now - from > D.slow * 1000) { $('p').textContent = D.words; $('p').style.opacity = 1 }
     if (now - from > D.flash * 1000 && (calm > 4 || since && now - since > D.calm * 1000) || now - from > D.give * 1000) end(); else requestAnimationFrame(look) }
-  const end = () => { const f = $('.flash'); f.style.animation = 'none'; f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { $('.all').remove(); document.documentElement.dataset.arrived = Math.round(performance.now() - late); return f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' }).finished }).then(() => host.remove()) }
+  // whoever is still scrolling the spell must not scroll the story behind it
+  const hold = e => { if (e.type !== 'keydown' || /^(Arrow|Page|Home|End| )/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation() } }, KINDS = ['wheel', 'touchmove', 'keydown']; for (const k of KINDS) addEventListener(k, hold, { passive: false, capture: true })
+  const end = () => { for (const k of KINDS) removeEventListener(k, hold, { capture: true }); const f = $('.flash'); f.style.animation = 'none'; f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { $('.all').remove(); document.documentElement.dataset.arrived = Math.round(performance.now() - late); return f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' }).finished }).then(() => host.remove()) }
   requestAnimationFrame(look)
 }

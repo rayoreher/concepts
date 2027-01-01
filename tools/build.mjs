@@ -3,7 +3,7 @@ import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, existsSync } fr
 import { dirname } from 'node:path'
 import { all, json, released, site } from './concepts.mjs'
 import { signSvg } from '../shared/engine/sign.js'
-import { runeRing, ownSigil } from '../apps/portfolio/src/book/runes.js'
+import { runeRing, ownSigil } from '../shared/engine/runes.js'
 const id = process.argv[2], c = all().find(a => a.id === id); if (!c) throw Error('No app called ' + id)
 const out = `build/${id}`; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); cpSync(`apps/${id}/src`, out, { recursive: true })
 for (const f of c.shared ?? []) cpSync(`shared/${f}`, `${out}/${f}`)

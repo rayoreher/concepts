@@ -1,7 +1,9 @@
 // Opens real pages in Chromium. `test.mjs <id>` tests build/<id>, `test.mjs --site` tests the whole dist/.
+import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
 import { groups, finder } from '../apps/portfolio/src/book/find.js'
+import { watch } from './first.mjs'
 import { all, json, released } from './concepts.mjs'
 const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
@@ -9,8 +11,9 @@ const fail = m => { throw Error(m) }
 async function open(url, view, c = {}) {
   const x = await b.newContext({ viewport: view, reducedMotion: 'reduce' }), p = await x.newPage(), bad = []
   p.on('pageerror', e => bad.push('error: ' + e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(root) && !r.url().endsWith('favicon.ico')) bad.push(r.status() + ' ' + r.url()) })
-  await p.goto(url, { waitUntil: 'load', timeout: 60000 })
-  if (c.ready) await p.waitForFunction(c.ready, null, { timeout: 150000 })
+  const files = watch(p, url); await p.goto(url, { waitUntil: 'load', timeout: 60000 })
+  if (c.ready) { await p.waitForFunction(c.ready, null, { timeout: 150000 }); const list = json(`apps/${c.id}/first.json`), miss = files().filter(f => !list.includes(f) && f !== 'index.html'), gone = list.filter(f => !existsSync(`build/${c.id}/${f}`))
+    if (gone.length || miss.length > 2 + list.length * .25) bad.push(`first.json is old: ${[...gone, ...miss].slice(0, 6).join(', ')}. Run: node tools/first.mjs ${c.id}`) }
   await p.waitForTimeout(800)
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) bad.push('wider than the screen by ' + wide)
   if (bad.length) fail(url + '\n' + bad.join('\n')); return p

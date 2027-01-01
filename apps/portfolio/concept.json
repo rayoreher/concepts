@@ -4,7 +4,7 @@
   "cover": "covers/kolmanskop.jpg",
   "shared": [
     "three.min.js",
-    "engine/values.js", "engine/sign.js",
+    "engine/values.js", "engine/sign.js", "engine/runes.js",
     "engine/sound.js",
     "fonts/marcellus.woff2"
   ]
