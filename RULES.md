@@ -5,7 +5,7 @@
 Each rule says who checks it:
 
 - **[machine]** `npm run check` stops you today.
-- **[engine]** the shared engine will check it when it reads the data. The engine is not built yet: see [Order of work](#order-of-work).
+- **[engine]** the shared engine will check it when it reads the data. A first small engine exists for works made of painted pictures: [shared/engine](shared/README.md), used by The Voyagers and The Council. The one for the 3D walks is not built yet: see [Order of work](#order-of-work).
 - **[person]** somebody has to look.
 
 The limits are in [release/limits.json](release/limits.json). Why these rules: [STUDY.md](STUDY.md).
