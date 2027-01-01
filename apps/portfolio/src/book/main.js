@@ -7,12 +7,12 @@ const $ = i => document.getElementById(i), KEEP = 'concepts.page'
 
 export async function open(works, go) {
   const [D, sounds] = await Promise.all(['book', 'sound'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
-  const B = scene($('stage'), works, D.light), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys; await B.start()
+  const B = scene($('stage'), works, D.light, D.spell), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys; await B.start()
   const back = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === back)), turning = null, since = back ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0
   history.scrollRestoration = 'manual'; $('way').style.height = D.scroll * 100 + 'vh'
   const far = () => document.documentElement.scrollHeight - innerHeight, seek = (t, smooth) => scrollTo({ top: t / 100 * far(), behavior: smooth ? 'smooth' : 'instant' })
   const marks = works.map((w, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = runeSvg((i * 7 + 3) % 26); b.ariaLabel = w.title; b.title = w.title; b.onclick = () => events.push(['turn', i]); $('marks').append(b); return b })
-  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [w.place, w.summary, w.length].filter(Boolean).join('. '); $('enter').href = go(w); marks.forEach((b, i) => b.ariaCurrent = i === at ? 'true' : null); document.body.style.setProperty('--light', D.light[w.id] ?? '#ffd08a'); $('ahead').href = go(w) }
+  function tell() { const w = works[at]; $('name').textContent = w.title; $('about').textContent = [D.spell[w.id], w.place, w.summary, w.length].filter(Boolean).join(' '); $('enter').href = go(w); marks.forEach((b, i) => b.ariaCurrent = i === at ? 'true' : null); document.body.style.setProperty('--light', D.light[w.id] ?? '#ffd08a'); $('ahead').href = go(w) }
   const does = {
     turn(to) { to = (to + works.length) % works.length; if (turning || to === at || gone) return; if (S.t < 22) { at = to; B.page(at); tell(); seek(D.rest, true); return } turning = { to, u: 0, way: to > at || (at === works.length - 1 && to === 0) ? 1 : -1 }; if (S.t > D.rest + 2) seek(D.rest, true); sound.hit('turn') },
     sound() { sound.on(!sound.playing()); $('sound').textContent = sound.playing() ? 'Sound is on' : 'Sound' },
@@ -35,9 +35,9 @@ export async function open(works, go) {
     let show = 1, turn = 0; since += dt
     if (turning) { const q = D.turn, u = turning.u += dt / q.seconds; turn = turning.way * between(.001, 1, u); show = u < q.swap ? between(0, 1, 1 - u / q.swap * 1.6) : 1; if (u >= q.swap && !turning.did) { turning.did = true; at = turning.to; B.page(at); tell(); since = -.28 } if (u >= 1) turning = null }
     const V = n => value(K[n], S.t), learn = between(0, 1, since / D.turn.read), by = Math.min(1, learn); lean = lean.map((l, i) => l + (want[i] - l) * Math.min(1, dt * 3))
-    const charge = V('charge'); B.draw({ front: V('front'), open: V('open'), dim: V('dim'), read: Math.min(V('read'), by), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6)), charge, through: V('through'), flash: V('flash'), show, turn, time: ms / 1000, lean })
+    const charge = V('charge'); B.draw({ front: V('front'), open: V('open'), dim: V('dim'), read: Math.min(V('read'), by), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6)), charge, through: V('through'), flash: V('flash'), show, turn, time: ms / 1000, lean, clock: S.t })
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
-    const stage = S.t < 12 ? 'open' : S.t < 47 ? 'read' : S.t < 62 ? 'rest' : 'cast'; if (document.body.dataset.stage !== stage) { document.body.dataset.stage = stage; $('hint').textContent = D.words[stage] }
+    const stage = S.t < 11 ? 'open' : S.t < 47 ? 'read' : S.t < 62 ? 'rest' : 'cast'; if (document.body.dataset.stage !== stage) { document.body.dataset.stage = stage; $('hint').textContent = D.words[stage] }
     if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.setItem(KEEP, works[at].id); location.href = go(works[at]); setTimeout(() => events.push(['back']), 9000) }
   }
   requestAnimationFrame(frame)

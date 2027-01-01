@@ -3,18 +3,18 @@ const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32)
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`
 export const LETTERS = {
-  vertex: `attribute vec3 at;attribute float size;attribute vec2 rune,letter;attribute float thin;attribute vec3 how;uniform float uRead,uCharge,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
+  vertex: `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
 varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
 void main(){float s=how.y;float k=clamp((uRead*1.18-how.x)/.18,0.,1.);float e=k*k*(3.-2.*k),f=sin(k*3.14159);vec3 p=at;
 p.z+=.012+e*.13+f*(.28+.5*s);p.xy+=f*.11*vec2(sin(s*40.+uTime*1.3),cos(s*57.+uTime));p.y+=e*sin(uTime*.9+s*19.)*.005;
 float c=clamp(uCharge*1.9-s*.75,0.,1.);c=c*c*(3.-2.*c);vec2 d=p.xy-uSeal.xy;float a=c*(2.4+s*2.);d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*(1.-c);p.xy=uSeal.xy+d;p.z+=sin(c*3.14159)*.6;
 float r=f*(s-.5)*1.8+c*3.*(s-.5),z=size*(1.+f*.35)*(1.-c*.85);vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy*z;
-vec2 u=vec2(uv.x,1.-uv.y);vR=rune+vec2(clamp((u.x-.5)/thin+.5,.01,.99),u.y)*uCell;vL=letter+u*uCell;vK=k;vTone=how.z;vGo=c;vSeed=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(p+vec3(q,0.),1.);}`,
+vec2 u=vec2(uv.x,1.-uv.y);float n=rune;if(k>.02&&k<.5)n=mod(rune+floor(s*26.)+floor(uTime*15.+s*9.),26.);vec2 sign=vec2(mod(n,uGrid.x),floor(n/uGrid.x))*uCell;vR=sign+vec2(clamp((u.x-.5)/thin+.5,.01,.99),u.y)*uCell;vL=letter+u*uCell;vK=k;vTone=how.z;vGo=c;vSeed=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(p+vec3(q,0.),1.);}`,
   fragment: `uniform sampler2D uSheet;uniform vec3 uLight,uInk;uniform float uShow,uDim,uTime;varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
 void main(){float m=smoothstep(.3,.8,vK);float d0=mix(texture2D(uSheet,vR).r,texture2D(uSheet,vL).r,m),d=d0+.17*sin(m*3.14159);float w=max(fwidth(d)*.75,.012);float a=smoothstep(.5-w,.5+w,d);
 float hot=sin(clamp(vK*1.05,0.,1.)*3.14159),lit=smoothstep(.0,.22,vK);float g=pow(smoothstep(.03,.5,d0),2.2);
-vec3 pale=mix(uLight,vec3(1.,.96,.88),.78)*vTone;vec3 c=mix(uInk,mix(pale,uLight*3.2,hot*.8),lit);c=mix(c,uLight*3.,vGo);
-float body=a*mix(.86,1.,lit);float halo=g*lit*(.1+hot*1.1+vGo*1.2);float s=uShow*(1.-vGo*vGo*.9);gl_FragColor=vec4(c*body+uLight*halo,body)*s;}`
+vec3 pale=vTone>1.5?uLight*1.25+.06:mix(uLight,vec3(1.,.97,.92),.8)*vTone;vec3 c=mix(uInk,mix(pale,uLight*2.3,hot*.7),lit);c=mix(c,uLight*3.,vGo);
+float body=a*mix(.86,1.,lit);float halo=g*lit*(.1+hot*.6+vGo*1.2);float s=uShow*(1.-vGo*vGo*.9);gl_FragColor=vec4(c*body+uLight*halo,body)*s;}`
 }
 export const SEAL = {
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -28,8 +28,8 @@ export const PICTURE = {
 void main(){float r=length(vP);float n=fbm(vP*3.2+uTime*.06),e=.035*uCharge*(fbm(vec2(atan(vP.y,vP.x)*2.,uTime*1.7))-.5)*(1.-uGrow);if(r>1.)discard;
 float ia=uSize.x/uSize.y;vec2 half1=ia>1.?vec2(.5/ia,.5):vec2(.5,.5*ia);vec2 f=clamp(uFocus,half1,1.-half1);vec2 wob=normalize(vP+1e-4)*sin(r*20.-uTime*7.)*.014*uCharge*(1.-uGrow);vec2 a=f+(vP*(1.-.12*uCharge)+wob)*half1;
 float sa=uScreen.x/uScreen.y;vec2 half2=sa>ia?vec2(.5,.5*ia/sa):vec2(.5*sa/ia,.5);vec2 g=clamp(uFocus,half2,1.-half2)+(gl_FragCoord.xy/uScreen-.5)*2.*half2;
-vec3 c=texture2D(uMap,mix(a,g,smoothstep(.0,.75,uGrow))).rgb;float show=uPic*1.55-(r*.42+n*.95);float on=smoothstep(0.,.03,show),burn=on*smoothstep(.16,0.,show);
-float rim=smoothstep(.9,1.,r+e*2.)*(1.-uGrow);c=c*(.92+uCharge*.25*(1.-uGrow))+uLight*(burn*3.5+rim*(.25+uCharge*2.6)*on);float edge=smoothstep(1.,.985,r+e);gl_FragColor=vec4(c,1.)*on*edge*uShow;}`
+vec3 c=texture2D(uMap,mix(a,g,smoothstep(.0,.75,uGrow))).rgb;float s=clamp(uPic*1.12-.06,0.,1.),st=floor(s*9.)/9.;if(s<1.){float cells=mix(7.,90.,st*st);vec2 cp=(floor(vP*cells)+.5)/cells;vec3 rough=texture2D(uMap,f+cp*half1).rgb,hiss=vec3(h2(cp+floor(uTime*9.)),h2(cp+3.1+floor(uTime*9.)),h2(cp+7.7+floor(uTime*9.)));c=mix(mix(mix(vec3(hiss.x),hiss,.18)*hiss.x*mix(uLight,vec3(1.),.25)*1.3,rough,smoothstep(.05,.85,st)),c,smoothstep(.86,1.,s));}float show=uPic*2.4-(r*.5+n*.5);float on=smoothstep(0.,.03,show),burn=on*smoothstep(.16,0.,show);
+float rim=smoothstep(.9,1.,r+e*2.)*(1.-uGrow);c=c*(.92+uCharge*.25*(1.-uGrow))+uLight*(burn*1.6+rim*(.25+uCharge*2.6)*on);float edge=smoothstep(1.,.985,r+e);gl_FragColor=vec4(c,1.)*on*edge*uShow;}`
 }
 export const SPARKS = {
   vertex: `attribute vec4 seed;uniform float uTime,uCharge,uRead,uPx,uWide;uniform vec3 uSeal;varying float vA;
@@ -41,8 +41,45 @@ float life=mix(sin(t*3.14159),smoothstep(0.,.15,1.-q)*smoothstep(0.,.1,q),c);vA=
 export const LAST = {
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragment: NOISE + `uniform sampler2D uMap;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform float uCharge,uGrow,uFlash,uTime;varying vec2 vUv;
-void main(){vec2 d=uCentre-vUv;float k=uCharge*(1.-uGrow*.6);vec2 s=d*.012*k;vec3 c=vec3(texture2D(uMap,vUv-s).r,texture2D(uMap,vUv).g,texture2D(uMap,vUv+s).b);
+void main(){vec2 d=uCentre-vUv;float k=uCharge*(1.-uGrow*.6);vec2 s=d*.012*k,w0=vUv;float row=floor(vUv.y*46.),tear=step(.93,h2(vec2(row,floor(uTime*5.))))*smoothstep(.35,.9,k);w0.x+=(h2(vec2(row,floor(uTime*5.)+5.))-.5)*.05*tear;vec3 c=vec3(texture2D(uMap,w0-s).r,texture2D(uMap,w0).g,texture2D(uMap,w0+s).b);vec3 b=vec3(0.);for(int i=2;i<7;i++)b+=max(textureLod(uMap,w0,float(i)).rgb-.5,0.);c+=b*.07;
 if(k>.01){vec3 ray=vec3(0.);float w=1.;vec2 st=d*.035,p=vUv+st*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uTime*37.));for(int i=0;i<22;i++){vec3 q=texture2D(uMap,p).rgb;ray+=max(q-.55,0.)*w;w*=.935;p+=st;}c+=ray*.085*k*mix(vec3(1.),uLight,.5);}
 vec2 v=(vUv-.5)*vec2(min(uScreen.x/uScreen.y,1.4),1.);c*=1.-.55*smoothstep(.35,1.05,length(v))*(1.-uGrow);c=mix(c,mix(uLight,vec3(1.),.55)*1.15,uFlash);
 c=mix(c,.72+.28*(1.-exp(-(c-.72)/.28*.8)),step(.72,c));c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h2(gl_FragCoord.xy*.7+fract(uTime))-.5)*.012;gl_FragColor=vec4(c,1.);}`
+}
+/** Lines that carry light: on the altar, in the margins of the pages. Red is the line, green how far along it is. */
+export const TRACE = {
+  vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragment: `uniform sampler2D uMap;uniform vec3 uLight;uniform float uTime,uCharge,uRead,uRest;varying vec2 vUv;
+void main(){vec4 t=texture2D(uMap,vUv);float go=uRead*.6+uCharge*1.4,p=fract(t.g*2.2+uTime*(.16+uCharge*.9));float wave=pow(p,9.)+.18*pow(p,2.);float a=t.r*(uRest+go*(.06+wave*1.9));gl_FragColor=vec4(uLight*a,0.);}`
+}
+/** A cable from the book into the dark: a curve between four points, with light running to the book. */
+export const CABLE = {
+  vertex: `uniform vec3 uA,uB,uC,uD;uniform float uThick;varying float vT,vS,vFar;varying vec3 vN;
+vec3 at(float t){float u=1.-t;return u*u*u*uA+3.*u*u*t*uB+3.*u*t*t*uC+t*t*t*uD;}
+void main(){float t=position.y;vec3 p=at(t),d=normalize(at(t+.01)-at(t-.01)),s=normalize(cross(d,vec3(.13,.21,1.))),n=cross(s,d);vN=s*cos(position.x)+n*sin(position.x);vT=t*length(uD-uA);vS=position.x;p+=vN*uThick*(1.+.18*step(t,.035));vec4 m=viewMatrix*vec4(p,1.);vFar=-m.z;gl_Position=projectionMatrix*m;}`,
+  fragment: `uniform vec3 uLight;uniform float uTime,uCharge,uRead,uSeed,uWarm;varying float vT,vS,vFar;varying vec3 vN;
+void main(){vec3 n=normalize(vN);float weave=.62+.38*sin(vT*64.+vS*3.)*sin(vT*64.-vS*3.);float cuff=step(vT,.13)+step(.985,sin(vT*2.1+uSeed*9.));vec3 base=mix(vec3(.03,.034,.038)*weave,vec3(.2,.13,.055),clamp(cuff,0.,1.));
+vec3 c=base*(.22+vec3(1.,.72,.45)*uWarm*max(0.,dot(n,normalize(vec3(-.5,-.4,.8))))*2.6+vec3(.35,.6,.75)*pow(max(0.,dot(n,normalize(vec3(.2,.9,.4)))),2.)*1.3);
+float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,cos(vS-1.2));c+=uLight*vein*(pow(p,14.)*(.5+uRead+uCharge*3.)+.03);c=mix(c,vec3(.006,.012,.016),1.-exp(-pow(vFar*.05,2.)));gl_FragColor=vec4(c,1.);}`
+}
+/** The eye in the cover. It looks at you. */
+export const EYE = {
+  vertex: `varying vec2 vP;void main(){vP=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragment: NOISE + `uniform vec3 uLight;uniform vec2 uGaze;uniform float uTime,uWake;varying vec2 vP;
+void main(){float R=length(vP);if(R>1.)discard;float z=sqrt(1.-R*R);vec2 q=(vP-uGaze*.34*z)*(1.+.12*R*R);float r=length(q),a=atan(q.y,q.x);float hole=.15+.05*sin(uTime*.7)+.16*uWake;
+float fib=fbm(vec2(a*5.,r*5.-uTime*.12))*.7+.3*ns(vec2(a*26.,r*3.));float iris=smoothstep(hole,hole+.05,r)*smoothstep(.72,.55,r);float cut=.55+.45*step(.12,abs(fract(a/6.28318*12.)-.5)*2.-.8*(1.-smoothstep(.45,.5,r)));
+float rings=smoothstep(.02,0.,abs(r-.74))+.7*smoothstep(.012,0.,abs(r-.82))*step(.3,fract(a/6.28318*24.+uTime*.03));vec3 c=uLight*(iris*(.25+1.5*fib*fib)*cut+rings*.8)*(.75+uWake);c+=uLight*.9*smoothstep(.06,0.,abs(r-hole-.02));
+c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;gl_FragColor=vec4(c,1.);}`
+}
+/** Lightning between the seal and the page. */
+export const ARCS = {
+  vertex: EYE.vertex,
+  fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uCharge,uGrow;varying vec2 vP;
+void main(){float r=length(vP);if(r>1.)discard;float a=atan(vP.y,vP.x),s=0.;for(int i=0;i<5;i++){float f=float(i),t=floor(uTime*(3.+f*.6)+f*.37),h=h2(vec2(f,t));float b=h*6.28318+ (fbm(vec2(r*7.+h*30.,uTime*2.+f*9.))-.47)*1.5*(.25+r);float d=abs(mod(a-b+3.14159,6.28318)-3.14159)*r;s+=.011/(d+.005)*step(.3,h2(vec2(t,f+3.)))*smoothstep(.36,.42,r)*smoothstep(.55+.45*h,.4,r);}
+gl_FragColor=vec4(uLight*s*smoothstep(.25,.8,uCharge)*(1.-uGrow)*1.3,0.);}`
+}
+/** Mist, and the far glow behind the stones. */
+export const MIST = {
+  vertex: EYE.vertex,
+  fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uHow,uSeed;varying vec2 vP;void main(){float n=fbm(vP*vec2(3.2,1.3)+vec2(uTime*.02+uSeed,uSeed-uTime*.008));float e=smoothstep(1.,.2,abs(vP.x))*smoothstep(1.,.0,abs(vP.y));gl_FragColor=vec4(mix(vec3(.05,.13,.17),uLight*.16,.3)*pow(n,1.6)*e*uHow,0.);}`
 }

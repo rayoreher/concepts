@@ -47,5 +47,5 @@ export function sheet(chars, font) {
     for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) { const j = y * CELL + x; out[(oy + y) * W + ox + x] = Math.max(0, Math.min(255, 127.5 - (Math.sqrt(far[j]) - Math.sqrt(near[j])) / REACH * 127.5)) }
   }
   const at = i => [(i % cols) / cols, (i / cols | 0) / rows]
-  return { data: out, W, H, cell: [1 / cols, 1 / rows], rune: ch => at(runeOf(ch)), letter: ch => at(RUNES.length + all.indexOf(ch)) }
+  return { data: out, W, H, cell: [1 / cols, 1 / rows], grid: [cols, rows], rune: runeOf, letter: ch => at(RUNES.length + all.indexOf(ch)) }
 }
