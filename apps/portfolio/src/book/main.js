@@ -12,7 +12,7 @@ const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'conce
 export async function open(works, tags, go, leave) {
   const [D, sounds, DO] = await Promise.all(['book', 'sound', 'orbs'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
   const B = scene($('stage'), works), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
-  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = ''
+  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', seen = { read: 0, picture: 0 }
   history.scrollRestoration = 'manual'
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
@@ -64,13 +64,13 @@ export async function open(works, tags, go, leave) {
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
     const was = S.t, p = place(), toward = (k, d) => Math.min(1, dt * d) * k
-    if (!chosen && !turning && !gone && p.i !== at && S.t <= REST + 1) { if (S.t < OPEN) { at = p.i; B.page(at); tell() } else { turning = { to: p.i, way: p.i > at ? 1 : -1, u: p.i > at ? lift : 0 }; lift = 0; sound.hit('turn') } }
+    if (!chosen && !turning && !gone && p.i !== at && S.t <= REST + 1) { if (S.t < OPEN) { at = p.i; B.page(at); tell() } else { const way = p.i > at ? 1 : -1; turning = { way, u: way > 0 ? lift : 0, old: { read: seen.read, picture: seen.picture } }; B.next(at = p.i); B.page(at); tell(); since = -9; S.t = way > 0 ? FRESH : REST; lift = 0; sound.hit('turn') } }
     const aim = chosen ? REST + (100 - REST) * between(0, 1, (scrollY - chosen.y) / Math.max(1, far() - chosen.y - 2)) : p.i === at ? p.t : S.t, d = aim - S.t, v = value(D.pace, S.t) * (d < 0 ? 3 : 1); if (!gone && !turning) S.t += Math.sign(d) * Math.min(Math.abs(d) * Math.min(1, dt * 7), v * dt); if (chosen && aim >= 99.5 && d < .6 && d > 0) S.t = aim
-    let show = 1, turn = 0; since += dt; const up = !turning && !chosen && p.i === at && at < N - 1 ? between(0, 1, (p.f - .78) / .22) * .17 : 0; lift += toward(up - lift, 8)
-    if (turning) { const q = D.turn, u = turning.u += dt / q.seconds; turn = turning.way * between(.001, 1, u); show = u < q.swap ? between(0, 1, 1 - u / q.swap * 1.6) : 1; if (u >= q.swap && !turning.did) { turning.did = true; at = turning.to; B.page(at); tell(); since = -.28; S.t = turning.way > 0 ? FRESH : REST } if (u >= 1) turning = null } else if (lift > .004) turn = lift
+    let turn = 0; since += dt; const up = !turning && !chosen && p.i === at && at < N - 1 ? between(0, 1, (p.f - .78) / .22) * .17 : 0; lift += toward(up - lift, 8)
+    if (turning) { const q = D.turn, u = turning.u += dt / q.seconds; turn = turning.way * between(.001, 1, u); if (u >= q.wake && since < 0) since = 0; if (u >= 1) turning = null } else if (lift > .004) { turn = lift; B.next(at + 1) }
     const V = n => value(K[n], S.t), by = between(0, 1, since / D.turn.read), ready = S.t > 47 && S.t < 60 && by > .8 && !turning
     near += toward((over && ready ? 1 : 0) - near, 7); pick += toward((chosen ? 1 : 0) - pick, 6); kick *= Math.exp(-dt * 2.6); spin += dt * (near * .35 + pick * 1.1 + kick * 5); lean = lean.map((l, i) => l + toward(want[i] - l, 3))
-    const orb = O.frame(dt, ms / 1000), deep = orb?.deep ?? 0, charge = V('charge'); B.draw({ front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep), charge, through: V('through'), flash: V('flash'), show, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin }, orb)
+    const orb = O.frame(dt, ms / 1000), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; B.draw({ ...seen, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin }, orb)
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
     // what the page says now
     if (orb?.enter >= 0 && !gone) { gone = true; at = orb.enter; B.page(at); tell(); sessionStorage.setItem(KEEP, works[at].id); sessionStorage.setItem(FROM, JSON.stringify(O.keep())); leave(go(works[at]), () => send('back')) }
@@ -83,6 +83,8 @@ export async function open(works, tags, go, leave) {
   requestAnimationFrame(frame)
   return {
     clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
+    /** For pictures: the sheet to the next story (way 1) or to the one before (-1), held still at u. */
+    leaf(u, way) { if (!turning) { turning = { way, u, old: { ...seen } }; B.next(at += way); B.page(at); tell(); S.t = way > 0 ? FRESH : REST } since = -9; D.turn.seconds = 1e9; turning.u = u },
     /** For tests and pictures: the book at a certain moment of a certain page. */
     look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
   }

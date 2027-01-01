@@ -13,8 +13,8 @@
     "flash": [[93, 0], [100, 1, "slow"]]
   },
   "turn": {
-    "seconds": 1,
-    "swap": 0.42,
+    "seconds": 1.25,
+    "wake": 0.7,
     "read": 1.7
   },
   "words": {

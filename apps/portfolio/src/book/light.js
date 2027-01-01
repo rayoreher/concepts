@@ -2,14 +2,22 @@
 export const NOISE = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`
+/** The turning sheet: where a point of the page goes when the sheet has turned by u, from 0 (right) to 1 (left). fold() in the shaders and sheet() for the paper are the same curve. */
+export const sheet = (x, y, u) => { const c = v => Math.max(0, Math.min(1, v)), d = .1 * (1 - Math.exp(-x * 5)) - .018 * x, e = c(u * 1.5 - .35 * (1 - x / 1.96) - .15 * y), a = Math.PI * e * e * (3 - 2 * e); return [Math.cos(a) * x, Math.sin(a) * x * .8 + d + .015 * c(u * 20)] }
+const FOLD = `uniform float uOn,uTurn,uLie,uTall;
+float dent(float x){return .1*(1.-exp(-x*5.))-.018*x;}
+vec2 sheet(float x,float y){float e=clamp(uTurn*1.5-.35*(1.-x/1.96)-.15*y,0.,1.),a=3.14159265*e*e*(3.-2.*e);return vec2(cos(a)*x,sin(a)*x*.8+dent(x)+.015*clamp(uTurn*20.,0.,1.));}
+// a point above the page keeps its height above the paper, on the front (right) or on the back (left) of the sheet
+vec3 fold(vec3 p){float X=abs(p.x),s=p.x<0.?-1.:1.,h=p.z-dent(X);if(uOn<.5)return vec3(p.xy,dent(X)+mix(h,min(h,.005),uLie));h=mix(h,max(h*.2,.024),uLie);float y=clamp(p.y/uTall+.5,0.,1.);vec2 q=sheet(X,y),t=normalize(sheet(X+.01,y)-sheet(max(X-.01,0.),y));return vec3(q.x-s*t.y*h,p.y,q.y+s*t.x*h);}
+`
 export const LETTERS = {
-  vertex: `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
+  vertex: FOLD + `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
 varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
 void main(){float s=how.y;float k=clamp((uRead*1.18-how.x)/.18,0.,1.);float e=k*k*(3.-2.*k),f=sin(k*3.14159);vec3 p=at;
 p.z+=.012+e*.13+f*(.28+.5*s);p.xy+=f*.11*vec2(sin(s*40.+uTime*1.3),cos(s*57.+uTime));p.y+=e*sin(uTime*.9+s*19.)*.005;
 float c=clamp(uCharge*1.9-s*.75,0.,1.);c=c*c*(3.-2.*c);vec2 d=p.xy-uSeal.xy;float a=c*(2.4+s*2.);d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*(1.-c);p.xy=uSeal.xy+d;p.z+=sin(c*3.14159)*.6;
 float r=f*(s-.5)*1.8+c*3.*(s-.5),z=size*(1.+f*.35)*(1.-c*.85);vec2 q=mat2(cos(r),sin(r),-sin(r),cos(r))*position.xy*z;
-vec2 u=vec2(uv.x,1.-uv.y);float n=rune;if(k>.02&&k<.5)n=mod(rune+floor(s*26.)+floor(uTime*15.+s*9.),26.);vec2 sign=vec2(mod(n,uGrid.x),floor(n/uGrid.x))*uCell;vR=sign+vec2(clamp((u.x-.5)/thin+.5,.01,.99),u.y)*uCell;vL=letter+u*uCell;vK=k;vTone=how.z;vGo=c;vSeed=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(p+vec3(q,0.),1.);}`,
+vec2 u=vec2(uv.x,1.-uv.y);float n=rune;if(k>.02&&k<.5)n=mod(rune+floor(s*26.)+floor(uTime*15.+s*9.),26.);vec2 sign=vec2(mod(n,uGrid.x),floor(n/uGrid.x))*uCell;vR=sign+vec2(clamp((u.x-.5)/thin+.5,.01,.99),u.y)*uCell;vL=letter+u*uCell;vK=k;vTone=how.z;vGo=c;vSeed=s;gl_Position=projectionMatrix*modelViewMatrix*vec4(fold(p+vec3(q,0.)),1.);}`,
   fragment: `uniform sampler2D uSheet;uniform vec3 uLight,uInk;uniform float uShow,uDim,uTime;varying vec2 vR,vL;varying float vK,vTone,vGo,vSeed;
 void main(){float m=smoothstep(.3,.8,vK);float d0=mix(texture2D(uSheet,vR).r,texture2D(uSheet,vL).r,m),d=d0+.17*sin(m*3.14159);float w=max(fwidth(d)*.75,.012);float a=smoothstep(.5-w,.5+w,d);
 float hot=sin(clamp(vK*1.05,0.,1.)*3.14159),lit=smoothstep(.0,.22,vK);float g=pow(smoothstep(.03,.5,d0),2.2);
@@ -17,13 +25,13 @@ vec3 pale=vTone>1.5?uLight*1.25+.06:mix(uLight,vec3(1.,.97,.92),.8)*vTone;vec3 c
 float body=a*mix(.86,1.,lit);float halo=g*lit*(.1+hot*.6+vGo*1.2);float s=uShow*(1.-vGo*vGo*.9);gl_FragColor=vec4(c*body+uLight*halo,body)*s;}`
 }
 export const SEAL = {
-  vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  vertex: FOLD + `uniform mat4 uLocal,uBook;varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*viewMatrix*uBook*vec4(fold((uLocal*vec4(position,1.)).xyz),1.);}`,
   fragment: `uniform sampler2D uMap;uniform vec3 uLight,uInk;uniform float uLit,uCharge,uShow,uTime;varying vec2 vUv;
 void main(){vec2 t=texture2D(uMap,vUv).rg;vec2 p=vUv-.5;float a=fract(atan(p.x,p.y)/6.28318+1.);float l=smoothstep(0.,.05,uLit*1.05-a);float tip=l*smoothstep(.12,0.,uLit*1.05-a-.02)*step(uLit,.995);
 vec3 c=mix(uInk,uLight*(.95+uCharge*2.6+tip*3.),l);float halo=t.g*l*(.22+uCharge*1.7+tip*2.);float body=t.r*mix(.8,1.,l);gl_FragColor=vec4(c*body+uLight*halo,body)*uShow;}`
 }
 export const PICTURE = {
-  vertex: `varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  vertex: FOLD + `uniform mat4 uLocal,uBook;uniform float uGrow;varying vec2 vP;void main(){vP=position.xy;vec4 p=uLocal*vec4(position,1.);if(uGrow<=0.)p.xyz=fold(p.xyz);gl_Position=projectionMatrix*viewMatrix*uBook*p;}`,
   fragment: NOISE + `uniform sampler2D uMap;uniform vec3 uLight;uniform vec2 uFocus,uSize,uScreen;uniform float uPic,uCharge,uGrow,uShow,uTime;varying vec2 vP;
 void main(){float r=length(vP);float n=fbm(vP*3.2+uTime*.06),e=.035*uCharge*(fbm(vec2(atan(vP.y,vP.x)*2.,uTime*1.7))-.5)*(1.-uGrow);if(r>1.)discard;
 float ia=uSize.x/uSize.y;vec2 half1=ia>1.?vec2(.5/ia,.5):vec2(.5,.5*ia);vec2 f=clamp(uFocus,half1,1.-half1);vec2 wob=normalize(vP+1e-4)*sin(r*20.-uTime*7.)*.014*uCharge*(1.-uGrow);vec2 a=f+(vP*(1.-.12*uCharge)+wob)*half1;
