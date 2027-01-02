@@ -43,7 +43,7 @@
   },
   "title": { "high": 1.13, "lines": [{ "text": "Cyber", "wide": 1.06, "gap": 0.12 }, { "text": "nomicon", "wide": 1.7, "gap": 0.07 }], "between": 0.05, "lean": 0.025, "thick": 0.036, "layers": 6, "bitten": 170 },
   "age": { "rust": 0.56, "hurt": 0.8, "eye": { "rust": 0.2, "tick": 1.7 }, "dust": 0.8, "webs": 0.85, "leaves": 46, "bits": 130, "motes": 170 },
-  "load": { "cap": [[0, 66], [1, 85, "line"]], "orbs": [[0, 0.3], [1, 0.62, "line"]], "say": 1.2, "keep": 4, "again": 1, "patience": 15 },
+  "load": { "cap": [[0, 66], [1, 85, "line"]], "say": 1.2, "keep": 4, "again": 1, "patience": 15 },
   "ring": { "fog": { "puffs": 8, "thin": 30, "size": 74, "high": 20, "life": 6.5, "strong": 0.36, "rest": 0.13 }, "big": 32, "small": 22, "warp": 0.25, "wheel": 0.006, "wait": 0.45, "fast": 16, "brake": 2.4, "pull": 7, "enter": 3.4 },
   "words": {
     "open": "Scroll to wake the book",
