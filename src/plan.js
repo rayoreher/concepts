@@ -86,6 +86,8 @@ export const byN=n=>PAL.find(p=>p.n===n||p.second?.n===n);
 export const toWorld=(p,x,d)=>p.up?[p.X-x,p.Z+d]:[p.X+x,p.Z-d];
 export const toLocal=(p,X,Z)=>p.up?[p.X-X,Z-p.Z]:[X-p.X,p.Z-Z];
 /** Every door of the street, with its number: where one stands before it, and which way one faces to go in. */
+/** Where the hoist of a building site stands: never before a door. */
+export const hoistAt=p=>{const X0=p.up?p.X-p.W:p.X,D=p.doors.filter(d=>d.main).map(d=>toWorld(p,d.x,0)[0]),far=f=>{const x=X0+p.W*f;return x-1.9<X0+.5?-9:Math.min(...D.map(d=>Math.min(Math.abs(x-1.9-d),Math.abs(x+.2-d)+.6)),9)};return X0+p.W*[.78,.72,.84,.66,.9,.94,.58,.5,.42,.35,.28].reduce((a,f)=>far(a)>=2.3||far(a)>=far(f)?a:f)};
 export const DOORS=PAL.flatMap(p=>p.doors.filter(d=>d.main).map(d=>{const q=d.main===2?{...p,...p.second}:p,[x,z]=toWorld(p,d.x,-1.5);return {p,n:q.n,x,z,b:p.up?90:-90,w:d.w,h:d.h,dx:d.x,q,open:p.open??p.b+.8}}));
 const x0n=r=>r.r[0];
 /** Everything one can walk on or not, in the world: give(floor, rect, height or [height, height, axis], from, till), block(...). */

@@ -1,5 +1,5 @@
 // To stay in one year and live a day there: the hours and their light, the people and their day.
-import * as T from 'three';
+import {equip} from './hands.js';import * as T from 'three';
 import {clamp,mix,ease} from './base.js';import {DAYS,PLACES} from './days.js';import {Geo,M} from './geo.js';import {rail,survey,navOver} from './nav.js';import {paintAt} from './moment.js';
 /** Places where one does not stand still: the spot for every hour. */
 const MOVE={scaf7:paintAt};
@@ -37,10 +37,10 @@ export function lay(y,u,marks){const w=survey(u);for(const k of marks)w.free[0][
 export function* town(year,d,mk,mat,sack){
   const Y=DAYS[year],V=1.2,folk=[];
   for(const [id,{k,tint,who,plan,legs}] of d.folk.entries()){for(const l of legs){l.lap=l.lap&&rail(l.lap);l.go=rail(l.go)}
-    const p=mk(k,tint||undefined);let load=null,top=null,lant=null;
-    if(plan.some(e=>e[1]==='h')){load=sack.clone();load.position.set(-.15,.36,-.03);p.b.chest.add(load)}
-    if(plan.some(e=>e[1]==='k')){top=basket(mat);top.position.set(0,.265,-.01);p.b.head.add(top)}
-    if(plan.some(e=>e[1]==='n')){lant=lantern(mat);lant.position.set(-.03,-.12,.05);p.b.haR.add(lant)}
+    const p=mk(k,tint||undefined,undefined,plan.some(e=>e[1]==='n'));let load=null,top=null,lant=null;
+    if(plan.some(e=>e[1]==='h'))load=equip(p,'sack',mat).o[0];
+    if(plan.some(e=>e[1]==='k'))top=equip(p,'basket',mat,basket(mat)).o[0];
+    if(plan.some(e=>e[1]==='n'))lant=equip(p,'lamp',mat).o[0];
     const acts=new Set(plan.map(e=>e[1])),tools={};const tool=(k,b,o)=>{o.visible=false;p.b[b].add(o);(tools[k]??=[]).push(o)};if(acts.has('p')){tool('p','haR',brushT(mat));tool('p','haL',potT(mat))}if(acts.has('v')){tool('v','haR',brushT(mat));tool('v','haL',potT(mat))}if(acts.has('q'))tool('q','haR',brushT(mat,1));if(acts.has('u'))tool('u','haR',bucketT(mat));if(acts.has('g'))tool('g','haR',mullerT(mat));
     folk.push({p,who,legs,load,top,lant,tools,ox:0,oz:0,id,x:0,z:0,f:0,d:0,vis:0,on:false});yield}
   /** At a place, t seconds after the hour. */

@@ -1,4 +1,4 @@
-import {sound,footfall} from './steps.js';
+import {glance} from './hands.js';import {sound,footfall} from './steps.js';
 // The stay itself: standing in one year, walking where you like, into the houses and up their stairs; the sun you can move, the map, the words.
 import {taken} from './life.js';import * as T from 'three';
 import {clamp,mix,ease} from './base.js';import {WORDS} from './words.js';import {DAYS,NOTES,PLACES,MOMENTS} from './days.js';import {light,newLight,town,HOUR} from './stay.js';import {navOver,ix,rail} from './nav.js';import {PAL,DOORS,toWorld,toLocal,Y} from './plan.js';import {LOOKS} from './front.js';import {says,call,LAST,G1,paintAt} from './moment.js';import {Geo,M} from './geo.js';import {hash} from './base.js';import {ofPicture,THINGS,TODAY,NAMES} from './works.js';
@@ -165,7 +165,7 @@ export function living(X){
       const fl=G.floor(f.x,f.z,f.f);f.y=mix(f.y??fl,fl,rush||Math.abs(fl-(f.y??fl))>1?1:Math.min(1,dt*9));const hp=house(f.x,f.z);if(hp&&!(ready.get(hp.n+'@'+S.y)?.root.visible)&&!(X.porch(hp,S.y)?.root.visible&&toLocal(hp,f.x,f.z)[1]<14)&&toLocal(hp,f.x,f.z)[1]>.7)vis=0;
       const seen=(f.x-S.x)*cb+(f.z-S.z)*sb>-12;f.on=vis>.02&&D<85&&(seen||D<14);f.p.root.visible=f.on;if(!f.on)continue;f.p.lod(D);f.p.mesh.castShadow=D<18;
       f.p.show.set(vis*S.fade*ease(Math.hypot(D,(f.y-S.eye+1.7)),.28,.5),0);f.p.root.position.set(f.x,f.y,f.z);f.p.root.rotation.y=f.d;f.wk=mix(f.wk??w.w,w.w,rush?1:Math.min(1,dt*5));const A=w.e.act;for(const k in f.tools)for(const o of f.tools[k])o.visible=k===A&&(A==='u'?w.w===0||w.out!==false||!w.arr:w.arr);const has=A==='h'&&(w.out&&w.arr),bas=A==='k'&&(w.arr?w.out:false),lan=A==='n'&&w.arr;if(f.load)f.load.visible=has;if(f.top)f.top.visible=bas;if(f.lant)f.lant.visible=lan;
-      const gaze=D<4&&!w.w?clamp((((Math.atan2(S.x-f.x,S.z-f.z)-f.d+PI)%(2*PI)+2*PI)%(2*PI)-PI),-1,1)*.8:0,tk=A==='t'&&w.arr;f.p.pose(w.s,f.wk,t+f.id*3.1,{umb:has||lan||bas?1:0,carry:!w.w&&(tk?.35+.35*Math.sin(t*1.3+f.id*2.4):A==='s'?.4:0),turn:tk?.42*Math.sin(t*.31+f.id*2):gaze+.16*Math.sin(t*.23+f.id),nod:.07*Math.sin(t*(tk?1.1:.2)+f.id*2),sit:0,st:f.id,act:'pgquov'.includes(A)&&(w.arr||A==='u')?A:'',on:A==='u'?1:1-f.wk});
+      const gaze=D<4&&!w.w?clamp((((Math.atan2(S.x-f.x,S.z-f.z)-f.d+PI)%(2*PI)+2*PI)%(2*PI)-PI),-1,1)*.8:0,tk=A==='t'&&w.arr;f.p.pose(w.s,f.wk,t+f.id*3.1,{kit:has?'sack':lan?'lamp':bas?'basket':'',talk:tk?ease(Math.sin(t*.42+f.id*2.4),-.1,.3):0,turn:tk?glance(f.id,t,.5):gaze+glance(f.id,t,gaze?.1:.5),nod:.07*Math.sin(t*(tk?1.1:.2)+f.id*2),sit:0,st:f.id,act:'pgquov'.includes(A)&&(w.arr||A==='u')?A:'',on:A==='u'?1:1-f.wk});
       if(lan)S.extra.push([f.x+Math.sin(f.d)*.35,f.y+1.15,f.z+Math.cos(f.d)*.35,D]);if(f.y<1||S.p)feet.push([D,f.x,f.z,f.y]);const ah=((f.x-S.x)*cb+(f.z-S.z)*sb)/Math.max(D,.1);if(D<td&&ah>.84&&f.f===S.f&&w.e.line&&vis>.5){td=D-(near===f?.8:0);talk=f}}
     S.feet=feet;
     // you

@@ -1,0 +1,83 @@
+// Hands that do something. Everything a person holds is held: the arm is bent so that the hand lies where the thing is. And how people stand and talk, each in his own way and never for long the same.
+// All places are measured from the middle of the chest, in metres: x to the person's left, y up, z ahead.
+import * as T from 'three';import {clamp,mix,ease,hash} from './base.js';import {Geo,M} from './geo.js';
+const PI=Math.PI,V=(a=[0,0,0])=>new T.Vector3(...a),Q=()=>new T.Quaternion();
+const S0=V([.160,.158,-.012]),A1=V([.170,-.198,-.010]),A2=V([.150,-.205,.022]),L1=A1.length(),L2=A2.length(),N1=A1.clone().normalize(),N2=A2.clone().normalize(),D0=V([.5126,-.8587,0]),P0=V([-.8587,-.5126,0]);
+const basis=(d,n,q)=>{d.normalize();n.addScaledVector(d,-d.dot(n)).normalize();return q.setFromRotationMatrix(m4.makeBasis(d,n,c0.crossVectors(d,n)))},m4=new T.Matrix4(),m5=new T.Matrix4(),c0=V();
+const SIDE=[1,-1].map(s=>{const f=v=>V([v.x*s,v.y,v.z]),q=basis(f(D0),f(P0),Q()).invert();return {s,S:f(S0),n1:f(N1),n2:f(N2),q0:q}});
+const d=V(),n=V(),W=V(),E=V(),p=V(),q1=Q(),q2=Q(),qh=Q(),t=Q();
+/** Puts one hand at its place. g: w the place, d where the fingers point, n where the palm looks, e where the elbow goes, grip: the hand is closed round a rod that runs through w. k: how far. */
+function reach(b,side,g,k){if(k<.01)return;const q=SIDE[side==='L'?0:1],l=side;d.fromArray(g.d);n.fromArray(g.n);basis(d,n,qh);W.fromArray(g.w).addScaledVector(d,g.grip?-.078:-.06).addScaledVector(n,g.grip?-.026:-.016);
+  W.sub(q.S);let L=W.length();const mx=(L1+L2)*.992;if(L>mx){W.multiplyScalar(mx/L);L=mx}if(L<.09){W.multiplyScalar(.09/L);L=.09}const u=c1.copy(W).divideScalar(L),a=(L1*L1-L2*L2+L*L)/(2*L),h=Math.sqrt(Math.max(0,L1*L1-a*a));p.fromArray(g.e??[q.s*.5,-1,-.25]);p.addScaledVector(u,-p.dot(u)).normalize();E.copy(u).multiplyScalar(a).addScaledVector(p,h);
+  q1.setFromUnitVectors(q.n1,c2.copy(E).normalize());q2.setFromUnitVectors(q.n2,c2.copy(W).sub(E).normalize());qh.multiply(q.q0);
+  // half of the turn of the hand happens in the forearm
+  t.copy(q2).invert().multiply(qh);const w=t.x*q.n2.x+t.y*q.n2.y+t.z*q.n2.z;t.set(q.n2.x*w,q.n2.y*w,q.n2.z*w,t.w).normalize();if(t.w<0)t.set(-t.x,-t.y,-t.z,-t.w);q2.multiply(ID.slerpQuaternions(ONE,t,.55));
+  const set=(j,r)=>{if(k>.99)b[j].quaternion.copy(r);else b[j].quaternion.slerp(r,k)};set('ua'+l,q1);t.copy(q1).invert().multiply(q2);set('fa'+l,t);t.copy(q2).invert().multiply(qh);set('ha'+l,t)}
+const ONE=Q(),ID=Q(),c1=V(),c2=V();
+/** A closed hand round a rod. u: where the thumb's side of the rod points; f: about where the knuckles look. */
+const round=(s,w,u,f,e)=>{const U=V(u).normalize(),D=V(f);D.addScaledVector(U,-D.dot(U)).normalize();const N=s>0?new T.Vector3().crossVectors(D,U):new T.Vector3().crossVectors(U,D);return {w,d:D.toArray(),n:N.toArray(),e,grip:1}};
+const other=g=>({...g,w:[-g.w[0],g.w[1],g.w[2]],d:[-g.d[0],g.d[1],g.d[2]],n:[-g.n[0],g.n[1],g.n[2]],e:g.e&&[-g.e[0],g.e[1],g.e[2]]});
+const lerp=(a,b,k)=>k<=0?a:k>=1?b:{w:a.w.map((v,i)=>mix(v,b.w[i],k)),d:a.d.map((v,i)=>mix(v,b.d[i],k)),n:a.n.map((v,i)=>mix(v,b.n[i],k)),e:(a.e??[0,-1,-.3]).map((v,i)=>mix(v,(b.e??[0,-1,-.3])[i],k)),grip:b.grip};
+// --- how one stands. Each is [left hand, right hand]; nothing: the arm hangs
+const hang=(s,w)=>({w:[s*(w?.295:.25),-.395,.05],d:[s*.08,-1,.10],n:[-s,0,-.1],e:[s*.5,0,-1]});
+const HIP={w:[-.170,-.175,.05],d:[.35,-.38,.86],n:[.93,-.1,-.35],e:[-1,.1,-.5]},BELT={w:[-.055,-.18,.155],d:[.85,-.35,.1],n:[0,0,-1],e:[-1,-.25,-.4]};
+const CLASP=[{w:[.02,-.245,.172],d:[-.8,-.55,.1],n:[-.1,.1,-1],e:[1,-.3,-.35]},{w:[-.012,-.222,.196],d:[.85,-.45,.1],n:[.05,0,-1],e:[-1,-.3,-.35]}],FOLD=[{w:[-.085,-.07,.200],d:[-1,.1,-.1],n:[0,0,-1],e:[.8,-.9,.2]},{w:[.10,-.035,.165],d:[1,.12,-.05],n:[0,0,-1],e:[-.8,-.9,.2]}],BACK=[{w:[-.01,-.27,-.172],d:[-.9,-.35,0],n:[0,0,1],e:[.9,-.1,-.8]},{w:[.01,-.245,-.195],d:[.9,-.35,0],n:[0,0,1],e:[-.9,-.1,-.8]}];
+const MEN=[[0,0],[0,HIP],BACK,FOLD,[0,BELT],[other(HIP),0],[0,0],CLASP],WOMEN=[CLASP,[0,0],[0,BELT],CLASP,[other(HIP),0],[other(BELT),0],[0,0]];
+// --- how one talks: the right hand, or both
+const OPEN={w:[-.15,-.10,.30],d:[.12,.25,1],n:[.45,.9,-.1],e:[-.6,-1,-.2]},SHOW={w:[-.29,-.07,.27],d:[-.28,.30,.9],n:[.2,1,.1],e:[-.7,-1,-.2]},POINT={w:[-.20,.13,.45],d:[.02,.08,1],n:[.5,-1,0],e:[-.8,-1,0]},HEART={w:[-.02,.02,.158],d:[.95,.16,.05],n:[0,0,-1],e:[-1,-.6,0]},TALK=[[0,OPEN],[other(OPEN),OPEN],[0,SHOW],[0,HEART],[0,POINT],[0,BELT],[0,OPEN],[other(OPEN),BELT]];
+const pick=(L,T,i,t,k,f)=>{const c=t/T+hash(i,7),s=Math.floor(c),q=(c-s)*T,at=s=>L[Math.floor(hash(i,s,3)*L.length)];return [at(s-1),at(s),ease(q,0,f)]};
+/** The hands of one who stands. i: who; talk: 0 listens, 1 speaks. */
+function stand(b,i,t,k,{woman,wide,talk=0,left=1,right=1}){if(k<.02)return;const A=pick(woman?WOMEN:MEN,15+6*hash(i,1),i,t,k,1.5),B=talk>0?pick(TALK,1.9,i+5,t,k,.75):null;
+  for(const [j,l,on] of [[0,'L',left],[1,'R',right]]){if(!on)continue;const H=hang(j?-1:1,wide),g=x=>x[j]||H;let r=lerp(g(A[0]),g(A[1]),A[2]);if(B)r=lerp(r,lerp(g(B[0]),g(B[1]),B[2]),talk);r={...r,w:[r.w[0]+.006*Math.sin(t*.7+i+j),r.w[1]+.008*Math.sin(t*1.6+i)+(B?.018*talk*Math.sin(t*4.3+i):0),r.w[2]]};reach(b,l,r,k)}}
+/** Where one looks: a while here, then quickly there. */
+export const glance=(i,t,a=.5,T=3.4)=>{const c=t/T+hash(i,9),s=Math.floor(c),f=s=>(hash(i,s,5)-.5)*2*a*(hash(i,s,6)<.35?0:1);return mix(f(s-1),f(s),ease((c-s)*T,0,.45))};
+// --- things, and how they are held
+const rod=(g,P,r,c,m=M.wood,n=7)=>{for(let i=1;i<P.length;i++)g.rod(P[i-1],P[i],r,c,m,n)},tub=(g,y0,r0,y1,r1,c,c2,m=M.wood,n=12)=>{for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)];g.quad([[A[0]*r0,y0,A[1]*r0],[B[0]*r0,y0,B[1]*r0],[B[0]*r1,y1,B[1]*r1],[A[0]*r1,y1,A[1]*r1]],[A[0],.1,A[1]],i%2&&c2?c2:c,m)}};
+const lid=(g,y,r,c,m=M.cloth,n=12)=>{for(let i=0;i<n;i+=2){const p=j=>[Math.cos(j/n*6.2832)*r,y,Math.sin(j/n*6.2832)*r];g.quad([[0,y,0],p(i+2),p(i+1),p(i)],[0,1,0],c,m)}};
+/** A sack over the shoulder: it bends over it, before and behind, and lies on it with its weight. */
+const sack=mat=>{const g=new Geo();g.sheet((u,v)=>{const a=u*6.2832,z=(v-.5)*2,k=Math.pow(Math.max(0,1-Math.abs(z)**3.2),.45),dr=.19*z*z,c=Math.cos(a),s=Math.sin(a);return [c*k*.118*(1+.05*Math.cos(a*3+z*4)),-dr+s*k*(s<0?.072:.112)+.010*Math.sin(z*9+a*2)*k,z*.375*(1-.10*Math.abs(z))]},18,12,'#c0ab84',M.cloth,{seed:.4,ao:(u)=>.72+.28*Math.sin(u*6.2832)});rod(g,[[0,-.175,.325],[.012,-.235,.345]],.030,'#a8946c',M.cloth,6);const m=g.build(mat);m.position.set(-.225,.262,-.035);m.rotation.set(0,0,.10);return m};
+const yoke=mat=>{const G=new T.Group(),g=new Geo(),P=[];for(let i=0;i<=8;i++){const x=(i/4-1)*.60;P.push([x,.262-.07*(x/.60)**2+.02*Math.exp(-(x*x)/.02),-.118-.01*Math.cos(x*4)])}rod(g,P,.024,'#6a4c30');G.add(g.build(mat));const pails=[];for(const s of [-1,1]){const q=new Geo();for(const a of [-1,1])rod(q,[[0,0,0],[a*.045,-.30,0],[a*.145,-.50,0]],.008,'#c8b486',M.cloth,4);tub(q,-.80,.125,-.50,.158,'#9a7446','#8a663c');for(const y of [-.76,-.56])tub(q,y,y<-.7?.137:.158,y+.035,y<-.7?.141:.162,'#4a4440',null,M.metal);lid(q,-.525,.150,'#56757c',M.glass);const o=q.build(mat);o.position.set(s*.585,.195,-.118);G.add(o);pails.push(o)}G.userData.sway=(d,t,w)=>{pails.forEach((o,i)=>{o.rotation.x=.05*w*Math.sin(d*5.1+i*.7)+.015*Math.sin(t*1.3+i);o.rotation.z=.04*w*Math.sin(d*2.55+i*.4)+.012*Math.sin(t*1.1+i*2)})};return G};
+const ring=mat=>{const g=new Geo();for(let i=0;i<10;i++){const p=j=>[Math.cos(j/10*6.2832)*.085,-.012,Math.sin(j/10*6.2832)*.085];g.rod(p(i),p(i+1),.026,'#b8a888',M.cloth,6)}return g.build(mat)};
+const staff=mat=>{const g=new Geo();g.rod([0,-1.22,0],[0,.62,0],.017,'#b89a62',M.wood,6);for(let i=0;i<9;i++)g.rod([0,-1.1+i*.19,0],[0,-1.075+i*.19,0],.021,'#8a2f24',M.wood,6);return g.build(mat)};
+/** Tools lie in the closed hand; the rod runs along z, its head on the thumb's side. s: 1 left, -1 right. */
+const held=(s,make)=>mat=>{const g=new Geo(),c=[s*.0177,-.0803,0],dd=[s*.5126,-.8587];make(g,(z,o=0)=>[c[0]+dd[0]*o,c[1]+dd[1]*o,z]);return g.build(mat)};
+const hammer=held(-1,(g,p)=>{g.rod(p(-.05),p(.20),.013,'#8a6a44',M.wood,6);g.rod(p(.20,-.055),p(.20,.065),.026,'#5a5652',M.metal,7)}),chisel=held(1,(g,p)=>{g.rod(p(.06),p(-.05),.012,'#6a6660',M.metal,6);g.rod(p(-.05),p(-.17),.009,'#7a7670',M.metal,6)});
+const long=(kind)=>mat=>{const g=new Geo();g.rod([0,0,-.34],[0,0,.62],.016,'#8a6a44',M.wood,7);if(kind==='mallet'){g.rod([0,-.13,.62],[0,.13,.62],.070,'#7a5a38',M.wood,9);for(const y of [-.10,.10])g.rod([0,y-.012,.62],[0,y+.012,.62],.074,'#4a4440',M.metal,9)}else{g.quad([[-.10,0,.60],[.10,0,.60],[.085,-.05,.86],[-.085,-.05,.86]],[0,1,.2],'#4f4b48',M.metal);g.quad([[.10,-.005,.60],[-.10,-.005,.60],[-.085,-.055,.86],[.085,-.055,.86]],[0,-1,-.2],'#4f4b48',M.metal)}return g.build(mat)};
+const stake=mat=>{const g=new Geo();g.rod([0,0,.66],[0,1.02,.66],.034,'#8a6840',M.wood,6);return g.build(mat)},banker=mat=>{const g=new Geo();for(const s of [-1,1]){g.rod([s*.26,0,.34],[s*.22,.58,.44],.028,'#7a5c3a',M.wood,5);g.rod([s*.26,0,.66],[s*.22,.58,.56],.028,'#7a5c3a',M.wood,5)}g.box([0,.60,.50],[.66,.05,.36],'#8a6a44',M.wood);g.box([.02,.775,.50],[.50,.30,.30],'#c9c2b2',M.stone);return g.build(mat)};
+const lamp=mat=>{const g=new Geo();g.rod([0,0,0],[0,-.10,0],.007,'#1c1a19',M.metal,4);g.box([0,-.11,0],[.13,.02,.13],'#1c1a19',M.metal);g.box([0,-.32,0],[.13,.02,.13],'#1c1a19',M.metal);for(const i of [-1,1])for(const j of [-1,1])g.rod([i*.055,-.11,j*.055],[i*.055,-.32,j*.055],.006,'#1c1a19',M.metal,4);const m=g.build(mat),f=new T.Mesh(new T.SphereGeometry(.05,8,8).scale(1,1.5,1),new T.MeshBasicMaterial({color:new T.Color(3.2,1.9,.75)}));f.position.y=-.22;m.add(f);return m};
+const UP=[0,1,0],FW=[0,0,1];
+/** kind: [which hands are closed, what it is, where it hangs, how it is held]. Hands: [left, right]; root: measured from the ground, not from the chest; head: from the head. */
+const KIT={
+ sack:{put:'chest',make:sack,hands:()=>[0,{w:[-.335,.165,.185],d:[.12,.94,.05],n:[.9,.05,-.35],e:[-.7,-1,.25]}],tilt:-.13},
+ yoke:{fist:1,put:'chest',make:yoke,hands:()=>[round(1,[.575,-.035,-.112],UP,[.2,0,1],[.5,-1,-.3]),round(-1,[-.575,-.035,-.112],UP,[-.2,0,1],[-.5,-1,-.3])],bow:.07},
+ basket:{put:'head',hands:i=>{const g={w:[-.222,.300,.05],d:[.15,1,-.1],n:[1,0,-.1],e:[-1,-.35,.25]};return i%3?[0,g]:[other(g),g]},head:1,still:1},
+ par:{fist:1,put:'chest',hands:()=>[0,round(-1,[-.165,-.055,.235],[.02,1,-.07],[.35,0,1],[-.5,-1,-.3])]},
+ trunkA:{fist:1,root:1,hands:()=>[round(1,[.30,.865,-.02],FW,[.1,-1,0],[.6,0,-1]),round(-1,[-.30,.865,-.02],FW,[-.1,-1,0],[-.6,0,-1])],bow:.06},
+ chair:{fist:1,root:1,hands:()=>[round(1,[.43,.875,.02],FW,[.1,-1,0],[.6,0,-1]),round(-1,[-.43,.875,.02],FW,[-.1,-1,0],[-.6,0,-1])],bow:.05},
+ picA:{fist:1,root:1,hands:()=>[round(1,[.075,1.04,-.36],[0,1,0],[-.3,0,-1],[1,-.3,-.6]),round(-1,[-.075,.96,-.36],[0,1,0],[.3,0,-1],[-1,-.3,-.6])]},
+ picB:{fist:1,root:1,hands:()=>[round(1,[.075,1.02,.34],[0,1,0],[-.3,0,1],[1,-.5,-.3]),round(-1,[-.075,.92,.34],[0,1,0],[.3,0,1],[-1,-.5,-.3])]},
+ staff:{fist:1,put:'chest',make:staff,pos:[-.30,0,.27],hands:()=>[null,round(-1,[-.30,.06,.27],UP,[.1,0,1],[-.5,-1,-.4])]},
+ lamp:{fist:1,put:'chest',make:lamp,pos:[-.27,-.10,.33],hands:()=>[0,round(-1,[-.27,-.10,.33],[1,0,0],[0,-.25,1],[-.5,-1,-.3])]},
+ leadL:{fist:1,root:1,hands:()=>[round(1,[.42,1.10,.25],UP,[.35,0,1],[.5,-1,-.3]),0]},
+ duck:{hands:(i,t)=>[{w:[.07,.44,.10+.02*Math.sin(t*5+i)],d:[-.75,.5,.1],n:[0,-.6,-1],e:[1,.1,.3]},{w:[-.06,.47,.07],d:[.75,.5,.1],n:[0,-.6,-1],e:[-1,.1,.3]}],bow:.42},
+ reins:{fist:1,hands:()=>[round(1,[.10,-.10,.34],[-.3,1,.1],FW,[.6,-1,-.2]),round(-1,[-.10,-.10,.34],[.3,1,.1],FW,[-.6,-1,-.2])]},
+ lead:{hands:()=>[0,{w:[-.56,-.03,.18],d:[-.75,-.1,.6],n:[-.1,-1,0],e:[-.3,-1,-.3]}]},
+ cut:{fist:1,prop:banker,tools:[['L',chisel],['R',hammer]],hands:(i,t)=>{const c=(t/1.05+hash(i))%1,h=c<.55?ease(c,0,.55):1-ease(c,.62,.74),rest=ease(Math.sin(t*.31+i),.80,.95),u=h*(1-rest);return [round(1,[.055,-.165,.40],[.12,1,-.38],[-.1,.1,1],[.8,-1,-.1]),round(-1,[-.05-.15*u,-.02+.21*u,.33-.07*u],[.25,.35+.55*u,1-.9*u],[.3,-.9+.8*u,.35+.5*u],[-.8,-.8,-.3])]},bow:.16,nod:.16},
+ hammer:{fist:1,tools:[['L',chisel],['R',hammer]],hands:(i,t)=>{const c=(t/1.0+hash(i))%1,h=c<.55?ease(c,0,.55):1-ease(c,.62,.74),rest=ease(Math.sin(t*.29+i),.80,.95),u=h*(1-rest);return [round(1,[.05,.05,.36],[-.05,.1,-1],[-.9,.3,.1],[.9,-1,0]),round(-1,[-.05-.17*u,.05+.10*u,.24-.05*u],[.35-.2*u,.9,.35-.7*u],[.1,-.2,1],[-.9,-.8,-.2])]},bow:.03},
+ mallet:{fist:1,prop:stake,bar:long('mallet'),swing:(i,t)=>{const c=(t/1.9+hash(i))%1,rest=ease(Math.sin(t*.27+i),.72,.9),u=(c<.58?ease(c,.08,.58):1-ease(c,.66,.79))*(1-rest);return {c:[mix(.02,-.13,u),mix(-.19,.16,u),mix(.17,.17,u)],u:[mix(0,-.30,u),mix(.05,.80,u),mix(1,-.42,u)],bow:.24-.20*u}},a:-.16,b:.10},
+ dig:{fist:1,bar:long('spade'),swing:(i,t)=>{const c=(t/2.7+hash(i))%1,u=ease(c,.30,.55)*(1-ease(c,.72,.95)),q=ease(c,0,.20)*(1-ease(c,.22,.34));return {c:[-.03,-.14+.10*u-.06*q,.22+.05*u+.07*q],u:[.25*u,-.85+.60*u,.75],bow:.26-.14*u,turn:.45*u}},a:-.24,b:.14},
+ haul:{fist:1,hands:(i,t,on=1)=>{const f=q=>{const c=(t/1.7+q)%1;return c<.6?[mix(.50,-.08,ease(c,0,.6)),.33]:[mix(-.08,.50,ease(c,.6,1)),.33-.07*Math.sin((c-.6)/.4*PI)]},a=on?f(0):[.20,.33],b=on?f(.5):[.02,.33];return [round(1,[.02,a[0],a[1]],UP,[-.25,0,1],[.9,-1,0]),round(-1,[-.02,b[0],b[1]],UP,[.25,0,1],[-.9,-1,0])]},bow:.05}};
+export const FIST=k=>!!KIT[k]?.fist;
+/** Gives a person the things of a kit; shared: things that are made elsewhere (basket, parasol). */
+export function equip(P,kind,mat,own){const K=KIT[kind];if(!K)return null;P.kits??={};if(P.kits[kind])return P.kits[kind];const k=P.kits[kind]={o:[]},add=(m,b)=>{b.add(m);k.o.push(m);return m};const m=own??K.make?.(mat);
+  if(m){add(m,P.b[K.put]??P.root);if(K.pos)m.position.set(...K.pos);if(kind==='basket'){m.position.set(0,.212,-.012);m.add(ring(mat))}if(kind==='par'){m.position.set(-.158,.79,.165);m.rotation.set(-.07,0,-.012)}k.sway=m.userData.sway}
+  if(K.prop)add(K.prop(mat),P.root);for(const [s,f] of K.tools??[])add(f(mat),P.b['ha'+s]);if(K.bar)k.bar=add(K.bar(mat),P.b.chest);return k}
+/** Called when the rest of the body has its place: bends the arms to what is held, or lets them hang, rest and talk. */
+export function hands(P,look,{kit,kitOn=1,i=0,t=0,walk=0,d=0,idle=0,talk=0,left=1}){const b=P.b,K=KIT[kit],wide=!!look.dress||(look.cloak?1:0);if(!K){if(idle>0)stand(b,i,t,idle,{woman:look.woman,wide,talk,left});return}
+  const S=K.swing?.(i,t);if(K.bow||S){b.spine.rotation.x+=(S?.bow??K.bow)*.55;b.chest.rotation.x+=(S?.bow??K.bow)*.45;b.head.rotation.x+=(K.nod??-(S?.bow??K.bow)*.5);if(S?.turn)b.chest.rotation.y+=S.turn}if(K.tilt){b.neck.rotation.z+=K.tilt*.5;b.head.rotation.z+=K.tilt*.5}if(K.still){b.head.rotation.x*=.25;b.neck.rotation.x*=.25;b.head.rotation.y*=.3;b.head.rotation.z=0}
+  if(S){const u=V(S.u).normalize(),bar=P.kits?.[kit]?.bar,at=k=>S.c.map((v,j)=>v+u.getComponent(j)*k);if(bar){bar.position.fromArray(S.c);bar.quaternion.setFromUnitVectors(c1.set(0,0,1),u)}reach(b,'L',round(1,at(K.a),u.toArray(),[-.5,-.6,.7],[.9,-.8,-.2]),1);reach(b,'R',round(-1,at(K.b),u.toArray(),[.5,-.6,.7],[-.9,-.8,-.2]),1);return}
+  const H=K.hands(i,t,kitOn);let M0=null;if(K.head){b.neck.updateMatrix();b.head.updateMatrix();M0=m5.multiplyMatrices(b.neck.matrix,b.head.matrix)}else if(K.root){b.hips.updateMatrix();b.spine.updateMatrix();b.chest.updateMatrix();M0=m5.multiplyMatrices(b.hips.matrix,b.spine.matrix).multiply(b.chest.matrix).invert()}
+  ['L','R'].forEach((s,j)=>{const g=H[j];if(!g)return;if(!M0){reach(b,s,g,1);return}const r={...g,w:V(g.w).applyMatrix4(M0).toArray()};if(K.root)for(const k of ['d','n'])r[k]=c1.fromArray(g[k]).transformDirection(M0).toArray();reach(b,s,r,1)});
+  if(!H[0]&&left)stand(b,i,t,idle*(H[0]===null?1:.999),{woman:look.woman,wide,talk,right:0});P.kits?.[kit]?.sway?.(d,t,walk)}
+/** The same body with its hands closed. */
+export function fist(g,f){const P=g.attributes.position,B=g.attributes.skinIndex,a=new Float32Array(P.array);for(let i=0;i<P.count;i++){const j=B.getX(i),s=j===7?1:j===10?-1:0;if(!s)continue;const x=(a[i*3]*s-.480),y=a[i*3+1]-.975,al=x*.5126-y*.8587,th=-x*.8587-y*.5126,z=a[i*3+2];if(al<.070||al>.19||z>.046&&al<.10)continue;const r=.026,o=Math.min((al-.070)/r,3.5),R=r-th,c=r,A=.070+R*Math.sin(o),N=c-R*Math.cos(o);a[i*3]=s*(.480+A*.5126-N*.8587);a[i*3+1]=.975-A*.8587-N*.5126}for(const k in g.attributes)f.setAttribute(k,k==='position'?new T.BufferAttribute(a,3):g.attributes[k]);f.setIndex(g.index);f.boundingSphere=g.boundingSphere}

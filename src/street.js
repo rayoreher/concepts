@@ -1,5 +1,5 @@
 // What stands around the palaces: the gardens, old houses and marked plots of 1550, the scaffolds, the squares at both ends, the hill behind, the lamps, and what stands about in the street in each time.
-import * as T from 'three';import {M} from './geo.js';import {mason,LOOKS} from './front.js';import {PAL,toWorld} from './plan.js';import {hash,rng,mix} from './base.js';
+import * as T from 'three';import {M} from './geo.js';import {mason,LOOKS} from './front.js';import {PAL,toWorld,hoistAt} from './plan.js';import {hash,rng,mix} from './base.js';
 const S=M.stone,P=M.plaster,mb='#ddd6c8',sl='#565b5e';
 export function street(g,lamps){const m=mason(g),{A,K,B}=m;
   const lamp=(x,y,z,k,b,d)=>{const w=g.world(x,y,z);lamps.push([...w,k,b,d])};
@@ -31,7 +31,7 @@ export function street(g,lamps){const m=mason(g),{A,K,B}=m;
     const c=.12+.0026*X0,e=b+.06;g.when(c,e,0);for(const [x,q] of [[X0+.3,.2],[(X0+X1)/2,.2],[X1-.3,.2],[X0+.3,9],[X1-.3,9]]){const Z=z+s*q;g.rod([x,0,Z],[x+.03,1.15,Z],.035,'#7a5a38',M.wood,5);g.sheet((u,v)=>[x+u*.3,1.13-v*.2,Z+.03*Math.sin(u*6)],4,2,'#b0442e',M.cloth,{aux:u=>u*.4})}for(const [a,q,r,t] of [[X0+.3,.2,X1-.3,.2],[X0+.3,.2,X0+.3,9],[X1-.3,.2,X1-.3,9]])g.rod([a,.95,z+s*q],[r,.95,z+s*t],.010,'#e6dcc0',M.cloth,4)}
   // --- scaffolds and a hoist before each rising front
   for(const p of PAL){const b=p.fb??p.b,X0=p.up?p.X-p.W:p.X,s=p.up?-1:1,z=p.Z+s*1.25,zi=p.Z+s*.45,h=p.H,t=b+h/30;g.when(b+.02,t+h/60+.07,9);const n=Math.round(p.W/3.2);for(let i=0;i<=n;i++){const x=X0+.3+i*(p.W-.6)/n;g.rod([x,0,z],[x+.05,h+1.2,z],.065,'#8a6a44',M.wood,6);if(i<n)for(let y=2.1+1.9*(i%2);y<h;y+=3.8){const x1=X0+.3+(i+1)*(p.W-.6)/n;g.rod([x,y-1.9,z],[x1,y,z],.045,'#7a5c3a',M.wood,5)}}for(let y=3.9;y<h+1;y+=1.95){for(let i=0;i<n;i++){const x=X0+.3+(i+.5)*(p.W-.6)/n;if(y<5.2&&p.doors.some(d=>d.main&&Math.abs(toWorld(p,d.x,0)[0]-x)<2.2))continue;B(x,y,(z+zi)/2+s*.0,(p.W-.6)/n-.03,.05,.85,'#a88656',M.wood,{ao:[1,.5]})}g.rod([X0,y-.12,z],[X0+p.W,y-.12,z],.045,'#7a5c3a',M.wood,5)}
-    const x=X0+p.W*.78;g.rod([x,0,z+s*.1],[x,h+3.4,z+s*.1],.13,'#7a5a38',M.wood,8);g.rod([x,h+2.2,z],[x-1.9,h+3.5,z+s*.9],.09,'#7a5a38',M.wood,6);g.rod([x-1.9,h+3.5,z+s*.9],[x-1.9,1.9,z+s*.9],.018,'#c9b88c',M.cloth,4);B(x-1.9,1.6,z+s*.9,.9,.5,.5,mb,S);
+    const x=hoistAt(p);g.rod([x,0,z+s*.1],[x,h+3.4,z+s*.1],.13,'#7a5a38',M.wood,8);g.rod([x,h+2.2,z],[x-1.9,h+3.5,z+s*.9],.09,'#7a5a38',M.wood,6);g.rod([x+.16,h+3.2,z+s*.1],[x+.16,.3,z+s*.1],.024,'#d9c48f',M.cloth,4);B(x+.9,.25,z+s*.5,.9,.5,.5,mb,S);
     // heaps of stone and sand at the foot
     for(let i=0;i<9;i++)B(X0+2+hash(i,p.n)*5,.22+(i%3)*.38,z+s*(.35+.3*hash(i,2)),.8,.36,.45,'#b9b3a4',S,{rot:[0,.3*(hash(i,4)-.5),0]})}
   // --- 1942: behind the holes there are burnt rooms; stones, beams and pale dust lie below them
