@@ -5,6 +5,7 @@ import { all, json, released } from './concepts.mjs'
 import { head, manifest, sigilIcon } from './head.mjs'
 import { parts, strokes } from '../shared/spell/sign.js'
 import { gateCss, gateOpens } from '../shared/spell/gate.js'
+import { HOME } from './contract.mjs'
 import { dawn } from './dawn.mjs'
 import { runeRow, ownSigil } from '../shared/spell/runes.js'
 const id = process.argv[2], c = all().find(a => a.id === id); if (!c) throw Error('No app called ' + id)
@@ -17,7 +18,7 @@ const page = `${out}/index.html`; let h = readFileSync(page, 'utf8'); if (!h.inc
 h = h.replace(/<title>([^]*?)<\/title>/, (_, t) => `<title>${t.trim()}${id === 'portfolio' ? '' : ' · ' + book}</title>\n${head(c, names)}`)
 if (id === 'portfolio') writeFileSync(`${out}/site.webmanifest`, manifest()); else writeFileSync(`${out}/icon.svg`, sigilIcon(c))
 if (id === 'portfolio') {
-  const list = released().map(c => Object.fromEntries(['id', 'title', 'place', 'where', 'years', 'summary', 'spell', 'length', 'tags', 'words', 'light', 'sigil', 'focus', 'coverCredit'].map(k => [k, c[k]])))
+  const list = released().map(c => Object.fromEntries(['id', ...HOME].map(k => [k, c[k]])))
   const used = Object.fromEntries(Object.entries(names).filter(([t]) => list.some(c => c.tags.includes(t))))
   h = h.replace('/*DATA*/', () => `const WORKS=${JSON.stringify(list).replace(/</g, '\\u003c')},TAGS=${JSON.stringify(used)}`)
   // the runes at the start, and the list of everything that can be fetched at the same time

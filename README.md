@@ -41,14 +41,16 @@ shared/                    what more than one app uses. It has its own README
   engine/                  runs works made of painted pictures
   spell/                   the flight from the book into a story and back, runes and seals
 release/site.json          which works are live, and the release number
+release/concept.schema.json  the contract: what each work tells the home page
 release/tags.json          the tags that exist
+release/places.json        the places that exist
 tools/                     build, checks, tests and release
 build/, dist/              made by the build, never saved here
 ```
 
 | tool | what it does |
 | --- | --- |
-| `check.mjs` | the fast rules, before every build: is each line of data there and right, is nothing private in the files |
+| `check.mjs`, `contract.mjs` | the fast rules, before every build: does each work keep the contract, is the room in order, is nothing private in the files |
 | `build.mjs` | builds one app into `build/` |
 | `head.mjs`, `dawn.mjs` | parts of the build: title, icons and share picture of every page; the runes at the start of the book |
 | `site.mjs` | puts the home page and the released works together in `dist/` |
@@ -79,25 +81,30 @@ To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`. If you 
 ## Add a work
 
 1. Make `apps/<name>/src/index.html`. Use relative links, so that it works in any folder.
-2. Add `cover.jpg` and `concept.json` next to `src`. Copy one from another app. `focus` says which part of the cover to keep in a narrow pane.
-   The home page knows a work only by its `concept.json`. From it the work gets its page in the book, its seal, its place in the orbs and its answers in the search, with no code to write:
+2. Add `cover.jpg` and `concept.json` next to `src`. The home page knows a work only by these two, and by nothing in its code. From them the work gets its page in the book, its seal, its place in the orbs, its answers in the search, its tab icon and the picture people see when they share it.
+
+   This is a contract, and it is data too: [release/concept.schema.json](release/concept.schema.json). Keep the `$schema` line on top, and most editors show what each line is for while you write.
 
    | line | what it is for |
    | --- | --- |
-   | `title`, `place`, `summary`, `length` | the words on its page (title up to 40 letters, summary up to 180) |
+   | `title`, `place`, `summary`, `length` | the words on its page |
    | `spell` | the line that is spoken on its page |
-   | `where` | the orb it joins in “by place”. A place with one work waits in “Other places” until a second one comes |
-   | `years` | `[first, last]`, for “by time” and for searching a year. Leave it out if there is no date |
-   | `tags` | the orb in “by truth”, and the filters in the list |
-   | `words` | more words that people may search for. Optional |
-   | `light` | its colour |
-   | `sigil` | its sign, drawn on a field of 10 by 10: `1,1 9,9` is a line, `o 5,5,2` a ring, `. 5,5` a dot, `c 0,5 5,0 10,5` a curve through three points, with `; ` between them. Optional: without it, one is made from the title |
+   | `sigil` | its rune, drawn on a field of 10 by 10: `1,1 9,9` is a line, `o 5,5,2` a ring, `. 5,5` a dot, `c 0,5 5,0 10,5` a curve through three points, with `; ` between them |
+   | `light` | its colour. Bright enough for the dark, and its own |
+   | `where` | its orb in “by place”, from `release/places.json`. Places with one work share the orb “Other places” |
+   | `years` | `[first, last]`, its orb in “by time” and the years the search knows. Every true story needs it |
+   | `tags` | the filters in the list, from `release/tags.json`. Exactly one of `true-story`, `fiction` and `making-of`, for “by truth” |
+   | `words` | at least three more words that people may search for |
    | `ready` | what is true in the page when the story can be seen, for example `!document.querySelector('#w')`. Until then the visitor flies through the spell |
+   | `focus`, `coverCredit`, `coverAlt` | about the picture, if needed: which part to keep, who made it, what it shows |
+   | `shared`, `copy`, `eye` | if needed: files it borrows, and room for the eye that leads back |
+
+   `cover.jpg` is at least 1000 by 560 points and at most 250 KB.
 
    Then build it and run `node tools/first.mjs <name>`. It writes `first.json`, the files the story needs first. The book downloads them while the spell runs.
 
-   `npm run check` says which line is missing or wrong. The groupings themselves are data too: `apps/portfolio/src/data/orbs.json`.
-3. Choose tags from `release/tags.json`. A new tag must be added there first, so the same thing never gets two names.
+   `npm run check` names every line that is missing, wrong or unknown, and says what it is for. It runs before every build and every release, here and on GitHub: a work that breaks the contract cannot go live. The ways to group are data too: `apps/portfolio/src/data/orbs.json`.
+3. A new tag or a new place must be added to its list first, so the same thing never gets two names.
 4. `npm run check:full`, then commit and push.
 
 It is now saved here, but it is not in the window yet.

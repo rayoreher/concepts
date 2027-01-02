@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Genoa: the river under the road",
   "place": "The Bisagno, Genoa, 1821 to today",
   "where": "Genoa",

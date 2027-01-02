@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Walk building kit",
   "place": "The workshop",
   "where": "The workshop",

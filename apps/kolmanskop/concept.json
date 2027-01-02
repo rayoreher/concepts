@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Kolmanskop: the swept street",
   "place": "Namibia, 1906 to today",
   "where": "Namibia",
