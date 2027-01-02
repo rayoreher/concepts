@@ -1,5 +1,5 @@
 // What stands around the palaces: the gardens, old houses and marked plots of 1550, the scaffolds, the squares at both ends, the hill behind, the lamps, and what stands about in the street in each time.
-import * as T from 'three';import {M} from './geo.js';import {mason,LOOKS} from './front.js';import {PAL,toWorld,HOIST_OUT,hoistAt,hoistTime} from './plan.js';import {hash,rng,mix} from './base.js';
+import * as T from 'three';import {M} from './geo.js';import {mason,LOOKS} from './front.js';import {PAL,toWorld,HOIST_OUT,hoistAt,hoistTime} from './plan.js';import {hash,rng,mix} from './base.js';import {terrace} from './terrace.js';
 const S=M.stone,P=M.plaster,mb='#ddd6c8',sl='#565b5e';
 export function street(g,lamps){const m=mason(g),{A,K,B}=m;
   const lamp=(x,y,z,k,b,d)=>{const w=g.world(x,y,z);lamps.push([...w,k,b,d])};
@@ -13,7 +13,8 @@ export function street(g,lamps){const m=mason(g),{A,K,B}=m;
   const at=(x,z,k,fn,y=0)=>g.at(x,y,z,k,fn),cols=['#c9a468','#b9876a','#cfc0a0','#c48f5a','#b8a890','#d2b47a','#a87a62','#c2b08c'],pc=(a,b)=>cols[hash(a,b)*8|0];
   g.when();
   // --- the garden between numbers 7 and 9, behind its wall
-  for(const [x,z,s] of [[125.5,9,1.5],[130.2,12.5,1.9],[135.8,9.4,1.6],[127.8,18,1.8],[134,20,2]]){g.when(-9,99,0);tree(x,z,s,x|0)}g.when(2.3,99,9);at(139.7,5.1,2,()=>{m.wall(0,17.3,0,3.5,0,'#c0a884',[[7.4,0,9.6,2.7]],.4);B(8.65,3.56,-.12,17.5,.14,.5,mb,S);m.blocks(0,7.1,0,.9,0,'#8a867c',[],{w:1.6,h:.45,out:.08});m.blocks(9.9,17.3,0,.9,0,'#8a867c',[],{w:1.6,h:.45,out:.08});K.trim([7.4,0,9.6,2.7],.03,.22,mb);for(let i=0;i<=16;i++)g.rod([7.45+i*.13,.05,-.15],[7.45+i*.13,2.65,-.15],.014,'#26231f',M.metal,4);for(const y of [.3,1.4,2.4])B(8.5,y,-.15,2.2,.05,.03,'#26231f',M.metal)});g.when();
+  for(const [x,z,s] of [[125.5,9,1.5],[130.2,12.5,1.9],[135.8,9.4,1.6],[127.8,18,1.8],[134,20,2]]){g.when(-9,99,0);tree(x,z,s,x|0)}g.when(2.3,99,9);at(139.7,5.1,2,()=>{m.wall(-.12,17.3,0,3.5,0,'#c0a884',[[7.4,0,9.6,2.7]],.4);B(8.6,3.56,-.12,17.5,.14,.5,mb,S);m.blocks(0,7.1,0,.9,0,'#8a867c',[],{w:1.6,h:.45,out:.08});m.blocks(9.9,17.3,0,.9,0,'#8a867c',[],{w:1.6,h:.45,out:.08});K.trim([7.4,0,9.6,2.7],.03,.22,mb);for(let i=0;i<=16;i++)g.rod([7.45+i*.13,.05,-.15],[7.45+i*.13,2.65,-.15],.014,'#26231f',M.metal,4);for(const y of [.3,1.4,2.4])B(8.5,y,-.15,2.2,.05,.03,'#26231f',M.metal)});g.when();
+  terrace(g,m,tree);
   // --- houses that close the lanes, uphill and down
   for(const [x0,x1,z] of [[58.7,62.4,31],[92.9,95.8,25]])at(x1,z,2,()=>house(0,x1-x0,14+4*hash(x0),9,pc(x0,1),{sh:'#40543f'}));for(const [x0,x1,z] of [[58.2,61.6,-31],[93,96,-25],[193.3,194.7,-29]])at(x0,z,0,()=>house(0,x1-x0,13+4*hash(x0),9,pc(x0,2),{sh:'#40543f'}));
   // --- 1550: gardens, terraces and old houses where the palaces will stand
@@ -22,7 +23,7 @@ export function street(g,lamps){const m=mason(g),{A,K,B}=m;
   // the older house where the White Palace will be: its door was on another side
   g.when(-9,5.72,9);at(254.7,5.15,2,()=>{house(0,26.3,14,38,'#b8a890',{bay:3.7,fl:4.4,door:-1,wh:2,tr:'#9a948a',bare:1})});/* the side that looks at the open ground, with its door */at(254.7,43.15,1,()=>{house(0,38,14,8,'#b8a890',{bay:4.2,fl:4.4,door:5,wh:2,tr:'#9a948a',only:1});for(const [x,w,c] of [[17,2.6,'#8a8272'],[30.5,2.0,'#8a8272']])B(x,.22,.36,w,.44,.5,c,S)});/* and its other side, seen from the street of palaces */at(228.4,5.15,3,()=>house(0,38,14,8,'#b8a890',{bay:4.2,fl:4.4,door:-1,wh:2,tr:'#9a948a',only:1}));
   // garden walls, trees, vines, along the line of the future street
-  for(let i=0;i<78;i++){const up=hash(i,11)<.5,x=4+hash(i,12)*215,z=up?8+hash(i,13)*44:-8-hash(i,13)*22,p=PAL.find(p=>{const X0=p.up?p.X-p.W:p.X;return x>X0-2&&x<X0+p.W+2&&p.up===(up?1:0)}),d=p?(p.fb??p.b)-.05:6;if(old.some(o=>x>o[0]-2&&x<o[1]+2&&Math.abs(z-o[2]-(up?4:-4))<8))continue;g.when(-9,d,0);tree(x,z,1.2+.9*hash(i,14),i)}
+  for(let i=0;i<78;i++){const up=hash(i,11)<.5,x=4+hash(i,12)*215,z=up?8+hash(i,13)*44:-8-hash(i,13)*22,p=PAL.find(p=>{const X0=p.up?p.X-p.W:p.X;return x>X0-2&&x<X0+p.W+2&&p.up===(up?1:0)}),d=p?(p.fb??p.b)-.05:up&&x>190?2.3:6;if(old.some(o=>x>o[0]-2&&x<o[1]+2&&Math.abs(z-o[2]-(up?4:-4))<8))continue;g.when(-9,d,0);tree(x,z,1.2+.9*hash(i,14),i)}
   for(const p of PAL){if(p.n===11)continue;const X0=p.up?p.X-p.W:p.X,b=p.b,X1=X0+p.W,z=p.Z,s=p.up?1:-1;
     g.when(-9,b-.1+.03,9);if(hash(p.n,3)<.75){const y=1.5;B((X0+X1)/2,y/2,z+s*2.4,p.W-1,y,.45,'#8f8674',M.block);for(let i=0;i<7;i++){K.plant(X0+2+i*p.W/7.5,y-.05,z+s*2.4,1.1,hash(i,p.n),hash(i,p.n)<.5?'#a83a3a':undefined)}}
     // rows of vines and vegetables behind the wall

@@ -1,0 +1,11 @@
+// Between the houses on the uphill side stand garden walls, a gate and a raised garden. From the street nobody may look through to open ground there.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';import * as T from 'three';import {Geo} from '../src/geo.js';import {fronts} from '../src/front.js';import {street} from '../src/street.js';import {clay} from '../src/carve.js';import {unlzma} from '../src/lzma.js';
+const YEARS={1600:3.3,1625:3.6,1711:5.8,1893:6.9,1942:7.6,2026:8.95},GAPS={'between 7 and the loggia of 9':[117.7,139.7],'between the loggia of 9 and 11':[208.2,228.3]};
+test('no hole between numbers 7 and 9, nor between 9 and 11',()=>{
+  clay(unlzma(new Uint8Array(fs.readFileSync(new URL('../data/clay.bin',import.meta.url)))));const mat=new T.MeshBasicMaterial(),g=new Geo();fronts(g);street(g,[]);
+  // every triangle near the line of the fronts, with its years
+  const L=[];for(const m of g.build(mat,18,mat).children){const ix=m.geometry.index.array,P=m.geometry.attributes.position.array,E=m.geometry.attributes.aT;for(let i=0;i<ix.length;i+=3){const t=[0,1,2].map(j=>[P[ix[i+j]*3],P[ix[i+j]*3+1],P[ix[i+j]*3+2]]);if(Math.max(...t.map(p=>p[2]))<4.5||Math.min(...t.map(p=>p[2]))>6||Math.max(...t.map(p=>p[0]))<117||Math.min(...t.map(p=>p[0]))>229)continue;L.push([t,E.getX(ix[i]),E.getY(ix[i])])}}
+  assert.ok(L.length>200);/* by quarter metres along the street, so that each place asks only what stands there */const BY=new Map();for(const q of L){const xs=q[0].map(p=>p[0]);for(let i=Math.floor(Math.min(...xs)*4);i<=Math.floor(Math.max(...xs)*4);i++){if(!BY.has(i))BY.set(i,[]);BY.get(i).push(q)}}
+  const side=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]),hit=(u,x,y)=>(BY.get(Math.floor(x*4))??[]).some(([t,b,e])=>{if(u<=b||u>=e)return false;const q=[side(t[0],t[1],x,y),side(t[1],t[2],x,y),side(t[2],t[0],x,y)];return q.every(v=>v>=0)&&q.some(v=>v>0)||q.every(v=>v<=0)&&q.some(v=>v<0)});
+  const open=[];for(const [yr,u] of Object.entries(YEARS))for(const [nm,[a,b]] of Object.entries(GAPS))for(let x=a;x<=b;x+=.05)for(const y of [.3,1.2,1.7,2.4]){if(nm[8]==='7'&&x>130&&x<132.5)continue;/* the iron gate of the garden: one looks through its bars */if(!hit(u,x,y))open.push(yr+' '+nm+' x '+x.toFixed(2)+' y '+y)}
+  assert.deepEqual(open.slice(0,8),[])});
