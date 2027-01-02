@@ -1,5 +1,5 @@
 // Where one can walk: three floors of cells over the whole street. 0 is the street, the gardens and the ground floors with the stairs that rise from them; 1 and 2 are the upper floors. Two floors touch only in the doorway at the head of a stair.
-import {clamp,mix} from './base.js';import {ways,PAL} from './plan.js';import {land,WALKS,inPoly} from './land.js';import {TOWN} from './town.js';
+import {clamp,mix} from './base.js';import {ways,PAL} from './plan.js';import {land,WALKS,inPoly} from './land.js';import {TOWN} from './town.js';import {tight} from './tight.js';
 export const C=.25,X0=-92,Z0=-70,NX=2256,NZ=984,NF=3,N=NX*NZ;const BODY=.27,S2=1.414;
 export const ix=(x,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);return i<1||j<1||i>=NX-1||j>=NZ-1?-1:j*NX+i};
 /** The open ground outside: the street, the squares at both ends and the lanes as far as one can see into them. */
@@ -19,6 +19,7 @@ export function survey(u){
   const D=[],free=[],need=Math.ceil((BODY/C+.35)*8);
   for(let f=0;f<NF;f++){const d=new Uint8Array(N),F=flo[f],w=wall[f],a0=f?J0:1,a1=f?J1:NZ-1,b0=f?I0:1,b1=f?I1:NX-1;for(let j=a0;j<a1;j++)for(let i=b0;i<b1;i++){const k=j*NX+i;let ok=!w[k]&&F[k]>-9;if(ok)for(const q of [k+1,k+NX])if(F[q]>-9&&Math.abs(F[q]-F[k])>.42){ok=false;break}d[k]=ok?72:0}
     for(let j=a0;j<a1;j++)for(let i=b0;i<b1;i++){const k=j*NX+i;if(d[k])d[k]=Math.min(d[k],d[k-1]+8,d[k-NX]+8,d[k-NX-1]+11,d[k-NX+1]+11)}for(let j=a1-1;j>=a0;j--)for(let i=b1-1;i>=b0;i--){const k=j*NX+i;if(d[k])d[k]=Math.min(d[k],d[k+1]+8,d[k+NX]+8,d[k+NX+1]+11,d[k+NX-1]+11)}D.push(d);free.push(new Uint8Array(N))}
+  tight(u<5?1625:u<8?1893:2026).forEach((L,f)=>{for(const k of L)D[f][k]=0});
   // only what can be reached from the middle of the street
   {const s=ix(100.1,.1),Q=[[0,s]];free[0][s]=1;while(Q.length){const [f,k]=Q.pop();for(const d of [1,-1,NX,-NX]){const q=k+d;if(!free[f][q]&&D[f][q]>=need){free[f][q]=1;Q.push([f,q])}}for(const g of [f-1,f+1])if(g>=0&&g<NF&&sw[f][k]&&sw[g][k]&&!free[g][k]&&D[g][k]>=need&&Math.abs(flo[f][k]-flo[g][k])<.3){free[g][k]=1;Q.push([g,k])}}}
   return {free,flo,sw,D}}

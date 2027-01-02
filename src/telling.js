@@ -4,13 +4,13 @@ import * as T from 'three';import {clamp,mix,ease} from './base.js';
 const BONE=[1.75,1.52,1.14],OX=[.145,.017,.011];
 /** a, b: the part of the walk it is seen in. at: the moment it is placed for. x, y: where on the picture then, -1 to 1; d: how far off; s: height of the letters, in parts of the picture's height; l: the lines; top: a large year above them; arch: bent over a door; p: otherwise on a narrow screen; dark: dark letters, for bright places; say: the quiet sentence below. */
 export const BEATS=[
- {a:-.1,b:.36,at:.12,x:.02,y:.30,d:11,s:.085,top:'1550',l:['A street begins here'],p:{l:['A street','begins here'],y:.34},dark:1,say:'Above the old city there are only gardens. Surveyors mark out a new street with stakes and string.',y0:1550,y1:1550},
+ {a:-.1,b:.36,at:.12,x:.02,y:.30,d:11,s:.085,top:'1550',l:['A street begins here'],p:{l:['A street','begins here'],y:.34},dark:1,say:'Above the old city there are gardens, and some houses that must go. Surveyors mark out a new street with stakes and string.',y0:1550,y1:1550},
  {a:.42,b:.96,at:.66,x:0.16,y:0.2,d:10,s:.095,l:['For the very few'],p:{l:['For the','very few'],x:0},dark:1,say:'The city sells the plots, and only a handful of rich families can buy.',y0:1550,y1:1557},
  {a:1.04,b:1.60,at:1.36,x:.0,y:.34,d:11,s:.095,l:['Thirty years','of building'],p:{},dark:1,say:'From 1558 the first palaces go up, among masons, carts and dust.',y0:1558,y1:1588},
  {a:1.75,b:2.34,at:2.06,x:-.10,y:0.44,d:9,s:.10,l:['No two alike'],p:{l:['No two','alike'],x:0},dark:1,say:'Each family builds its own house, and wants its own front.',y0:1562,y1:1583},
  {a:2.46,b:2.82,at:2.66,x:-0.12,y:.36,d:6,s:.10,top:'1576',l:['The Rolli'],p:{},dark:1,say:'The Republic writes a list of the houses good enough for kings, cardinals and envoys. Its guests are sent to one of them by lot.',y0:1576,y1:1576},
- {a:3.72,b:4.40,at:4.06,x:-0.2,y:0.22,d:7,s:.095,top:'1625',l:['Always ready'],p:{x:0},dark:1,say:'The street is finished. Every house on the list must be ready to take in a guest of the Republic.',y0:1625,y1:1625},
- {a:4.63,b:5.06,at:4.72,x:0,y:.47,d:6,s:.085,arch:1,l:['Number nine'],p:{},say:'The lot has fallen on this house. The porter reads the letter and lets the guest in, with his trunks.',y0:1625,y1:1625},
+ {a:3.72,b:4.40,at:4.06,x:-0.2,y:0.22,d:7,s:.095,top:'1625',l:['Always ready'],p:{x:0},dark:1,say:'Most of the great houses now stand. Every house on the list must be ready to take in a guest of the Republic.',y0:1625,y1:1625},
+ {a:4.63,b:5.06,at:4.72,x:0,y:.47,d:6,s:.085,arch:1,l:['Number nine'],p:{},say:'Imagine the lot falling on this house. The porter reads the letter and lets the guest in, with his trunks.',y0:1625,y1:1625},
  {a:5.52,b:6.10,at:5.80,x:0,y:0.66,d:8,s:0.075,l:['At the family’s expense'],p:{l:['At the family’s','expense'],y:.50},g:.95,say:'Beds, silver, wax candles: the family makes room, and pays for everything.',y0:1625,y1:1625},
  {a:7.01,b:7.60,at:7.20,x:0,y:.30,d:9,s:.10,l:['Who may enter?'],p:{l:['Who may','enter?']},say:'The family, its servants, and whoever carries the right letter.',y0:1625,y1:1625},
  {a:7.98,b:8.70,at:8.28,x:.10,y:.34,d:8,s:0.085,l:['The last','empty plot'],p:{},dark:1,say:'From 1671 two brothers fill the gap with the tallest house of the street, the red one.',y0:1670,y1:1677},
@@ -23,7 +23,7 @@ export const BEATS=[
  {a:15.38,b:16.02,at:15.66,x:0,y:.16,d:11,s:.05,top:'1942',l:[],p:{},say:'Bombs fall on the street. The white palace, the red palace and number 12 are hit. People carry out what can be saved.',y0:1942,y1:1942},
  {a:16.4,b:16.86,at:16.62,x:-0.42,y:0.4,d:7,s:.095,l:['Scaffolding','again'],p:{},g:.5,say:'The white palace opens its doors in 1950, the red one in 1961.',y0:1950,y1:1961},
  {a:17.24,b:17.68,at:17.46,x:0,y:0.5,d:7,s:.095,l:['World Heritage'],p:{l:['World','Heritage']},dark:1,say:'Since 2006 the street is among the places that the whole world has promised to keep.',y0:2006,y1:2006},
- {a:17.90,b:18.34,at:18.10,x:0,y:0.1,d:3.3,s:0.052,top:'Today',l:['This door is yours'],p:{s:.06},g:.6,say:'Anyone may walk in.',y0:2026,y1:2026},
+ {a:17.90,b:18.34,at:18.10,x:0,y:0.1,d:3.3,s:0.052,top:'Today',l:['This door is yours'],p:{s:.06},g:.6,say:'Here, you can go inside.',y0:2026,y1:2026},
  {a:18.52,b:19.9,at:18.95,x:0,y:0.22,d:15,s:.10,l:['Look back'],p:{},dark:1,say:'Once you needed a title and a letter. Now some doors are open to anyone, and some are still shut.',y0:2026,y1:2026,last:1}];
 const FONT='Marcellus',PX=150;
 /** Writes the lines on a sheet: red the letters, green a soft ground behind them, blue the order in which the brush lays them. */

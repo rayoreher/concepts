@@ -11,7 +11,7 @@ export function own11(X){const {g,m,B,side,doorsOf,gaps,floor,u,small}=X,st=shee
   /** A slab of slate that stands a hand's breadth off the wall, and the picture on it. */
   const slab=(x,y,w,h,n,ph,o={})=>{B(x,y+h/2,.10,w,h,.045,SL,S,{aux:3,ao:.95});for(const a of [-1,1])for(const b of [.2,.8])rod([x+a*w*.38,y+h*b,0],[x+a*w*.38,y+h*b,.08],.02,IR,M.metal,6);pic(x,y+(h-ph)/2,ph*AR11[n],ph,n,{style:'thin',z:.155,...o})};
   const L93={hall:['party','mars','g7','harvest','saints','gC','night','g3','cato','annun','gS','g6','spit','g5','cecilia','gH'],l1:['cato','g4','night','gN','harvest','g1','cecilia','gC','g8','annun','gS','saints'],r1:['g5','harvest','gH','spit','g7','annun','night','g3','mars','gC','saints','g6']};
-  const L26={hall:{F:[],L:['mars','cecilia','cato'],R:['harvest','saints','night'],B:['cecilia','cato']},l1:{F:[],L:['night'],R:['spit','annun']},r1:{F:[],L:['night','saints'],R:['harvest'],B:['cato']}};
+  /* every picture once in the whole house */const L26={hall:{F:[],L:['mars','cecilia'],R:['cato']},l1:{F:[],L:['night'],R:['annun','spit']},r1:{F:[],L:['saints'],R:[]}};
   O.dress=(r,q,f,y,h,holes)=>{if(!r.k)return;const hi=y+h-.18,win=(r.ext??'').includes(q),c={hall:'#6a3430',l1:'#5a6248',r1:'#7a6238'}[r.id];
     if(!now){hangings(f,y+.95,hi,holes,c,M.cloth,{band:'#b89a58'});row(f,holes,y,hi,L93[r.id],'FBLR'.indexOf(q),{two:1,style:'gilt',label:1,ar:AR,big:r.id==='hall'?1.15:1});if(win)for(const t of holes)if(t[1]>y+.3)curtains((t[0]+t[2])/2,t[2]-t[0],Math.min(hi-.1,t[3]+.06),y+.06,c);return}
     if(r.id==='l1'&&q==='B'){slab(f.w/2,y+.45,2.9,2.75,'ecce',1.45);return}

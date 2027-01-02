@@ -2,7 +2,7 @@
 // Inside a house x runs along the front, seen from the street from left to right, and d is the depth behind the front. Metres. Sources and guesses: study/palaces.md
 /** Years on the walk, as steps. */
 export const Y={1625:3.6,1677:4.9,1684:5.0,1716:5.95,1740:6.2,1773:6.45,1893:6.9,1942:7.6,2026:8.95};
-import {SET9,SET18,SET4,SET11,SET3,SET5,SET1,SET2,SET6,SET8,SET12} from './sets.js';
+import {STANDS} from './genoa/museum.js';import {SET9,SET18,SET4,SET11,SET3,SET5,SET1,SET2,SET6,SET8,SET12} from './sets.js';
 const R=(id,k,r,y,h,v,o={})=>({id,k,r,y,h,v,...o});
 /** A doorway: floor, place, along which wall it lies, width, height, shape (0 straight, 1 arch, n>1 that many arches on columns). */
 const D=(k,x,d,a,w=1.4,h=2.7,n=0,o={})=>({k,x,d,a,w,h,n,...o});
@@ -54,7 +54,7 @@ export const PAL=[
   R('l1',1,[.8,.9,5.2,5.5],6.75,4.9,'l',{fl:1,cl:'#d8cfba',ext:'FL',note:'Astrology. Strozzi never finished this vault: the white garland is only drawn.'}),R('cab',1,[.8,5.95,5.2,7.6],6.75,3.4,'b',{fl:1,cl:'#d8cfba'}),R('r1',1,[16.3,.9,20.7,5.5],6.75,4.9,'l',{fl:1,cl:'#d8cfba',ext:'FR',note:'A woman at the helm of a ship, and tritons with the flag of Genoa, by Bernardo Strozzi.'}),R('r2',1,[16.3,6,20.7,11.2],6.75,4.4,'c',{fl:1,cl:'#d8cfba',ext:'R',own0:1}),
   R('ante',1,[6.3,8.7,15.2,15.6],6.75,4.9,'l',{fl:1,cl:'#dcd4c0',note:'Soldiers, in seven half-moons, painted in the 1590s.'}),R('log',1,[6.3,16.2,15.2,19.4],6.75,4.2,'x',{fl:4,cl:B,bay:[3,1],open:1}),R('ter',1,[15.8,16.2,20.4,34.6],6.75,3,'o',{fl:4,cl:G,rail:'L'}),R('upg',1,[1,35.2,20.4,62],6.75,3.4,'o',{garden:3,own0:2,cl:'#8f8a78',note:'The garden on the hill, a storey above the street.'})],
  doors:[D(0,10.75,.45,'x',2.1,3.9,1,{main:1}),D(0,10.75,7.7,'x',2.6,3.6,1),D(0,10.75,15.9,'x',2.6,3.6,1),D(0,10.75,19.7,'x',8.2,4.4,3),D(0,5.95,9.15,'d',1.9,3.1,1),D(1,5.95,18.25,'d',1.8,2.9,1),D(1,10.75,8.4,'x',1.6,2.9),D(1,10.75,15.9,'x',1.8,2.9,1),D(1,15.5,17.8,'d',1.5,2.7),D(1,18.1,34.9,'x',3,2.8,1),D(1,5.42,3.1,'d',1.15,2.45),D(1,3.4,5.72,'x',1.1,2.3),D(1,16.07,3.1,'d',1.15,2.45),D(1,13.6,3.1,'d',1.15,2.45,0,{b:5.33}),D(1,18.5,5.75,'x',1.15,2.4)],stairs:[three(0,[.9,8,5.6,19.4],'R',.15,6.75,2.3)]},
-{n:8,up:0,X:96.1,Z:-4.65,W:29.1,D:22.6,H:17,b:2.85,name:'Palazzo Lazzaro and Giacomo Spinola',later:'this half later Saluzzo',text:'Begun in 1583. One front, but two houses, made alike for two brothers of the Spinola family.',cls:'On the Rolli lists.',own:1,priv:1,plan:'1622',
+{n:8,up:0,X:96.1,Z:-4.65,W:29.1,D:22.6,H:17,b:2.85,name:'Palazzo Lazzaro and Giacomo Spinola',later:'this half later Saluzzo',text:'Begun in 1583. One front, but two houses, made alike for two cousins of the Spinola family.',cls:'On the Rolli lists.',own:1,priv:1,plan:'1622',
  rooms:[...H8.rooms,...mirror(H8.rooms,29.1).map(r=>r.id==='hallm'?{...r,fl:12,fb:[[0,.34,5]],note:'Doge Antoniotto Adorno frees Pope Urban VI, besieged at Nocera in 1385. Lazzaro Tavarone painted this story here in 1624.'}:{...r,note:r.k?r.note:undefined})],doors:[...H8.doors,...mirror(H8.doors,29.1).map(d=>d.main?{...d,main:2}:d)],stairs:[...H8.stairs,...mirror(H8.stairs,29.1)],
  second:{n:10,name:'Palazzo Lazzaro and Giacomo Spinola',later:'this half later Cattaneo Adorno',text:'The other half of the same building. The Adorno family came in 1609.',cls:'On the Rolli lists.'}},
 {n:9,up:1,X:193.2,Z:5,W:38.5,D:62,H:20,b:2.1,name:'Palazzo Nicolò Grimaldi',later:'later Doria Tursi',text:'The largest house in the street. Nicolò Grimaldi, called the Monarch for his many titles, had it begun in 1565 by Domenico and Giovanni Ponzello. The town hall since the 1800s.',cls:'In 1576 one of only three houses fit for a pope, an emperor or a king.',plan:'1818',own:1,
@@ -87,6 +87,10 @@ export const toWorld=(p,x,d)=>p.up?[p.X-x,p.Z+d]:[p.X+x,p.Z-d];
 export const toLocal=(p,X,Z)=>p.up?[p.X-X,Z-p.Z]:[X-p.X,p.Z-Z];
 /** Every door of the street, with its number: where one stands before it, and which way one faces to go in. */
 /** Where the hoist of a building site stands: never before a door. */
+/** When a hoist stands, and when a stone hangs from it. The mast is complete before the rope comes, and stays until the rope is gone (it needs .125 to rise and to go). */
+export const hoistTime=p=>{const b=p.fb??p.b,rope=[b+.03,b+p.H/20+.05];return {rope,mast:[rope[0]-.13,rope[1]+.13]}};
+/** How far out from the scaffold its stone hangs: clear of the boards, and of the carts. */
+export const HOIST_OUT=.5;
 export const hoistAt=p=>{const X0=p.up?p.X-p.W:p.X,D=p.doors.filter(d=>d.main).map(d=>toWorld(p,d.x,0)[0]),far=f=>{const x=X0+p.W*f;return x-1.9<X0+.5?-9:Math.min(...D.map(d=>Math.min(Math.abs(x-1.9-d),Math.abs(x+.2-d)+.6)),9)};return X0+p.W*[.78,.72,.84,.66,.9,.94,.58,.5,.42,.35,.28].reduce((a,f)=>far(a)>=2.3||far(a)>=far(f)?a:f)};
 export const DOORS=PAL.flatMap(p=>p.doors.filter(d=>d.main).map(d=>{const q=d.main===2?{...p,...p.second}:p,[x,z]=toWorld(p,d.x,-1.5);return {p,n:q.n,x,z,b:p.up?90:-90,w:d.w,h:d.h,dx:d.x,q,open:p.open??p.b+.8}}));
 const x0n=r=>r.r[0];
@@ -117,7 +121,7 @@ const er=u=>u<5.3?1:u<6.5?2:u<7.52?3:4,SET={1:(r,u)=>SET1(r.id,er(u)),2:(r,u)=>S
   if(e===4)return {hall:[['mirror7',9.5,4.5,0,1.5,.9],['bench',7.0,6.9,0,1.8,.5],['bench',12.0,6.9,0,1.8,.5],['stand7',6.4,2.3,1,.4,.3]],l1:[['mirror7',3.0,2.9,0,1.1,.8],['stand7',1.2,4.9,1,.4,.3]],r1:[['bench',18.5,3.1,0,1.5,.5],['stand7',20.2,4.9,3,.4,.3]],ante:[['desk7',13.6,10.2,2,1.7,.7],['bench',8.2,12.2,1,1.8,.5]],atr:[['settle',7.5,2.2,1,1.2,.42]]}[I]??[];
   return {ante:[['settle',7.0,11.2,1,1.9,.55]]}[I]??[]}};
 /** What stands in a room: [thing, x, d, quarter turns, width, depth, more]. Walls and ways both use this list. */
-export function furniture(r,p,u){if(p.own)return SET[p.n]?.(r,u)??[];const [x0,d0,x1,d1]=r.r,W=x1-x0,D=d1-d0,cx=(x0+x1)/2,cd=(d0+d1)/2,o=[],e=u<5.3?1:u<6.5?2:u<7.52?3:4,ds=p.doors.filter(d=>d.k===r.k),far=(x,d,w)=>ds.every(q=>Math.hypot(q.x-x,q.d-d)>q.w/2+.55+w),no=(r.id.match(/\d/)?.[0]??0)*1,pick=(p.n*7+x0*3.7+d0*5.3+r.k*11|0)%4;
+export function furniture(r,p,u){const st=u>=7.52&&STANDS[p.n+'.'+r.id]||[];if(p.own)return [...SET[p.n]?.(r,u)??[],...st];const [x0,d0,x1,d1]=r.r,W=x1-x0,D=d1-d0,cx=(x0+x1)/2,cd=(d0+d1)/2,o=[],e=u<5.3?1:u<6.5?2:u<7.52?3:4,ds=p.doors.filter(d=>d.k===r.k),far=(x,d,w)=>ds.every(q=>Math.hypot(q.x-x,q.d-d)>q.w/2+.55+w),no=(r.id.match(/\d/)?.[0]??0)*1,pick=(p.n*7+x0*3.7+d0*5.3+r.k*11|0)%4;
   const wall=(k,x,d,w=.5,dp=.5,turn=0,m)=>{if(x-(turn%2?dp:w)/2<x0+.02||x+(turn%2?dp:w)/2>x1-.02||d-(turn%2?w:dp)/2<d0+.02||d+(turn%2?w:dp)/2>d1-.02)return false;if(far(x,d,w/2)&&o.every(q=>q[0]==='carpet'||Math.hypot(q[1]-x,q[2]-d)>.3+(Math.max(q[4],q[5])+w)*.5)){o.push([k,x,d,turn,w,dp,m]);return true}return false},open=!(r.ext??'').includes('B');
   if(['o','x','b','oval'].includes(r.v)||r.garden||r.id==='dummy'||r.gold)return o;
   if(r.fur==='busts'){for(let i=0;i<4;i++)for(const s of [0,1]){if(W>=D)wall('bust',x0+W*(i+.5)/4,s?d1-.38:d0+.38,.5,.5,s?0:2);else wall('bust',s?x1-.38:x0+.38,d0+D*(i+.5)/4,.5,.5,s?3:1)}return o}
