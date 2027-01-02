@@ -61,5 +61,6 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
   return { G, near, build, draw(s, book, open, tall) {
     runs.uWarm.value = (1 - s.dim * .75) * (1 - s.charge * .5); S0.draw(s); G.children.forEach(c => { if (c !== near && c !== floor) c.visible = s.front < .97 })
     stuff.fire(flames, s.time, (1 - s.dim * .6) * (1 - s.charge * .9))
-    for (const c of cables) { const x = !tall && c.x < -1 ? c.x * open + .04 * (1 - open) : c.x; book.localToWorld(c.u.uA.value.set(x, c.y, -.2)); book.localToWorld(q.set(x * 1.35 + (x ? 0 : c.u.uD.value.x * .1), c.y * 1.4, -.5)); c.u.uB.value.copy(q); c.u.uB.value.z = Math.max(q.z, -.2) } } }
+    // a cable stays in the spine or in the edge of the book. It never moves along with the cover: the cover comes down on it
+    for (const c of cables) { const left = !tall && c.x < -1, x = left ? -.13 : c.x, low = -.34 + c.u.uThick.value; book.localToWorld(c.u.uA.value.set(x, c.y, -.2)); book.localToWorld(q.set(left ? -.8 : x * 1.35 + (x ? 0 : c.u.uD.value.x * .1), c.y * (left ? 1.15 : 1.4), -.5)); c.u.uB.value.copy(q); c.u.uB.value.z = Math.max(q.z, left ? low : -.2); c.over ??= c.u.uC.value.z; if (left) c.u.uC.value.z = c.over + (low - c.over) * Math.min(1, s.front * 2) } } }
 }

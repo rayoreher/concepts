@@ -16,7 +16,7 @@ const $ = i => document.getElementById(i), FROM = 'concepts.orbs', OPEN = 20, FR
 export async function open(works, tags, go, leave, note = () => {}) {
   note(.3); sessionStorage.removeItem(FROM)
   const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())), type = document.fonts.load('40px Marcellus'); note(.36)
-  const B = scene($('stage'), works, D.age, hall, D.rise), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest, I = D.rise, Z = I.sleep, O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
+  const B = scene($('stage'), works, D.age, hall, D.rise, D.title), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest, I = D.rise, Z = I.sleep, O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
   let at = 0, turning = null, chosen = null, since = Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = -1, pose = null, fixed = false, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
   // asleep: how long already, how much is made, and what the eye did in its last moment
   let made = false, slept = 0, share = .4, rest = null, last = null, sat = '', dream = null

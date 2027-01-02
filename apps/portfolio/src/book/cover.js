@@ -4,10 +4,11 @@ import { drawRune } from './runes.js'
 import { traces } from './world.js'
 import { noise, worn, crack } from './old.js'
 import { EYE_AT, wheel, pins } from './machine.js'
+import { letters } from './title.js'
 import * as L from './light.js'
 const DOT = 488, W = 2.1
 
-export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around, A, brass: brassMap, FONT, M0 }) {
+export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around, A, brass: brassMap, FONT, M0, name }) {
   const hh = H / 2 + .05, hw = W / 2, eyeY = EYE_AT[1], Z = EYE_AT[2], { iron, brass, copper } = M0, pw = Math.round(W * DOT), ph = Math.round((H + .1) * DOT), X = x => (x + hw) * DOT, Y = y => (hh - y) * DOT, tall = H > 2.8, rnd = seeded(61)
   const black = A.old(mat({ color: '#101315', roughness: .6, metalness: .2, envMap: around, envMapIntensity: .4 }), { film: .6 }), rubber = A.old(mat({ color: '#1b1b19', roughness: .9 }), { film: .8 }), red = A.old(mat({ color: '#3f150e', roughness: .85 }), { film: .8 }), lamp = new T.MeshBasicMaterial()
   const at = (g, m, x, y, z = 0, turn = 0) => { const q = new T.Mesh(g, m); q.position.set(hw - .02 + x, y, Z + z); q.rotation.z = turn; q.castShadow = q.receiveShadow = true; hinge.add(q); return q }
@@ -20,6 +21,7 @@ export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around,
   // the skin: colour, height, and where it is metal, painted at the same time
   const sheet = (w, h, fill) => { const g = document.createElement('canvas').getContext('2d'); g.canvas.width = w; g.canvas.height = h; g.fillStyle = fill; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; return g }, tex = g => paint(g.canvas.width, g.canvas.height, q => q.drawImage(g.canvas, 0, 0), false)
   const high = sheet(pw, ph, '#808080'), how = sheet(pw, ph, 'rgb(0,175,0)'), lit = sheet(pw, ph, '#000')
+  const title = letters(T, name, { FONT, paint, blots, mat, around, A, brassMap, x: 0, y: eyeY + 1.0 })
   const skin = yield* paint.slow(pw, ph, function* (g, w, h) {
     g.fillStyle = '#2a211b'; g.fillRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; blots(g, w, h, rnd, 190, '5,6,7', 20, 130, .55); blots(g, w, h, rnd, 90, '104,72,44', 12, 90, .32); blots(g, w, h, rnd, 26, '52,74,70', 20, 90, .3); blots(high, w, h, rnd, 2600, '0,0,0', 2, 7, .35); blots(high, w, h, rnd, 1900, '255,255,255', 2, 6, .3)
     for (const [a, b, c, d] of [[0, 0, 110, 0], [w, 0, w - 110, 0], [0, 0, 0, 110], [0, h, 0, h - 110]]) { const q = g.createLinearGradient(a, b, c, d); q.addColorStop(0, 'rgba(122,84,50,.5)'); q.addColorStop(1, 'rgba(122,84,50,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h) }
@@ -35,6 +37,7 @@ export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around,
     for (let i = 0; i < 300; i++) { g.strokeStyle = `rgba(160,146,118,${.15 + rnd() * .35})`; g.lineWidth = 1 + rnd() * 1.8; const q = seeded(5000 + i), k = seeded(1000 + i); k(); const x = k() * w, y = k() * h, l = 5 + k() * 13, e = 7 + k() * 9; crack(g, q, x + 1, y + 1, l, e, k() * 6.3) }
     for (const [a, b, c, d] of [[0, 0, 90, 0], [w, 0, w - 90, 0], [0, 0, 0, 90], [0, h, 0, h - 120]]) { const q = g.createLinearGradient(a, b, c, d); q.addColorStop(0, 'rgba(10,7,4,.75)'); q.addColorStop(1, 'rgba(10,7,4,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h) }
     yield
+    title.bed(g, high, X, Y, DOT); yield
     // grooves for the lines
     for (const p of ways) for (const [q, c, l] of [[high, '#101010', 9], [g, '#0a0806', 8], [g, '#8a5526', 3.4], [how, 'rgb(0,110,210)', 3.4]]) { q.strokeStyle = c; q.lineWidth = l; q.beginPath(); p.forEach((e, i) => q[i ? 'lineTo' : 'moveTo'](...e)); q.stroke() }
     open.forEach(([cx, cy, a, b], n) => { // inside
@@ -49,8 +52,9 @@ export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around,
   yield; const face = at(new T.PlaneGeometry(W, H + .1), A.old(new T.MeshStandardMaterial({ map: skin, bumpMap: tex(high), bumpScale: 3.6, roughnessMap: tex(how), metalnessMap: null, roughness: 1, envMap: around, envMapIntensity: .5, emissiveMap: tex(lit), emissive: '#fff' }), { dust: 1, film: .9 }), 0, 0, .003); face.material.metalnessMap = face.material.roughnessMap; face.material.metalness = 1; face.castShadow = false
   yield; const flow = at(new T.PlaneGeometry(W, H + .1), glow(L.TRACE, { uMap: { value: paint(pw, ph, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; traces(g, ways, 2.6) }, false) }, uRest: { value: .12 }, uRead: { value: .6 } }), 0, 0, .006); flow.castShadow = false; flow.material.depthTest = true
   yield
-  // gold letters, rubbed by many hands
-  const stamp = paint(pw, ph, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.font = `168px ${FONT}`; g.fillText('Concepts', w / 2, Y(eyeY + .94)); g.lineWidth = 4.5; for (let i = 0; i < 12; i++) drawRune(g, (i * 5 + 2) % 26, w / 2 + (i - 5.5) * 54 - 14 - (tall ? 0 : 90), Y(eyeY - .9), 7); g.globalCompositeOperation = 'multiply'; blots(g, w, h, rnd, 420, '0,0,0', 4, 22, 1); g.strokeStyle = 'rgba(0,0,0,.85)'; for (let i = 0; i < 170; i++) { g.lineWidth = .8 + rnd() * 1.6; crack(g, rnd, rnd() * w, rnd() * h, 7, 11) } }, false)
+  yield* title.make(at); yield
+  // gold runes, rubbed by many hands
+  const stamp = paint(pw, ph, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.lineWidth = 4.5; for (let i = 0; i < 12; i++) drawRune(g, (i * 5 + 2) % 26, w / 2 + (i - 5.5) * 54 - 14 - (tall ? 0 : 90), Y(eyeY - .9), 7); g.globalCompositeOperation = 'multiply'; blots(g, w, h, rnd, 420, '0,0,0', 4, 22, 1); g.strokeStyle = 'rgba(0,0,0,.85)'; for (let i = 0; i < 170; i++) { g.lineWidth = .8 + rnd() * 1.6; crack(g, rnd, rnd() * w, rnd() * h, 7, 11) } }, false)
   const gold = at(new T.PlaneGeometry(W, H + .1), A.old(new T.MeshStandardMaterial({ ...brassMap, color: '#ffe2a8', metalness: .55, alphaMap: stamp, emissive: '#ffae50', emissiveIntensity: .3, transparent: true, envMap: around, envMapIntensity: 1.2 }), { kind: 'brass', rust: .35, dust: .5, film: .5 }), 0, 0, .008); gold.castShadow = false
   yield
   // rivets and pins, all in one go; a few are lost
@@ -86,5 +90,5 @@ export function* cover(T, hinge, H, { paint, blots, grain, glow, U, mat, around,
   const lamps = [0, 1, 2, 3, 4].map(i => { const m = at(new T.BoxGeometry(.026, .03, .02), new T.MeshBasicMaterial(), .79 + i * .042, low + .115, .012); m.castShadow = false; return m }); at(new T.BoxGeometry(.25, .06, .016), black, .874, low + .115, .008)
   studs.forEach((list, m) => pins(T, hinge, m ? brass : iron, list.map(([x, y, z, r]) => [hw - .02 + x, y, Z + z, r])))
   return { iron, brass, draw(s) {
-    const c = U.uLight.value, wake = U.uWake.value, beat = .5 + .5 * Math.sin(s.time * 1.6); hinge.visible = true; gold.material.emissiveIntensity = .75 + .2 * Math.sin(s.time * 1.1); face.material.emissive.copy(c); face.material.emissiveIntensity = .7 + 1.3 * wake + .5 * beat; flow.material.uniforms.uRead.value = .5 + wake; lamp.color.copy(c).multiplyScalar(.5 + 1.6 * beat); juice.material.color.copy(c).multiplyScalar(.9 + .5 * beat + wake); gears.forEach(g => { g.rotation.z = g.userData * s.time * (.12 + .0) + g.userData * wake * 2.2 }); lamps.forEach((m, i) => m.material.color.copy(c).multiplyScalar(Math.sin(s.time * (2 + i * 1.3) + i * 9) > .1 ? 2.2 : .12)) } }
+    const c = U.uLight.value, wake = U.uWake.value, beat = .5 + .5 * Math.sin(s.time * 1.6); hinge.visible = true; title.light(c, .55 + 1.5 * wake + .35 * beat); gold.material.emissiveIntensity = .75 + .2 * Math.sin(s.time * 1.1); face.material.emissive.copy(c); face.material.emissiveIntensity = .7 + 1.3 * wake + .5 * beat; flow.material.uniforms.uRead.value = .5 + wake; lamp.color.copy(c).multiplyScalar(.5 + 1.6 * beat); juice.material.color.copy(c).multiplyScalar(.9 + .5 * beat + wake); gears.forEach(g => { g.rotation.z = g.userData * s.time * (.12 + .0) + g.userData * wake * 2.2 }); lamps.forEach((m, i) => m.material.color.copy(c).multiplyScalar(Math.sin(s.time * (2 + i * 1.3) + i * 9) > .1 ? 2.2 : .12)) } }
 }

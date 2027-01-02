@@ -114,15 +114,20 @@ gl_FragColor=vec4(uLight*s*smoothstep(.25,.8,uCharge)*(1.-uGrow)*1.3,0.);}`
 const METAL = `
 #ifdef OLD_METAL
 vec4 e=texture2D(uGrit,q*12.7+c.ga*.35),run=texture2D(uGrit,vec2(vOwn.x*3.1+a.r*.2,vOwn.y*.37+vOwn.z));
-vec3 P=-vViewPosition,px=dFdx(P),py=dFdy(P);float bend=length(fwidth(normal))/max(length(px)+length(py),1e-5);
-float rub=smoothstep(14.,70.,bend)*smoothstep(.42,.6,c.r*.55+e.b*.45)*smoothstep(.3,.55,b.a),ru=smoothstep(.69-uOld.x*.34,.75-uOld.x*.34,b.g*.36+c.b*.24+f.g*.16+e.r*.1+run.g*.14)*(1.-rub),hole=smoothstep(.6,.74,f.a*.55+e.b*.45);
-vec3 m=vOwn-uMid;float gap=0.;for(int i=0;i<5;i++){float w=(length(m.xy)-uNook[i].x)/uNook[i].y;gap=max(gap,exp(-w*w));}gap*=smoothstep(.1,.03,m.z)*(.55+.8*f.r)*step(length(m.xy),.72);gap=clamp(gap+.55*smoothstep(.6,.8,c.a*.6+f.b*.4)*(1.-rub),0.,1.);
-vec3 rc=mix(uRustA,uRustB,smoothstep(.32,.68,c.g*.45+e.a*.55));rc=mix(rc,uRustC,smoothstep(.56,.72,f.b*.55+e.g*.3+run.b*.15)*.75);rc*=.55+1.15*e.g;
-diffuseColor.rgb*=.3+.55*c.a*f.g+.1*e.r;diffuseColor.rgb=mix(diffuseColor.rgb,rc,ru*.96);diffuseColor.rgb=mix(diffuseColor.rgb,uBare*(.7+.7*e.a),rub*.85);diffuseColor.rgb*=1.-.75*hole*(1.-rub);
+vec3 m=vOwn-uMid.xyz;float rust=uOld.x*mix(uMid.w,1.,smoothstep(.68,.8,length(m.xy)));vec3 P=-vViewPosition,px=dFdx(P),py=dFdy(P);float bend=length(fwidth(normal))/max(length(px)+length(py),1e-5);
+float rub=smoothstep(14.,70.,bend)*smoothstep(.42,.6,c.r*.55+e.b*.45)*smoothstep(.3,.55,b.a),ru=smoothstep(.69-rust*.34,.75-rust*.34,b.g*.36+c.b*.24+f.g*.16+e.r*.1+run.g*.14)*(1.-rub),hole=smoothstep(.6,.74,f.a*.55+e.b*.45);
+float gap=0.;for(int i=0;i<5;i++){float w=(length(m.xy)-uNook[i].x)/uNook[i].y;gap=max(gap,exp(-w*w));}gap*=smoothstep(.1,.03,m.z)*(.55+.8*f.r)*step(length(m.xy),.72);gap=clamp(gap+.55*smoothstep(.6,.8,c.a*.6+f.b*.4)*(1.-rub),0.,1.);
+vec3 rc=mix(uRustA,uRustB,smoothstep(.32,.68,c.g*.45+e.a*.55));rc=mix(rc,uRustC,smoothstep(.56,.72,f.b*.55+e.g*.3+run.b*.15)*(.15+.8*rust));rc*=.55+1.15*e.g;
+diffuseColor.rgb*=.3+.55*c.a*f.g+.1*e.r+1.1*max(0.,.5-rust)*(.5+.8*c.a);diffuseColor.rgb=mix(diffuseColor.rgb,rc,ru*.96);diffuseColor.rgb=mix(diffuseColor.rgb,uBare*(.7+.7*e.a),rub*.85);diffuseColor.rgb*=1.-.75*hole*(1.-rub);
 metalnessFactor=mix(metalnessFactor*(1.-.97*ru),1.,rub);roughnessFactor=mix(max(roughnessFactor,.52)+.3*e.g,.97,ru);roughnessFactor=mix(roughnessFactor,.4+.3*e.b,rub);
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.016,.011,.008)*(.5+e.r),gap*.94);metalnessFactor*=1.-gap;roughnessFactor=mix(roughnessFactor,1.,gap);
-float h=(ru*(.7+.6*c.g)+.55*f.r+.5*e.g-1.1*hole)*.0042;vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dFdx(h)*r1+dFdy(h)*r2));
+// the relief: how high the metal is here and a little further on. Measured in the pattern itself and not between two pixels, or it would flicker
+vec2 qx=dFdx(q),qy=dFdy(q);float h0=relief(q,a,rust),far=max(.003,.7*max(length(qx),length(qy)));vec2 up2=vec2(relief(q+vec2(far,0.),a,rust)-h0,relief(q+vec2(0.,far),a,rust)-h0)/far*.0046*smoothstep(.02,.004,far);vec3 r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);normal=normalize(abs(det)*normal-sign(det)*(dot(up2,qx)*r1+dot(up2,qy)*r2));
 #endif
+`
+/** Stands before the shader of every old metal. */
+export const RELIEF = `
+float relief(vec2 q,vec4 a,float rust){vec4 b=texture2D(uGrit,q*.83+.37),c=texture2D(uGrit,mat2(.8,.6,-.6,.8)*q*2.9+a.rg*.5),f=texture2D(uGrit,mat2(.38,.92,-.92,.38)*q*6.3+b.ba*.6),e=texture2D(uGrit,q*12.7+c.ga*.35);return smoothstep(.64-rust*.34,.74-rust*.34,b.g*.36+c.b*.24+f.g*.16+e.r*.1+.07)*(.7+.6*c.g)+.55*f.r+.5*e.g-1.1*smoothstep(.6,.74,f.a*.55+e.b*.45);}
 `
 export const OLD = `{vec2 q=vOwn.xy+vOwn.z*vec2(.63,.41);vec4 a=texture2D(uGrit,q*.21+.13),b=texture2D(uGrit,q*.83+.37),c=texture2D(uGrit,mat2(.8,.6,-.6,.8)*q*2.9+a.rg*.5),f=texture2D(uGrit,mat2(.38,.92,-.92,.38)*q*6.3+b.ba*.6);float up=dot(inverseTransformDirection(normal,viewMatrix),vec3(0.,.5,.866));
 ${METAL}

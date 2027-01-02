@@ -13,7 +13,7 @@ export const wheel = (T, r, n, deep, thick, bore, hurt = 0, seed = 1) => {
 /** Many small heads of pins in one go: [x, y, z, size]. */
 export const pins = (T, to, m, list) => { const I = new T.InstancedMesh(worn(new T.SphereGeometry(.026, 10, 7), .003, 40), m, list.length), M = new T.Matrix4(); list.forEach(([x, y, z, r], i) => I.setMatrixAt(i, M.makeScale(r, r, r * .8).setPosition(x, y, z))); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; to.add(I); return I }
 
-export function machine(T, { glow, mat, around, A, iron: ironMap, brass: brassMap, hurt }) {
+export function machine(T, { glow, mat, around, A, iron: ironMap, brass: brassMap, hurt, tick }) {
   const iron = A.old(mat({ ...ironMap, envMap: around, envMapIntensity: .7 }), { kind: 'iron' }), brass = A.old(mat({ ...brassMap, envMap: around, envMapIntensity: .8 }), { kind: 'brass' }), copper = A.old(mat({ color: '#8a4a26', metalness: 1, roughness: .55, envMap: around, envMapIntensity: .7 }), { kind: 'copper' })
   const G = new T.Group(), at = (g, m, x, y, z = 0, turn = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.rotation.z = turn; q.castShadow = q.receiveShadow = true; G.add(q); return q }, ring = (r, t, m, z) => at(worn(new T.TorusGeometry(r, t, 12, 120), .004 + .005 * hurt, 13, r * 9), m, 0, 0, z)
   G.position.set(...EYE_AT); const big = at(wheel(T, .66, 44, .04, .022, .5, hurt, 5), iron, 0, 0, .006), inner = at(wheel(T, .535, 60, .018, .016, .47, hurt, 9), brass, 0, 0, .066); ring(.55, .05, iron, .03); ring(.475, .03, brass, .05); ring(.43, .016, copper, .075)
@@ -30,5 +30,6 @@ export function machine(T, { glow, mat, around, A, iron: ironMap, brass: brassMa
   const d = new T.RingGeometry(.0001, .46, 72, 14), p = d.attributes.position, uv = d.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i) / .46, y = p.getY(i) / .46; uv.setXY(i, x * .5 + .5, y * .5 + .5); p.setZ(i, .085 * Math.sqrt(Math.max(0, 1 - x * x - y * y))) }
   const eye = at(d, glow(L.EYE), 0, 0, .035); eye.castShadow = false; Object.assign(eye.material, { depthTest: true, depthWrite: true, transparent: false, blending: T.NormalBlending })
   studs.forEach((list, m) => pins(T, G, m ? brass : iron, list))
-  return { G, iron, brass, copper, turn(time, wake) { big.rotation.z = -.16 * (time * .12 + wake * 2.2); inner.rotation.z = .3 * (time * .12 + wake * 2.2) } }
+  // the wheels do not glide, they tick: half a tooth, a small jump back, then rest
+  return { G, iron, brass, copper, turn(time, wake) { const t = time / tick, f = Math.min(1, (t % 1) * 5), n = Math.floor(t) + f * f * (3 - 2 * f) + .22 * Math.sin(f * 3.1416) * f; big.rotation.z = -n * 3.1416 / 44 - wake * .36; inner.rotation.z = n * 3.1416 / 60 + wake * .66 } }
 }

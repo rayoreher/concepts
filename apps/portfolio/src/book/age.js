@@ -26,9 +26,9 @@ export function age(T, A, { paint, blots, mat, glow, U }) {
   const old = (m, { kind, rust = A.rust, dust = A.dust, film = .4 } = {}) => {
     const before = m.onBeforeCompile, had = m.userData.old = (m.userData.more ?? (m.userData.dusk ? 'dusk' : 'dry')) + (kind ? 'metal' : ''), [a, b, c, d] = RUST[kind] ?? RUST.iron
     m.onBeforeCompile = (s, r) => {
-      before.call(m, s, r); Object.assign(s.uniforms, { uGrit: spots, uRustA: { value: col(a) }, uRustB: { value: col(b) }, uRustC: { value: col(c) }, uBare: { value: col(d) }, uMid: { value: new T.Vector3(...EYE_AT) }, uNook: { value: NOOKS.map(n => new T.Vector2(...n)) }, uOld: { value: new T.Vector3(kind ? rust : 0, dust, film) } })
+      before.call(m, s, r); Object.assign(s.uniforms, { uGrit: spots, uRustA: { value: col(a) }, uRustB: { value: col(b) }, uRustC: { value: col(c) }, uBare: { value: col(d) }, uMid: { value: new T.Vector4(...EYE_AT, A.eye.rust) }, uNook: { value: NOOKS.map(n => new T.Vector2(...n)) }, uOld: { value: new T.Vector3(kind ? rust : 0, dust, film) } })
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 own;varying vec3 vOwn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvOwn=(instanceMatrix*vec4(position,1.)).xyz;\n#else\nvOwn=own;\n#endif')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit;uniform vec3 uRustA,uRustB,uRustC,uBare,uMid,uOld;uniform vec2 uNook[5];varying vec3 vOwn;' + (kind ? '\n#define OLD_METAL' : '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + L.OLD)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit;uniform vec3 uRustA,uRustB,uRustC,uBare,uOld;uniform vec4 uMid;uniform vec2 uNook[5];varying vec3 vOwn;' + (kind ? '\n#define OLD_METAL\n' + L.RELIEF : '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + L.OLD)
     }
     m.customProgramCacheKey = () => had; return m
   }
