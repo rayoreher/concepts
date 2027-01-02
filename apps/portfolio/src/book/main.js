@@ -7,15 +7,22 @@ import { ring } from './ring.js'
 import { orbs } from './orbs.js'
 import { scene } from './scene.js'
 import { loader } from './load.js'
-const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
+const $ = i => document.getElementById(i), FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
-/** note hears how far the loading is, 0 to 1. At 1 the book has been drawn, and note also hears where its eye is (x, y, half width, half height), or null when the book already lies open. */
+/**
+ * At first there is only the eye, asleep, while everything else is made around it. Then the runes come apart, the eye takes them and wakes, and the world comes out of it.
+ * note hears how far the loading is, 0 to 1; while the eye is there it also hears where (x, y, half width, half height). At 1 the runes are on their way, and at 2 the eye follows the mouse.
+ */
 export async function open(works, tags, go, leave, note = () => {}) {
-  note(.5)
-  const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus'); note(.65)
-  const B = scene($('stage'), works, D.age, hall), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); note(.8); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
-  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = came ? Infinity : -D.rise.wait, pose = null, fixed = false, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
-  history.scrollRestoration = 'manual'
+  note(.3); sessionStorage.removeItem(FROM)
+  const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())), type = document.fonts.load('40px Marcellus'); note(.36)
+  const B = scene($('stage'), works, D.age, hall, D.rise), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest, I = D.rise, Z = I.sleep, O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
+  let at = 0, turning = null, chosen = null, since = Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = -1, pose = null, fixed = false, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
+  // asleep: how long already, how much is made, and what the eye did in its last moment
+  let made = false, slept = 0, share = .4, rest = null, last = null, sat = '', dream = null
+  const asleep = t => { const u = t % Z.seconds, v = n => value(Z[n], u); return { dawn: 0, out: between(0, 1, t / Z.out), near: 1, doze: 1, surge: 0, sway: 1, open: v('open'), power: v('power'), gaze: [v('left'), v('up')], nod: [v('tip'), v('turn'), v('roll')] } }
+  const mixed = (a, b, k) => { const q = {}; for (const n in b) q[n] = Array.isArray(b[n]) ? b[n].map((v, i) => a[n][i] + (v - a[n][i]) * k) : a[n] + (b[n] - a[n]) * k; return q }
+  const sleeping = ms => { if (B.stale) B.measure(); const eye = B.sleep({ time: ms / 1000, rise: last = asleep(dream ?? slept) }), key = eye.map(Math.round).join(); if (key !== sat) { sat = key; note(share, eye) } }
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
   const place = () => { const p = scrollY / unit; if (p < Q.open) return { i: 0, f: 0, t: p / Q.open * OPEN }; const u = between(0, N - .001, (p - Q.open) / Q.page), i = Math.floor(u), f = u - i; return { i, f, t: Math.max(i ? FRESH : OPEN, OPEN + (REST - OPEN) * Math.min(1, f / Q.read)) } }
@@ -35,7 +42,7 @@ export async function open(works, tags, go, leave, note = () => {}) {
     turn(to) { to = (to + N) % N; if (gone || turning) return; if (chosen) drop(); if (S.t < OPEN) { at = to; B.page(at); tell() } seek(yOf(to, .6)) },
     sound() { sound.on(!sound.playing()); $('sound').textContent = sound.playing() ? 'Sound is on' : 'Sound' },
     choose() { if (gone || turning || S.t < 46 || S.t > 60) return; if (chosen) return seek(far(), true); chosen = { y: scrollY }; length(); kick = 1; sound.hit('choose'); navigator.vibrate?.([25, 50, 70]) },
-    /** Out of a story: the spell runs backwards, and the same page lies open. */
+    /** Out of a story, when the page was kept: the spell runs backwards, and the same page lies open. */
     back() { gone = false; drop(); seek(yOf(at, .6)); const from = sessionStorage.getItem(FROM); if (!from) { S.t = 97; return } S.t = REST; B.orbs.wake(); O.back(at, O.deep ? null : JSON.parse(from)); word.value = O.query; sign() },
     size() { const p = scrollY / unit, y = chosen && chosen.y / unit, was = unit; B.size(); unit = $('tall').offsetHeight || innerHeight; if (chosen) chosen.y = y * unit; length(); if (unit !== was) seek(p * unit); room() }
   }
@@ -60,10 +67,12 @@ export async function open(works, tags, go, leave, note = () => {}) {
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') want = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2] }, { passive: true })
   document.addEventListener('visibilitychange', () => sound.rest(document.hidden)); addEventListener('pageshow', e => { if (e.persisted) send('back') }); addEventListener('pagehide', () => sound.rest(true))
 
-  does.size(); B.page(at); tell(); if (came) does.back(); (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 })
   function frame(ms) {
-    if (!on) return; requestAnimationFrame(frame); if (drawn < 4 && ++drawn === 4) { if (came) note(1, null); else { document.body.classList.add('rising'); note(1, B.eye()) } }
-    const dt = between(0, .05, (ms - from) / 1000); if (drawn === 4 && !fixed && rise < D.rise.end) { const was = rise; rise += between(0, .2, (ms - from) / 1000) * (S.t > 3 ? 5 : 1); if (was < D.rise.say && rise >= D.rise.say) document.body.classList.remove('rising') } B.pace(ms - from); from = ms
+    if (!on) return; requestAnimationFrame(frame); const real = between(0, .2, (ms - from) / 1000)
+    if (!made || rise < 0) { // the eye sleeps. When all is ready the whole book is drawn a few times behind it, so that nothing stops later
+      slept += Math.min(real, .05); from = ms; if (made && slept > Z.least && dream === null) { if (drawn++ < 3) { const r = asleep(slept); B.draw({ ...seen, rise: last = r, old: null, front: 0, open: 0, dim: 0, charge: 0, through: 0, flash: 0, show: 1, turn: 0, time: ms / 1000, lean, clock: 0, near, pick, kick, spin }, null) } else { rise = 0; B.free(); document.body.classList.add('rising'); note(1); events.length = 0; does.size() } } else sleeping(ms)
+      if (rest) { const r = rest; rest = null; setTimeout(r) } if (rise < 0) return }
+    const dt = between(0, .05, (ms - from) / 1000); if (!fixed && rise < I.end) { const was = rise, by = real * (S.t > 3 ? 5 : 1); rise += by; if (was < I.say && rise >= I.say) document.body.classList.remove('rising'); if (rise >= I.end) note(2) } B.pace(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
     const was = S.t, p = place(), toward = (k, d) => Math.min(1, dt * d) * k
@@ -77,26 +86,28 @@ export async function open(works, tags, go, leave, note = () => {}) {
     const V = n => value(K[n], S.t), by = between(0, 1, since / D.turn.read), ready = S.t > 47 && S.t < 60 && by > .8 && !turning
     near += toward((over && ready ? 1 : 0) - near, 7); pick += toward((chosen ? 1 : 0) - pick, 6); kick *= Math.exp(-dt * 2.6); spin += dt * (near * .35 + pick * 1.1 + kick * 5); lean = lean.map((l, i) => l + toward(want[i] - l, 3))
     const ask = dial.frame(dt, at, lift, !turning && !gone, S.t >= 11 && !O.on && !gone); if (ask !== null) does.turn(ask)
-    const orb = O.frame(dt, ms / 1000, free ? 1 : value(D.load.orbs, load.share)), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; const I = D.rise, at0 = k => value(I[k], Math.max(0, rise)), follow = rise < I.end ? at0('follow') : 1, see = lean.map(l => l * follow), up1 = pose ?? (rise < I.end ? { dawn: at0('dawn'), open: at0('open'), power: at0('power'), surge: at0('surge'), sway: follow, gaze: [see[0] + at0('look'), see[1]] } : null); B.draw({ ...seen, rise: up1, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: pose?.time ?? ms / 1000, lean: see, clock: S.t, near, pick, kick, spin }, orb)
+    const orb = O.frame(dt, ms / 1000, free ? 1 : value(D.load.orbs, load.share)), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; const at0 = k => value(I[k], rise), awake = rise >= I.end, follow = awake ? 1 : at0('follow'), see = lean.map(l => l * follow), calm = [0, 0, 0], up1 = pose ?? (awake ? null : mixed(last, { dawn: at0('dawn'), out: 1, near: at0('near'), doze: at0('doze'), surge: at0('surge'), sway: 1, open: at0('open'), power: at0('power'), gaze: [see[0] + at0('look'), see[1]], nod: [at0('tip'), 0, 0] }, value([[0, 0], [I.blend, 1]], rise))); B.draw({ ...seen, rise: up1, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: pose?.time ?? ms / 1000, lean: see, clock: S.t, near, pick, kick, spin }, orb)
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
     // what the page says now
     wait = !free && !gone && (chosen ? asked > cap && S.t > cap - 2 : orb?.go > value(D.load.orbs, load.share) - .02) ? wait + dt : 0; const held = wait > D.load.say; if (document.body.classList.toggle('held', held)) { $('hint').textContent = D.words.held; $('more').textContent = Math.round(load.share * 100) + ' %'; told = '' }
-    if (orb?.enter >= 0 && !gone) { gone = true; at = orb.enter; B.page(at); tell(); sessionStorage.setItem(KEEP, works[at].id); sessionStorage.setItem(FROM, JSON.stringify(O.keep())); leave(go(works[at]), () => send('back')) }
+    if (orb?.enter >= 0 && !gone) { gone = true; at = orb.enter; B.page(at); tell(); sessionStorage.setItem(FROM, JSON.stringify(O.keep())); leave(go(works[at]), () => send('back')) }
     if (held) return
     if (O.on) { const [hint, more, heard] = O.say().map((s, i) => i === 1 && ms < sorry ? D.words.broken : s); if (told !== hint + more + heard) { told = hint + more + heard; document.body.dataset.stage = O.busy ? 'cast' : 'orbs'; $('hint').textContent = hint; $('more').textContent = more; $('said').textContent = heard; $('call').ariaLabel = 'Back to the book'; room() } if (O.busy !== (document.body.dataset.stage === 'cast')) told = ''; return }
     const W = D.words, stage = S.t < 11 ? 'open' : S.t > 62 ? 'cast' : chosen ? 'chosen' : ready ? 'rest' : 'read', bad = ms < sorry, say = stage + (at === N - 1) + bad
     if (told !== say) { told = say; document.body.dataset.stage = stage; $('call').ariaLabel = DO.say.call; $('hint').textContent = [W[stage]].flat().at(matchMedia('(hover:hover)').matches ? 0 : -1); $('more').textContent = bad ? W.broken : stage === 'rest' ? (at === N - 1 ? $('marks').offsetParent ? W.again : W.last : W.turn) : stage === 'chosen' ? W.drop : '' }
     if (ready || chosen) { const [x, y, r] = B.where(); e0.style.cssText = `width:${2 * r}px!important;height:${2 * r}px;transform:translate(${x - r}px,${y - r}px)` }
-    if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.removeItem(FROM); sessionStorage.setItem(KEEP, works[at].id); leave(go(works[at]), () => send('back')) }
+    if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.removeItem(FROM); leave(go(works[at]), () => send('back')) }
   }
-  await B.warm(); note(.92); from = performance.now(); requestAnimationFrame(frame)
+  await B.begin(); note(share); from = performance.now(); requestAnimationFrame(frame); await type
+  await B.make(() => new Promise(r => { rest = r; setTimeout(r, 300) }), n => { share = .4 + n * .58; note(share) })
+  does.size(); B.page(at); tell(); seek(0); made = true; (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 }); await new Promise(r => { const f = () => rise < 0 && dream === null ? setTimeout(f, 30) : r(); f() })
   return {
     clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
-    /** For pictures: the eye of the cover held still, as rise in book.json, and where it is. null lets it go. */
-    pose(p) { pose = p; rise = Infinity; document.body.classList.remove('rising'); return B.eye() }, rise(t) { pose = null; rise = t; fixed = true; document.body.classList.toggle('rising', t < D.rise.say) },
+    /** For pictures: the waking held still at t; the eye as it sleeps, at t. */
+    rise(t) { dream = null; rise = t; fixed = true; document.body.classList.toggle('rising', t < I.say) }, sleep(t) { dream = t; rise = -1 }, free() { B.free() },
     /** For pictures: the sheet to the next story (way 1) or to the one before (-1), held still at u. */
     leaf(u, way) { if (!turning) { turning = { way, u, old: { ...seen } }; B.next(at += way); B.page(at); tell(); S.t = way > 0 ? FRESH : REST } since = -9; D.turn.seconds = 1e9; turning.u = u },
     /** For tests and pictures: the book at a certain moment of a certain page. */
-    look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
+    look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; rise = Infinity; S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
   }
 }

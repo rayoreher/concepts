@@ -12,10 +12,11 @@ function edt(f, n) { // distance to the nearest filled point, along rows and the
 }
 /** One sheet with every rune and every letter in `chars`. EM of a CELL is the size of the type. */
 export const CELL = 96, EM = 60, REACH = 13
-export function sheet(chars, font) {
+export function* sheet(chars, font) {
   const all = [...chars], count = RUNES.length + all.length, cols = Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / cols), W = cols * CELL, H = rows * CELL, out = new Uint8Array(W * H)
   const c = document.createElement('canvas'); c.width = c.height = CELL; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.font = `${EM}px ${font}`
   for (let i = 0; i < count; i++) {
+    if (i % 6 === 0) yield
     g.clearRect(0, 0, CELL, CELL); if (i < RUNES.length) { g.lineWidth = 4.2; const s = EM * .7 / 6; drawRune(g, i, CELL / 2 - 2 * s, CELL * .68 - 6 * s, s) } else g.fillText(all[i - RUNES.length], CELL / 2, CELL * .68)
     const d = g.getImageData(0, 0, CELL, CELL).data, n = CELL * CELL, far = new Float64Array(n), near = new Float64Array(n)
     for (let j = 0; j < n; j++) { const a = d[j * 4 + 3] / 255; far[j] = a === 1 ? 0 : a === 0 ? INF : Math.max(0, .5 - a) ** 2; near[j] = a === 1 ? INF : a === 0 ? 0 : Math.max(0, a - .5) ** 2 }

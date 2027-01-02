@@ -3,7 +3,7 @@
 /** Every kind of thing with the numbers it needs. Its shape is made in things.js. */
 export const KINDS = {
   candle: { at: 2, high: 1 }, // burns
-  stump: { at: 2, high: 1 }, // burned down long ago
+  stump: { at: 2, high: 1, smoke: 1 }, // burned down; smoke: 0 if that was long ago, up to 1 if it has just gone out
   web: { at: 3, size: 1, turn: 1, tip: 1, look: 1 }, // at: the corner it grows from; look: 0, 1 or 2
   cable: { from: 2, to: 2, over: 1, thick: 1 } // from: [right, share of the book's height], and left of -1 it hangs on the cover; to: where it reaches the floor
 }
