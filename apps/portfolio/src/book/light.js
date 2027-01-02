@@ -48,7 +48,7 @@ float q=fract(seed.w-uTime*(.18+.5*seed.z));float an=seed.x*6.283+(1.-q)*7.;vec3
 float life=mix(sin(t*3.14159),smoothstep(0.,.15,1.-q)*smoothstep(0.,.1,q),c);vA=life*(.12+.5*uRead+uCharge);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=uPx*(.006+.014*seed.z*seed.z)*(1.+uCharge)/-m.z;}`,
   fragment: `uniform vec3 uLight;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.);gl_FragColor=vec4(uLight*a*vA*2.4,0.);}`
 }
-/** gate: the shader code of engine/gate.js. */
+/** gate: the shader code of spell/gate.js. */
 export const LAST = gate => ({
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
   fragment: NOISE + gate + `uniform sampler2D uMap,uAlone;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform vec4 uEye;uniform vec2 uSeed;uniform float uCharge,uGrow,uFlash,uTime,uDawn,uOut;varying vec2 vUv;

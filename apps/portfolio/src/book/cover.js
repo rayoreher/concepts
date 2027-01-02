@@ -1,5 +1,5 @@
 // The cover: dry skin over a machine. Where the skin has split you see what is inside.
-import { seeded, between } from '../engine/values.js'
+import { seeded } from '../engine/values.js'
 import { drawRune } from './runes.js'
 import { traces } from './world.js'
 import { noise, worn, crack } from './old.js'

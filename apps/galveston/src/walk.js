@@ -198,7 +198,7 @@ setOf(9.75,12.28,K=>{const at=(x,s)=>[x,G0(x,s)-.02,-s];for(const[x,s,a]of[[12.6
   /* water on a tower */const[X,Y,Z]=at(-16,122);for(const a of[-1,1])for(const b of[-1,1])K.rod([X+a*1.5,Y,Z+b*1.5],[X+a*1.05,Y+4.4,Z+b*1.05],.12,DWOOD,6);for(const b of[-1,1])K.rod([X-1.5,Y+.3,Z+b*1.45],[X+1.1,Y+4,Z+b*1.1],.05,DWOOD,4).rod([X+b*1.45,Y+.3,Z-1.5],[X+b*1.1,Y+4,Z+1.1],.05,DWOOD,4);K.box(X,Y+4.4,Z,3,.16,3,WOOD,1).tube(X,Y+4.55,Z,1.35,1.28,2.3,'#8d7656',1,18).tube(X,Y+6.85,Z,1.5,.1,.7,'#6e6a62',16,18);for(const y of[4.8,5.5,6.3])K.tube(X,Y+y,Z,1.37,1.36,.06,IRON,0,18);
   /* the banks that will hold the wet sand */for(let i=0;i<30;i++)for(const s of[108.5,164])K.ball(-22+i*1.5+(i%2)*.3,G0(0,s)-.15,-s-.3*Math.sin(i),1.5,.85+.15*Math.sin(i*3),1.1,C('#a8946c').multiplyScalar(.9+.1*Math.sin(i*5)),0,1)});
 /* 1910: seats, flower tubs and a fountain of iron by the sea */
-const late=setOf(14.9,19.6,K=>{for(const s of[88,121,160,205,246])for(const u of[-1,1]){T_.bench(K,u*11.2,g1(s),-s,-u*Math.PI/2);T_.hitch(K,u*8.95,g1(s),-s-3)}for(const x of[-34,-22,-12,10,20,32])T_.bench(K,x,5.15,-326.2,Math.PI,'#6d4a35');for(const x of[-16,-6.5,5,15]){K.turn(x,5.1,-320,[[.3,0],[.34,.1],[.28,.2],[.5,.6],[.55,.62],[.48,.6]],'#cfc8b4',5,16);const r=rng(x+50);for(let i=0;i<60;i++){const a=r()*6.3,q=r()*.42;leafOn(K,x+Math.cos(a)*q,5.75+r()*.5,-320+Math.sin(a)*q,.16,[Math.cos(a),.8,Math.sin(a)],i%5?'#5f7d3c':['#c9596a','#e9d06a'][i%2])}}});
+setOf(14.9,19.6,K=>{for(const s of[88,121,160,205,246])for(const u of[-1,1]){T_.bench(K,u*11.2,g1(s),-s,-u*Math.PI/2);T_.hitch(K,u*8.95,g1(s),-s-3)}for(const x of[-34,-22,-12,10,20,32])T_.bench(K,x,5.15,-326.2,Math.PI,'#6d4a35');for(const x of[-16,-6.5,5,15]){K.turn(x,5.1,-320,[[.3,0],[.34,.1],[.28,.2],[.5,.6],[.55,.62],[.48,.6]],'#cfc8b4',5,16);const r=rng(x+50);for(let i=0;i<60;i++){const a=r()*6.3,q=r()*.42;leafOn(K,x+Math.cos(a)*q,5.75+r()*.5,-320+Math.sin(a)*q,.16,[Math.cos(a),.8,Math.sin(a)],i%5?'#5f7d3c':['#c9596a','#e9d06a'][i%2])}}});
 
 /* ---------- people: [from T, to T, kind, looks, path] ---------- */
 const folk=[],walkers=(t0,t1,k,o,a,b,v=1.1,e={})=>{const g=person(k,{...o,...(e.dig?{shovel:1}:{}),skin:SKIN[folk.length*5%6]});scene.add(g);const q=folk[folk.length-1],near=q&&b&&q.b&&q.v==v&&Math.hypot(q.a[0]-a[0],q.a[1]-a[1])<3;folk.push(Object.assign(g,{t0,t1,a,b,v,ph:near?q.ph:rand()*50,...e}));return g},stand=(t0,t1,k,o,x,s,ry,e={})=>walkers(t0,t1,k,o,[x,s],null,0,{ry,...e});
@@ -300,7 +300,7 @@ function light(T){let i=1;while(i<LIGHT.length-1&&T>=LIGHT[i][0])i++;const a=LIG
   let l=mix(a[1],b[1],ss(a[0],b[0],T));if(mode){const el=Math.sin((hour-6)/12*Math.PI),day=mode==1899?HAZE:LIGHT[11][1];l=el>.25?mix(LATE.d,day,ss(.25,.55,el)):mix(LATE.n,LATE.d,ss(-.25,.2,el));l.az=lerp(-1.5,1.5,(hour-6)/12);l.el=el>-.08?Math.max(.05,el*1.05):.8;if(el<=-.08)l.az=.4;if(mode==1906)l.wet=.4}return l}
 let last=-9,lastHold=-1,held=0;
 function world(T,force){
-  if(T>SWAP)T=.4;const w=held,old19=T<3.4;
+  if(T>SWAP)T=.4;const w=held;
   U.E.value=ss(18.6,19.6,T);U.Salt.value=.8*ss(5,6,T);U.Sea.value=SEA(T);U.Can.value=ss(9.9,10.9,T)*(T<14.75?1:0);
   let lv=T<12.25?-9:T<14.75?LV(T):9;if(w>0&&lv>8)lv=lerp(5.3,1.2,w);U.Lv.value=lv;U.Pave.value=T>14.75&&w<.02?1:0;U.Mod.value=T>19.6?1:0;
   if(Math.abs(T-last)<1e-4&&!force&&w==lastHold)return;last=T;lastHold=w;
@@ -335,7 +335,7 @@ function world(T,force){
   now.visible=T>19.7;for(const c of[...cars,...parked])c.visible=T>19.7;bath.visible=T<5;
   for(const g of[...folk,...dogs])g.visible=T>g.t0&&T<g.t1&&!mode;for(const g of sitters)g.visible=g.fate=='new'?T<18.5:T<3.6||T>10.4&&T<18.5;for(const g of traffic)g.visible=T>g.t0&&T<g.t1&&(!mode||g.day==mode);
 }
-function surf(x,s){return Math.max(ground(x,s),s>WALL-.3?-9:-9)}
+
 const WHEEL_N=16;
 function alive(T,t,dt){ /* things that move by the clock */
   if(T>SWAP)T=.4;

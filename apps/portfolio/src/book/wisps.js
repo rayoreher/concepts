@@ -8,7 +8,7 @@ function strokes(D) {
   return [...wheel.children].map(b => { const m = turn.multiply(new DOMMatrix(getComputedStyle(b).transform)), k = parseFloat(getComputedStyle(b.querySelector('svg')).width) / 6 || em * .07, out = []
     for (const p of b.querySelectorAll('g .hot')) { const l = p.getTotalLength(), n = Math.max(3, Math.round(l * D.fine)); for (let i = 0; i < n; i++) { const q = p.getPointAtLength(l * (i + Math.random()) / n), w = m.transformPoint(new DOMPoint((q.x - 2) * k, (q.y - 3) * k)); out.push([c.left + w.x, c.top + w.y, (q.y + 1) / 8]) } } return { b, out } })
 }
-export function wisps(T, D, { U, glow, to }) {
+export function wisps(T, D, { glow, to }) {
   let all = null, t = 0
   return {
     /** Lets the runes go. at: where the eye is. */

@@ -6,7 +6,7 @@ const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const C=h=>new THREE.Color(h);
-const WALL=330,TOP=5.2;
+const WALL=330;
 
 /* ---------- ground heights, the same sums in JS and in the shader ---------- */
 const U={time:{value:0},E:{value:0},Lv:{value:-9},Can:{value:0},Pave:{value:0},Mod:{value:0},Sea:{value:0},Wave:{value:.12},Lamp:{value:0},Salt:{value:0},Hole:{value:new THREE.Vector4(0,0,0,0)},Wet:{value:0},

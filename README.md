@@ -1,6 +1,6 @@
 # Cybernomicon
 
-This is a **vetrina**, a shop window. I use it to publish experiments in **interactive storytelling for the web**: stories you walk through, zoom into, or put together by hand.
+This is a **vetrina**, a shop window: [library.rayoreher.com](https://library.rayoreher.com). I use it to publish experiments in **interactive storytelling for the web**: stories you walk through, zoom into, or put together by hand.
 
 | Work | What it is | Tags |
 | --- | --- | --- |
@@ -31,21 +31,32 @@ The four Genoa works are kept as finished pages: each is one `index.html` with e
 One Nx workspace. Every work is an app, and so is the shop window.
 
 ```
-apps/<name>/concept.json   what the work tells the home page: see “Add a work”
-apps/<name>/cover.jpg      its picture in the window
-apps/<name>/src/           the page itself: plain HTML and JavaScript
-apps/portfolio/            the shop window, with the tags to filter by
-shared/                    files used by more than one app
+apps/<name>/               one work
+  concept.json             what it tells the home page: see “Add a work”
+  cover.jpg                its picture
+  first.json               the files it needs before it can start. Made by tools/first.mjs
+  src/                     the page itself: plain HTML and JavaScript
+apps/portfolio/            the home page: the book Cybernomicon. It has its own README
+shared/                    what more than one app uses. It has its own README
+  engine/                  runs works made of painted pictures
+  spell/                   the flight from the book into a story and back, runes and seals
 release/site.json          which works are live, and the release number
 release/tags.json          the tags that exist
-tools/                     build, checks, tests, release; head.mjs writes title, icons and share pictures into every page
+tools/                     build, checks, tests and release
+build/, dist/              made by the build, never saved here
 ```
 
-The room around the book is data: `apps/portfolio/src/data/room.json` says what stands where, how strong each light is, and how the crowd of stones grows. Code only knows how a thing looks (`book/things.js`) and which numbers it needs (`book/room.js`). To move a candle or add a web, change a line there. `npm run check` names every thing that hangs over the table, stands in the book or is not known.
-
-The eye you see while the page loads is the book's own eye. `book/machine.js` makes it first, and it sleeps alone in the dark while the rest is built around it in small steps (`book/steps.js`). Before it can be drawn there are only runes of light, which the build puts inside `index.html` (`data/dawn.json`). `rise` in `data/book.json` holds the rest: how the eye sleeps, how the runes come apart into sparks, how the world comes out of the eye, and when the eye follows the mouse. A page that is loaded always starts with the closed book.
-
-How much a device has to do is data too: `data/device.json` holds four levels, from `light` to `best` (points, smooth edges, shadows), and the numbers of the judge that picks one. `book/quality.js` starts with a guess, or with what the device did well last time, and then goes up or down by what it measures. `npm run check` tries the judge on made-up phones. Pieces that never move and share a material are joined (`book/join.js`); a piece that moves must have something in its `userData`. To see how fast the book is on a device, open it with `?speed` at the end of the address.
+| tool | what it does |
+| --- | --- |
+| `check.mjs` | the fast rules, before every build: is each line of data there and right, is nothing private in the files |
+| `build.mjs` | builds one app into `build/` |
+| `head.mjs`, `dawn.mjs` | parts of the build: title, icons and share picture of every page; the runes at the start of the book |
+| `site.mjs` | puts the home page and the released works together in `dist/` |
+| `first.mjs` | measures what a work needs first |
+| `test.mjs` | opens the pages in a real browser |
+| `serve.mjs` | shows a folder in the browser |
+| `release.mjs` | makes the next release |
+| `concepts.mjs`, `nx/projects.cjs` | the list of all works, for the other tools and for Nx |
 
 Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
 
@@ -58,11 +69,12 @@ npm ci --ignore-scripts
 npx playwright-core install chromium --only-shell
 npm run build
 npm run preview        # http://127.0.0.1:4300/
+npm run check          # the fast rules, then a browser test of what you changed
 npm run check:full     # opens every app in a real browser
 npm run test:site      # opens the whole site and tries every tag
 ```
 
-To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
+To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`. If you have a browser already, its path can go in `CHROME`.
 
 ## Add a work
 
@@ -102,7 +114,7 @@ git push origin main
 
 GitHub then builds everything again, tests the whole site and puts it on Cloudflare. If a test fails, the old site stays. To go back, revert the commits you don't want and run `npm run release` again. `release.json` on the live site says which release and which commit it is.
 
-The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only serves files. The release needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts, Edit, one account) and `CLOUDFLARE_ACCOUNT_ID`. Without them it builds and tests but puts nothing live. You can also do it by hand: `npm run build`, then `npm run deploy`. When the address is known, write it as `url` in `release/site.json`, so shared links show their picture.
+The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only serves files. The release needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts, Edit, one account) and `CLOUDFLARE_ACCOUNT_ID`. Without them it builds and tests but puts nothing live. You can also do it by hand: `npm run build`, then `npm run deploy`. The address is `url` in `release/site.json`: shared links, icons and the list for search engines use it.
 
 ## Credits
 

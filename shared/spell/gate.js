@@ -1,5 +1,5 @@
 // The gate: the dark with an ember in the middle, between the book and a story. The book ends in it, the story begins in it, and the way home too.
-// All three draw it from the same numbers ("dusk" and "ember" in engine/arrive.json), so that nobody sees where one page ends and the next begins.
+// All three draw it from the same numbers ("dusk" and "ember" in spell/arrive.json), so that nobody sees where one page ends and the next begins.
 const strong = (ember, r) => ember.reduce((s, [a, far]) => s + a * Math.exp(-r * r / far / far), 0)
 /** As the background of an element that fills the screen. The distance from the middle is counted in the longer side of the screen. */
 export const gateCss = (light, { dusk, ember }) => `radial-gradient(circle 60vmax at 50% 50%,${Array.from({ length: 31 }, (_, i) => `${light}${Math.round(255 * (i === 30 ? 0 : strong(ember, i / 50))).toString(16).padStart(2, '0')} ${+(i / .3).toFixed(1)}%`).join()}) ${dusk}`

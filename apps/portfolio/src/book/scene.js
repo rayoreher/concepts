@@ -13,7 +13,7 @@ import { wisps } from './wisps.js'
 import { whole, slowly } from './steps.js'
 import { join } from './join.js'
 import { points, watch } from './quality.js'
-import { gateGlsl } from '../engine/gate.js'
+import { gateGlsl } from '../spell/gate.js'
 const FONT = 'Marcellus', INK = '#2c1a0c', dent = x => .1 * (1 - Math.exp(-x * 5)) - .018 * x
 
 /** At once there is only the eye, asleep. make() builds everything else around it, in small steps. */
@@ -47,7 +47,7 @@ export function scene(canvas, works, aged, room, rise, name, gate, level, tell) 
 
   const around = (() => { const q = new T.Scene(), put = ({ color, power, at, size }) => { const m = new T.Mesh(new T.BoxGeometry(...size), new T.MeshBasicMaterial({ color: col(color).multiplyScalar(power) })); m.position.set(...at); q.add(m) }; q.background = col('#07090a'); light0.mirror.forEach(put); const p = new T.PMREMGenerator(R), t = p.fromScene(q, .03).texture; p.dispose(); return t })()
   const old = { iron: metal(paint, blots, grain, '#3c4346', [['12,14,15', 60, 10, 50, .7], ['112,52,20', 46, 5, 34, .85], ['150,160,160', 20, 4, 20, .3]], 15), brass: metal(paint, blots, grain, '#8f6a3c', [['24,14,6', 80, 10, 50, .85], ['58,120,102', 34, 5, 30, .8], ['255,214,140', 20, 4, 20, .35]], 19) }
-  const A = age(T, aged, { paint, blots, mat, glow, U }); let place = null, built = ''
+  const A = age(T, aged, { paint, blots, mat, glow }); let place = null, built = ''
   let calm = false, skin0, low = false, TOP = 52, FOOT = 100, arcs, margins = [], tall, H, sealAt, sealR, bookG = new T.Group(), hinge, leaf, cur, other, sparks, light = null, now = null, atlas, sheetTex, cellU; S.add(bookG)
   // the eye is there first. What is on layer 1 can be drawn while the rest is still missing
   const eyeM = machine(T, { glow, mat, around, A, hurt: aged.hurt, tick: aged.eye.tick, ...old }); hinge = new T.Group(); hinge.add(eyeM.G); bookG.add(hinge, spell); join(T, eyeM.G); A.settle(bookG); S.traverse(q => q.layers.enable(1))
@@ -103,10 +103,10 @@ export function scene(canvas, works, aged, room, rise, name, gate, level, tell) 
   const covers = new Map(), seals = new Map(), load = new T.TextureLoader()
   const cover = i => { if (!covers.has(i)) covers.set(i, load.loadAsync(works[i].cover ?? `covers/${works[i].id}.jpg`).then(t => { t.colorSpace = T.SRGBColorSpace; R.initTexture(t); return t })); return covers.get(i) }
 
-  const finish = L.LAST(gateGlsl(gate)), picture0 = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: level.smooth, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), target = picture0(), lastS = new T.Scene(), lastC = new T.Camera(); lastS.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: finish.vertex, fragmentShader: finish.fragment, uniforms: { ...U, uMap: { value: target.texture }, uAlone: U.uAlone } , depthTest: false }))); let alone = picture0(); U.uAlone.value = alone.texture; const dust = wisps(T, rise.wisps, { U, glow, to: lastS })
+  const finish = L.LAST(gateGlsl(gate)), picture0 = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: level.smooth, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), target = picture0(), lastS = new T.Scene(), lastC = new T.Camera(); lastS.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: finish.vertex, fragmentShader: finish.fragment, uniforms: { ...U, uMap: { value: target.texture }, uAlone: U.uAlone } , depthTest: false }))); let alone = picture0(); U.uAlone.value = alone.texture; const dust = wisps(T, rise.wisps, { glow, to: lastS })
   const v1 = new T.Vector3(), v2 = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), mix = (a, b, k) => a + (b - a) * k
   let last = 0, W = 0, Ht = 0, step = 0; const clock = watch(R.getContext(), tell); R.info.autoReset = false
-  const orbs = glass(T, works, { U, glow, cover, around, FONT, sheetOf: () => ({ atlas, tex: sheetTex, cell: cellU }) })
+  const orbs = glass(T, works, { glow, cover, around, FONT, sheetOf: () => ({ atlas, tex: sheetTex, cell: cellU }) })
   let soon = 0; const ringsOf = i => { if (!seals.has(i)) seals.set(i, whole(rings(works[i], i))); return seals.get(i) }
   async function fill(s, i) { s.i = i; const w = works[i]; s.u.uLight.value.set(w.light ?? '#ffd08a'); write(w, s); ringsOf(i).forEach((t, k) => s.seal[k].material.uniforms.uMap.value = t); const m = s.picture.material.uniforms; m.uMap.value = null; s.has = false; const t = await cover(i); if (s.i !== i) return; m.uMap.value = t; m.uSize.value.set(t.image.width, t.image.height); const f = (w.focus ?? '50% 50%').split(' ').map(parseFloat); m.uFocus.value.set(f[0] / 100, 1 - f[1] / 100); s.has = true }
   /** Where the book, its eye, the light and the camera are. */
@@ -154,7 +154,7 @@ export function scene(canvas, works, aged, room, rise, name, gate, level, tell) 
     /** s: front, open, dim, read, picture, charge, through, flash, show, turn (-1..1 or 0), old: { read, picture } of the story that leaves, or null while the corner only lifts, time, lean. v: the orbs in front of the book, or null */
     draw(s, v) {
       clock.start(); R.info.reset()
-      C.layers.set(0); stance(s); const flat = s.show * between(0, 1, s.open * 4 - 2.6), moving = s.turn !== 0, back = s.turn < 0, go = back ? 1 + s.turn : s.turn, far = back ? -s.turn : s.turn, left = s.old && moving ? other : cur, coming = left === cur ? other : cur; const glowOf = k => Math.max(s[k], s.old ? s.old[k] * between(0, 1, 1 - far * 1.4) : 0), readNow = glowOf('read'), pictureNow = glowOf('picture'); U.uRead.value = readNow; U.uCharge.value = Math.max(s.charge, s.kick * .5); U.uPull.value = s.charge; U.uKick.value = s.kick; U.uShow.value = flat; sparks.visible = cur.all.visible = s.open > .6; other.all.visible = moving && cur.all.visible && other.i !== null; U.uDim.value = s.dim; U.uLit.value = between(0, 1, s.read * 1.15); U.uPic.value = s.picture; U.uGrow.value = s.through; U.uFlash.value = s.flash
+      C.layers.set(0); stance(s); const flat = s.show * between(0, 1, s.open * 4 - 2.6), moving = s.turn !== 0, back = s.turn < 0, go = back ? 1 + s.turn : s.turn, far = back ? -s.turn : s.turn, left = s.old && moving ? other : cur; const glowOf = k => Math.max(s[k], s.old ? s.old[k] * between(0, 1, 1 - far * 1.4) : 0), readNow = glowOf('read'), pictureNow = glowOf('picture'); U.uRead.value = readNow; U.uCharge.value = Math.max(s.charge, s.kick * .5); U.uPull.value = s.charge; U.uKick.value = s.kick; U.uShow.value = flat; sparks.visible = cur.all.visible = s.open > .6; other.all.visible = moving && cur.all.visible && other.i !== null; U.uDim.value = s.dim; U.uLit.value = between(0, 1, s.read * 1.15); U.uPic.value = s.picture; U.uGrow.value = s.through; U.uFlash.value = s.flash
       place.draw(s, bookG, s.open, tall); arcs.visible = s.charge > .2; margins.forEach(m => m.visible = s.open > .3); if (s.open < 1) skin0.draw(s); spell.intensity = (1 - s.front) * (1.6 + 3 * U.uWake.value + (s.rise?.doze ?? 0) * 3.2) + (readNow + pictureNow) * s.show * 1.1 + s.near * 1.6 + s.pick * 3.2 + s.kick * 12 + s.charge * 16 * (1 + .12 * Math.sin(s.time * 23))
       for (const q of [cur, other]) { // on the sheet go the right page that leaves and the left page that comes; when turning back, the other two
         const leaves = q === left, e = q.u, had = q === cur ? s : s.old ?? { read: 0, picture: 0 }; e.uRead.value = had.read; e.uLit.value = between(0, 1, had.read * 1.15); e.uPic.value = had.picture; e.uGrow.value = q === cur ? s.through : 0; e.uShow.value = flat * (moving && leaves ? 1 - .3 * between(0, 1, far * 1.5) : 1); e.uTurn.value = go; const lie = moving && leaves ? between(0, 1, far * 4) : 0; e.uLie.value = lie * lie * (3 - 2 * lie)
@@ -168,7 +168,7 @@ export function scene(canvas, works, aged, room, rise, name, gate, level, tell) 
       const still = s.front === 1 && s.open === 1 && !leaf.visible; R.shadowMap.autoUpdate = (!still || !calm) && (s.rise?.dawn < 1 || still || step++ % level.every === 0); calm = still; if (s.rise && s.rise.dawn < 1 && alone) { C.layers.set(1); R.setRenderTarget(alone); R.render(S, C); C.layers.set(0) } else if (!s.rise && alone) { alone.dispose(); alone = null; U.uAlone.value = target.texture } R.setRenderTarget(target); R.render(S, C); if (v) orbs.render(R, target, v); R.setRenderTarget(null); R.render(lastS, lastC); clock.stop()
     },
     /** Where the eye of the cover is on the screen: x, y, half its width, half its height. */
-    eye() { const [x, y, z] = EYE_AT, r = SIZE, p = (a, b) => { hinge.localToWorld(v1.set(x + a, y + b, z)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = p(-r, 0), [r1, t1] = p(r, 0), up = p(0, r)[1], down = p(0, -r)[1]; return [(l + r1) / 2, (up + down) / 2, (r1 - l) / 2, (down - up) / 2] },
+    eye() { const [x, y, z] = EYE_AT, r = SIZE, p = (a, b) => { hinge.localToWorld(v1.set(x + a, y + b, z)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l] = p(-r, 0), [r1] = p(r, 0), up = p(0, r)[1], down = p(0, -r)[1]; return [(l + r1) / 2, (up + down) / 2, (r1 - l) / 2, (down - up) / 2] },
     /** True when x, y is on the edge of the open book, give or take so many pixels. */
     edge(x, y, near) { const w = 2.08, h = H / 2 + .05, at = (a, b) => { bookG.localToWorld(v1.set(a, b, 0)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = at(tall ? -.1 : -w, h), [r, d] = at(w, -h), out = Math.max(l - x, x - r, t0 - y, y - d); return Math.abs(out) < near },
     /** Where the seal is on the screen: x, y, radius. */

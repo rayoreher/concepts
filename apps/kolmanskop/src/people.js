@@ -222,7 +222,7 @@ const tool = k => TOOLS[k]().mesh();
 
 /* make a still figure of a person in their present pose, to join many into one drawing */
 function still(g, into, x, y, z, ry, lifeOf) {
-  g.updateMatrixWorld(true); const m = g.m, a = m.geometry.attributes, v = new THREE.Vector3(), w = new THREE.Vector3(), k = g.scale.x, c = Math.cos(ry), s = Math.sin(ry), col = new THREE.Color(), N = []; const P = [];
+  g.updateMatrixWorld(true); const m = g.m, a = m.geometry.attributes, v = new THREE.Vector3(), w = new THREE.Vector3(), k = g.scale.x, c = Math.cos(ry), s = Math.sin(ry), col = new THREE.Color();
   for (let i = 0; i < a.position.count; i++) { v.fromBufferAttribute(a.position, i); w.copy(v).add(_v.set(a.normal.getX(i) * .02, a.normal.getY(i) * .02, a.normal.getZ(i) * .02)); m.applyBoneTransform(i, v); m.applyBoneTransform(i, w); w.sub(v).normalize(); v.multiplyScalar(k); col.setRGB(Math.pow(a.tint.getX(i), 2), Math.pow(a.tint.getY(i), 2), Math.pow(a.tint.getZ(i), 2), THREE.LinearSRGBColorSpace); into.vert(x + v.x * c + v.z * s, y + v.y, z - v.x * s + v.z * c, w.x * c + w.z * s, w.y, -w.x * s + w.z * c, col, Math.round(a.tint.getW(i) * 255)); }
   m.geometry.dispose(); return into;
 }

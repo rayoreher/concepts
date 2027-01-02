@@ -1,7 +1,7 @@
 // What the orbs look like: the glass that breaks, the sigils that crack, the words below. It is given places and numbers, and decides nothing.
 // One unit is half the height of the screen; the middle of the screen is 0,0.
 import { seeded, between } from '../engine/values.js'
-import { drawSign } from '../engine/sign.js'
+import { drawSign } from '../spell/sign.js'
 import { drawRune, runeOf, ownSigil } from './runes.js'
 import { type } from './type.js'
 import * as L from './light.js'
@@ -41,8 +41,8 @@ float al=body*(.72+.28*max(uCrack,uGo));float s=uShow;gl_FragColor=vec4(c*s,al*s
 }
 const DARK = { vertex: `void main(){gl_Position=vec4(position.xy*2.,0.,1.);}`, fragment: `uniform float uShow;void main(){gl_FragColor=vec4(0.,0.,0.,uShow);}` }
 
-export function glass(T, works, { U, glow, sheetOf, cover, around, FONT }) {
-  const S = new T.Scene(), C = new T.PerspectiveCamera(2 * Math.atan(1 / FAR) * 180 / Math.PI, 1, .1, 30), N = (k, v) => ({ [k]: { value: v } }); C.position.z = FAR
+export function glass(T, works, { glow, sheetOf, cover, around, FONT }) {
+  const S = new T.Scene(), C = new T.PerspectiveCamera(2 * Math.atan(1 / FAR) * 180 / Math.PI, 1, .1, 30); C.position.z = FAR
   const own = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }])), put = (to, g, m) => { const q = new T.Mesh(g, m); q.frustumCulled = false; to.add(q); return q }
   const dark = put(S, new T.PlaneGeometry(1, 1), glow(DARK, own({ uShow: 0 }))); dark.renderOrder = -99
   // one ball in pieces, for all the orbs

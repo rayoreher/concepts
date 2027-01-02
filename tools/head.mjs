@@ -2,13 +2,13 @@
 // The book shows its own eye as icon (apps/portfolio/src/icons, pictures of the real one); a story shows its own sigil, in its own light.
 import { readFileSync } from 'node:fs'
 import { json, released, site } from './concepts.mjs'
-import { signSvg } from '../shared/engine/sign.js'
-import { ownSigil } from '../shared/engine/runes.js'
+import { signSvg } from '../shared/spell/sign.js'
+import { ownSigil } from '../shared/spell/runes.js'
 const esc = s => String(s).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x])
 const book = json('apps/portfolio/concept.json'), safe = o => JSON.stringify(o).replace(/</g, '\\u003c')
 export const address = id => site().url && site().url + (id === 'portfolio' ? '' : id + '/')
 /** Width and height of a jpg, read from the file itself. */
-export function jpgSize(file) { const b = readFileSync(file); for (let i = 2; i < b.length;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2) } throw Error(file + ' is not a jpg') }
+function jpgSize(file) { const b = readFileSync(file); for (let i = 2; i < b.length;) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; i += 2 + b.readUInt16BE(i + 2) } throw Error(file + ' is not a jpg') }
 /** The tab icon of a story: its sigil burns in a dark disc with a brass rim. */
 export function sigilIcon(c) {
   const light = c.light ?? '#ffd08a', lines = signSvg(c.sigil ?? ownSigil(c.title), 10, 10).replace(/^<svg[^>]*>|<\/svg>$/g, ''), sign = (w, o) => `<g fill="none" stroke="${light}" stroke-linecap="round" stroke-linejoin="round" stroke-width="${w}" opacity="${o}" color="${light}">${lines}</g>`

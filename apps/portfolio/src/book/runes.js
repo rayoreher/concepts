@@ -1,6 +1,6 @@
-// The sheet of shapes (distances to the edge) that lets a rune melt into a letter. The runes themselves are in engine/runes.js.
-import { RUNES, runeOf, drawRune } from '../engine/runes.js'
-export * from '../engine/runes.js'
+// The sheet of shapes (distances to the edge) that lets a rune melt into a letter. The runes themselves are in spell/runes.js.
+import { RUNES, runeOf, drawRune } from '../spell/runes.js'
+export * from '../spell/runes.js'
 
 const INF = 1e20
 function edt(f, n) { // distance to the nearest filled point, along rows and then columns (Felzenszwalb and Huttenlocher)
@@ -11,7 +11,7 @@ function edt(f, n) { // distance to the nearest filled point, along rows and the
   for (let x = 0; x < n; x++) one(x, n); for (let y = 0; y < n; y++) one(y * n, 1)
 }
 /** One sheet with every rune and every letter in `chars`. EM of a CELL is the size of the type. */
-export const CELL = 96, EM = 60, REACH = 13
+const REACH = 13; export const CELL = 96, EM = 60
 export function* sheet(chars, font) {
   const all = [...chars], count = RUNES.length + all.length, cols = Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / cols), W = cols * CELL, H = rows * CELL, out = new Uint8Array(W * H)
   const c = document.createElement('canvas'); c.width = c.height = CELL; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.font = `${EM}px ${font}`

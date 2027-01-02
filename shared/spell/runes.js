@@ -1,5 +1,5 @@
 // The alphabet of the book. The stories use it too, when they begin inside the spell.
-// Each rune is drawn on a field 4 wide and 6 high, in the language of engine/sign.js.
+// Each rune is drawn on a field 4 wide and 6 high, in the language of spell/sign.js.
 import { drawSign } from './sign.js'
 export const RUNES = [
   '2,0 2,6; c 0,1 2,3 4,1', '1,0 1,6; o 2.9,1.6,1.1', '2,1.5 2,6; o 2,.9,.9; 0,4 4,4', '0,6 2,0 4,6; . 2,4.2', 'c 0,0 4,3 0,6; . 3.6,.6', '1,0 1,6; 1,1 4,0; 1,3.4 3.4,2.5',

@@ -59,7 +59,7 @@ function buildIce() {
 }
 function buildShops() { /* butcher, and the store with its big windows */
   onStreet('shops', (K, w, d, t, r) => {
-    const h = 4.5, base = .55, a = curvedGable(8, base, h, 2.2, .3).map(p => [p[0] - 4.2, p[1]]), b = [[.1, base], [w / 2, base], [w / 2, h + .9], [.1, h + .9]], out = [...a.slice(0, 1), [w / 2, base], [w / 2, h + 1], [-.2, h + 1], ...a.slice(2)];
+    const h = 4.5, base = .55, a = curvedGable(8, base, h, 2.2, .3).map(p => [p[0] - 4.2, p[1]]), out = [...a.slice(0, 1), [w / 2, base], [w / 2, h + 1], [-.2, h + 1], ...a.slice(2)];
     const big = (x, ww) => WIN(x, 1.2, ww, 2.35, { win: { nx: 3, ny: 1, transom: .72, nyTop: 1, lit: true, broken: .9 } }), door = (x, col) => ({ x, y: base, w: 1.15, h: 2.95, type: 'door', door: { fan: 1, col } });
     shell(K, { w, d, h, base, t0: t, dt: 1.3, r_: r, col: ROSE, trim: 'band', gf: out, f: [big(-6.4, 2.1), door(-4.2, '#6a4433'), big(-2, 2.1), big(2.4, 2.5), door(4.5, '#3f5f5a'), big(6.7, 2.3)], l: row(3, 3, -3, x => WIN(x, 1.8)), r: row(3, 3, -3, x => WIN(x, 1.8)), b: row(4, 4, -6, x => WIN(x, 1.8)), top: 2, win: { nx: 2, ny: 3, broken: .6 } });
     coping(K, a, d / 2, t + .85); K.drop(t + .85, FOREVER, .5).box(4.2, h + .98, d / 2 - .1, 8.6, .12, .45, TRIM, 5); K.push(0, 0, -.4); gableRoof(K, w, d - .8, h - .2, 1.5, { t: t + .8, along: 'z', r, ruin: .45, over: .3 }); K.pop();
@@ -146,7 +146,7 @@ function buildBakery() {
 }
 function buildHall() {
   onStreet('hall', (K, w, d, t, r, me) => {
-    me.shut = new Kit(); me.shut.M = K.M; const base = .55, h = 6.4, low = 3.9, main = d - 4.2, z = d / 2, zi = z - main, win = { nx: 4, ny: 4, broken: .7, lit: true };
+    me.shut = new Kit(); me.shut.M = K.M; const base = .55, h = 6.4, low = 3.9, main = d - 4.2, z = d / 2, win = { nx: 4, ny: 4, broken: .7, lit: true };
     const arch = curvedGable(11, base, h, 3.0, .3).map(p => [p[0] - 6.4, p[1]]), front = [[-w / 2, base], [w / 2, base], [w / 2, h], [-.9, h], ...arch.slice(3, -1), [-11.9, h], [-w / 2, h]];
     /* the tall part, with its front to the street */
     K.push(0, 0, z - main / 2); shell(K, { w, d: main, h, base, t0: t, dt: 1.4, r_: r, col: LIME, trim: 'band', trimCol: '#dcc08a', gf: front, top: 2.4, f: OPEN.hall.f, l: [WIN(-3, 2.2, 1.3, 2.6), WIN(3, 2.2, 1.3, 2.6)], r: [WIN(-3, 2.2, 1.3, 2.6), WIN(3, 2.2, 1.3, 2.6)], b: [{ x: 0, y: .56, w: 27, h: 2.94, type: 'hole', trim: 0 }, ...row(9, 3.1, -12.4, x => WIN(x, 4.75, 1.6, 1.05, { trim: 0, win: { nx: 4, ny: 1, sill: 0 } }))], win, panes: me.shut, back: false, quoin: '#d2a65c' });

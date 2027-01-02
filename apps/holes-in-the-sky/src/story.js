@@ -17,7 +17,7 @@ class Whale{constructor(i,x,sw){Object.assign(this,{i,sw,h:0,u:1,ph:i*2,siz:1,v:
   if(this.h===LAST&&s>0){this.add([x+9,-4.2,z+w*1.6],[x+15,-4.6,z+w*2.2],[x+18.5,-4.8,z+w*4.2],[x+16.5,-4.8,z+w*6.2]);this.s=-1;return}
   this.add([x+s*8.5,-4.6,z+w*1.3],[x+s*13,-6.4,z+w*2.8],[x+s*13,-6.8,z+w*6.2],[x+s*6,-5.6,z+w*7.4],[x-s*5,-5.3,z+w*7.4],[x-s*13,-6,z+w*6.4])}
  turn(){this.path.length=this.tag.length=Math.min(this.path.length,Math.floor(this.u)+3)}
- goTo(k){const s=Math.sign(k-this.h)||1;this.h=k;this.turn();const[x,z]=HOLE[k],e=this.path[this.path.length-1],w=this.sw;
+ goTo(k){const s=Math.sign(k-this.h)||1;this.h=k;this.turn();const[x]=HOLE[k],e=this.path[this.path.length-1],w=this.sw;
   if((e[0]-this.p[0])*s<0&&this.d[0]*s<0)this.add([this.p[0]+this.d[0]*5,-6.2,w*(Math.abs(e[2])>4.5?2.2:7)]);
   const a=this.path[this.path.length-1][0],b=x-s*13;if((b-a)*s>9)this.add([(a+b)/2,-4.6,w*5.6+(w>0?.8:0)]);this.s=s;this.plan()}
  leave(){this.away=1;this.turn();this.s=1;const e=this.path[this.path.length-1];if(this.d[0]<0)this.add([this.p[0]-4,-6,this.sw*(Math.abs(e[2])>4.5?2.2:7)]);this.add([HOLE[3][0]+2,-5.2,this.sw*4.6],[XE,-4.4,this.sw*3.4]);this.plan()}
@@ -161,7 +161,7 @@ function tickShip(dt){const s=st.t,T=tall();st.dawn=0;const push=G.act==='ship'&
  // the bow rides up on the ridge, then the weight comes down
  const ht=s-(G.hitT||-99),ride=ssj(9,0,G.sx-(FACE[Math.min(G.face,2)]))*(G.act==='ship'?1:0)*(G.rec>0?0:1);G.lift=smooth(G.lift||0,ride,G.rec>0?14:3,dt);
  st.props=[{k:'ship',p:[G.sx,.25*Math.sin(s*.7)+1.1*G.lift-.7*Math.exp(-ht*1.6)*Math.sin(ht*4),0],r:[0,0,.012*Math.sin(s*.6)-.045*G.lift+.035*Math.exp(-ht*1.4)*Math.sin(ht*4)]},...G.pr0.map((q,i)=>i>1?q:({...q,p:[q.p[0]-(G.bk||0)*(1+.3*i),q.p[1],q.p[2]],r:[0,q.r[1],.02*Math.sin(s*.8+i*2)+.16*G.shake]})),...G.sl.map(b=>({k:b.k,p:b.p,s:b.s,r:b.r}))];
- const a=.10*Math.sin(s*.4),b=.12*Math.sin(s*.31+2);st.al=[G.sx+12,24,0,150,G.sx+34,33,0,260,G.sx+80,26,0,160,-33,1.2,12.4,2.2];st.sl=[G.sx+36,30.5,-9,10.5,-47,6,27,9];const d1=[-14-G.sx-36,-30,-3+22*a],d2=[G.sx-3+7*Math.sin(s*.45)+47,8+3.5*Math.sin(s*.62+1)-6,-27];st.sq=[...nrm(d1),.985,...nrm(d2),.962];
+ const a=.10*Math.sin(s*.4);st.al=[G.sx+12,24,0,150,G.sx+34,33,0,260,G.sx+80,26,0,160,-33,1.2,12.4,2.2];st.sl=[G.sx+36,30.5,-9,10.5,-47,6,27,9];const d1=[-14-G.sx-36,-30,-3+22*a],d2=[G.sx-3+7*Math.sin(s*.45)+47,8+3.5*Math.sin(s*.62+1)-6,-27];st.sq=[...nrm(d1),.985,...nrm(d2),.962];
  const q=G.shake*.16;st.eye=[(T?-50:-44)+q*Math.sin(s*47),2.5+q*Math.sin(s*39),(T?13:14.5)+q*Math.cos(s*43)];st.to=[-6,T?7:6.4,T?1:.5];if(G.act==='shipend'){G.se=(G.se||0)+dt;const h=ssj(.8,6.5,G.se);st.eye=lerp3(st.eye,[T?-58:-50,T?19:14,T?24:27],h);st.to=lerp3(st.to,[8,1,T?-1:2],h)}else G.se=0;st.roll=.012*G.shake*Math.sin(s*31);if(G.act==='ship'&&G.idle>8&&!said)say('Hold to push the ship forward.')}
 // ---------- clock ----------
 const fresh1=()=>{if(G.act!==G.pa){G.pa=G.act;G.hold=G.way=G.auto=0;G.drag=G.act==='map'&&G.pid!=null?1:0}};

@@ -12,7 +12,7 @@
     leaves.forEach((p, i) => { const a = i * 45, r = 24 * open; p.setAttribute('transform', `rotate(${a + open * 62}) translate(${r} ${-r * .28})`) }); $('#iris').setAttribute('transform', `translate(${at[0]} ${at[1]})`)
   }
   const step = () => { const d = Math.max(Math.abs(want - open) * 20, Math.abs(to[0] - at[0]), Math.abs(to[1] - at[1])); open += (want - open) * .16; at = at.map((v, i) => v + (to[i] - v) * .16); draw(); run = d > .05 ? requestAnimationFrame(step) : 0 }, stir = () => { run ||= requestAnimationFrame(step) }
-  /** The dark closes over the story, and an ember stays in the middle: the gate of engine/gate.js, where the book takes over. */
+  /** The dark closes over the story, and an ember stays in the middle: the gate of spell/gate.js, where the book takes over. */
   const flood = () => { const f = document.createElement('div'); f.className = 'flood'; root.prepend(f); b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 1 : 650, delay: calm ? 0 : 200, easing: 'ease-in-out', fill: 'both' }); return f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calm ? 1 : 900, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'both' }).finished }
   async function back() {
     if (busy) return; busy = true; want = 1; stir()

@@ -58,7 +58,6 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
     ;({ flames, cables } = yield* stuff.put(near, t.things, H, t.size)); A.litter(near, W, D, t.clear, H / 2 + .12, -.34, rubble, (x, y) => Math.abs(x) < W / 2 - .1 && Math.abs(y) < D / 2 - .1 && [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]].every(([a, b]) => gone(x + a, y + b, HIGH, W, D, feet) < .012)); yield; join(T, near); A.settle(near)
   }
   const rubble = A.old(stuff.near(mat({ map: S1, roughness: .95 })), { film: .5 }); yield* stuff.put(G, room.things, 0); G.add(A.motes); join(T, G); A.settle(G); yield
-  const q = new T.Vector3()
   return { G, near, build, draw(s, book, open, tall) {
     runs.uWarm.value = (1 - s.dim * .75) * (1 - s.charge * .5); S0.draw(s); G.children.forEach(c => { if (c !== near && c !== floor) c.visible = s.front < .97 })
     stuff.fire(flames, s.time, (1 - s.dim * .6) * (1 - s.charge * .9))

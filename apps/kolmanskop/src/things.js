@@ -8,14 +8,14 @@ const FIND = { x: 3.2, s: -.15 };                          /* where the stone is
 /* the head of the rails: where they have got to at time t, and when they reach x */
 const RAILS = [[-60, -1], [-22, 0], [20, 1.5], [260, 2.35]], railAt = x => { for (let i = 1; i < RAILS.length; i++) if (x < RAILS[i][0]) return lerp(RAILS[i - 1][1], RAILS[i][1], (x - RAILS[i - 1][0]) / (RAILS[i][0] - RAILS[i - 1][0])); return 2.35; };
 const railHead = t => { for (let i = 1; i < RAILS.length; i++) if (t < RAILS[i][1]) return lerp(RAILS[i - 1][0], RAILS[i][0], (t - RAILS[i - 1][1]) / (RAILS[i][1] - RAILS[i - 1][1])); return 260; };
-const GAUGE = .535, RAIL_TOP = .245;
+const GAUGE = .535;
 
 function railway() {
   const K = new Kit(60000), r = rng(12), y = x => wide(x, 0), wood = ['#5a4634', '#665040', '#4d3c2e', '#6f5a46'];
   /* sleepers come first, then the rails */
   for (let x = -250; x < 258; x += .68) { const t = Math.max(-1, railAt(x) - .05), a = (r() - .5) * .07, near = Math.abs(x) < 40; K.drop(t, FOREVER, .5).box(x, y(x) - .05, (r() - .5) * .08, .22 + r() * .03, .15, 1.9 + r() * .12, wood[r() * 4 | 0], 9, a);
     if (near) for (const u of [-1, 1]) for (const v of [-1, 1]) K.box(x + .05 * v, y(x) + .10, u * GAUGE + v * .055, .035, .04, .035, '#3c312a', 10); }
-  const S = 6.8; for (let x = -250; x < 258; x += S) { K.along((X, Y) => railAt(X)); const a = y(x), b = y(x + S), L = Math.hypot(S, b - a), near = Math.abs(x) < 48; for (const u of [-1, 1]) { const P = (h, e = 0) => [[x + .006, a + h, u * GAUGE + e], [x + S - .006, b + h, u * GAUGE + e]];
+  const S = 6.8; for (let x = -250; x < 258; x += S) { K.along((X, Y) => railAt(X)); const a = y(x), b = y(x + S), near = Math.abs(x) < 48; for (const u of [-1, 1]) { const P = (h, e = 0) => [[x + .006, a + h, u * GAUGE + e], [x + S - .006, b + h, u * GAUGE + e]];
       if (near) { K.beam(...P(.108), .11, .016, '#5c4a40', 10).beam(...P(.165), .018, .105, '#57463c', 10).beam(...P(.228), .056, .036, '#8e8379', 10); K.drop(railAt(x + S), FOREVER, .2); for (const v of [-1, 1]) { K.box(x + S, b + .135, u * GAUGE + v * .017, .42, .06, .014, '#4a3c34', 10); for (let i = 0; i < 4; i++) K.ball(x + S - .15 + i * .1, b + .165, u * GAUGE + v * .03, .013, .013, .012, '#3a302a', 10, 0); } }
       else K.beam(...P(.17), .06, .14, '#6c5a4e', 10); } }
   /* the ones still to lay: a heap of sleepers and rails that goes forward with the line is drawn with the men */
@@ -36,7 +36,7 @@ function claims() { /* pegs and strings run out from the find over the whole val
 
 /* ---------- the camp of 1909 ---------- */
 function tent(K, x, s, ry, w = 3.2, d = 4.2, h = 2.5, col = '#d9cdb0', t = 5.1, g = 6.35) {
-  const y = nat(x, s); K.push(x, y, -s, ry); K.sprout(t, g, 2.4); const Z = d / 2, W = w / 2, wall = .55, P = 7, side = u => { const G = []; for (let j = 0; j <= 5; j++) { const r = []; for (let i = 0; i <= 8; i++) { const a = j / 5, b = i / 8, sag = .16 * Math.sin(a * PI) * (.6 + .4 * Math.cos(b * TAU)) + .05 * Math.sin(b * 9 + a * 5); r.push([u * (W * (1 - a) - sag * .6 * 0 - sag * .35), lerp(wall, h, a) - sag - .05 * Math.sin(b * PI), lerp(-Z, Z, b)]); } G.push(r); } return G; };
+  const y = nat(x, s); K.push(x, y, -s, ry); K.sprout(t, g, 2.4); const Z = d / 2, W = w / 2, wall = .55, side = u => { const G = []; for (let j = 0; j <= 5; j++) { const r = []; for (let i = 0; i <= 8; i++) { const a = j / 5, b = i / 8, sag = .16 * Math.sin(a * PI) * (.6 + .4 * Math.cos(b * TAU)) + .05 * Math.sin(b * 9 + a * 5); r.push([u * (W * (1 - a) - sag * .6 * 0 - sag * .35), lerp(wall, h, a) - sag - .05 * Math.sin(b * PI), lerp(-Z, Z, b)]); } G.push(r); } return G; };
   for (const u of [-1, 1]) { K.grid(side(u), false, col, 13, () => [0, .8, 0]); K.quad([u * W, -.1, -Z], [u * W, -.1, Z], [u * W, wall, Z], [u * W, wall, -Z], tone(col, '#8a7a5c', .25), 13); for (const z of [-Z, 0, Z]) K.rod([u * W, wall, z], [u * (W + 1.1), -.1, z * 1.15], .010, '#8d7c5e', 13, 4).rod([u * (W + 1.1), -.15, z * 1.15], [u * (W + 1.16), .14, z * 1.15], .022, '#7a6040', 9, 5); }
   K.tri([-W, wall, -Z], [W, wall, -Z], [0, h, -Z], col, 13).quad([-W, -.1, -Z], [W, -.1, -Z], [W, wall, -Z], [-W, wall, -Z], col, 13);
   /* front with one flap tied back */

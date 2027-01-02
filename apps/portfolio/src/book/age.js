@@ -20,7 +20,7 @@ const RUST = { iron: ['#120a07', '#3f1e0f', '#8a4519', '#8f8a80'], brass: ['#150
 // the gaps between the rings of the eye (machine.js): how far out, how wide
 const NOOKS = [[.449, .014], [.504, .02], [.612, .016], [.655, .012], [.395, .012]]
 
-export function age(T, A, { paint, blots, mat, glow, U }) {
+export function age(T, A, { paint, blots, mat, glow }) {
   const spots = { value: grit(T) }, rnd = seeded(97), col = c => new T.Color(c)
   /** Makes a material old. kind: what its rust looks like, or nothing; rust, dust, film (dust and dirt on every side): 0 to 1. */
   const old = (m, { kind, rust = A.rust, dust = A.dust, film = .4 } = {}) => {

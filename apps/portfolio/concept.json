@@ -5,7 +5,7 @@
   "theme": "#04080b",
   "shared": [
     "three.min.js",
-    "engine/values.js", "engine/sign.js", "engine/runes.js", "engine/gate.js", "engine/arrive.json",
+    "engine/values.js", "spell/sign.js", "spell/runes.js", "spell/gate.js", "spell/arrive.json",
     "engine/sound.js",
     "fonts/marcellus.woff2"
   ]

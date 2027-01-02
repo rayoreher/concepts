@@ -1,8 +1,8 @@
 // The first moment of the book as html: runes of light with a bad signal, and a small ember where the eye will be. The build puts it inside index.html, so it needs no download of its own.
 // Sizes and words are in data/dawn.json.
 import { readFileSync } from 'node:fs'
-import { RUNES, runeOf } from '../shared/engine/runes.js'
-import { parts } from '../shared/engine/sign.js'
+import { RUNES, runeOf } from '../shared/spell/runes.js'
+import { parts } from '../shared/spell/sign.js'
 const D = JSON.parse(readFileSync(new URL('../apps/portfolio/src/data/dawn.json', import.meta.url)))
 const chance = n => { const x = Math.sin(n * 127.1 + D.seed * 311.7) * 43758.5453; return x - Math.floor(x) }
 /** The line of a stroke as points, one after the other. */

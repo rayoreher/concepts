@@ -142,7 +142,7 @@ let nextRoom = null;
 const free = (R, x, z) => R.zones.some(q => x >= q[0] && x <= q[1] && z >= q[2] && z <= q[3]) && !R.blocks.some(q => x > q[0] - .2 && x < q[1] + .2 && z > q[2] - .2 && z < q[3] + .2);
 
 /* ---------- one frame ---------- */
-const look = { y: 0, p: 0 }, shown = {}, pos = [0, 0, 0, 0, 0, 0]; let T = 0, target = 0, quality = +new URLSearchParams(location.search).get('q') || 1, speed = 0, lastT = 0, swing = 0;
+const look = { y: 0, p: 0 }, shown = {}, pos = [0, 0, 0, 0, 0, 0]; let T = 0, target = 0, quality = +new URLSearchParams(location.search).get('q') || 1, speed = 0, lastT = 0;
 function setText(i, v) { if (shown[i] !== v) { shown[i] = v; $(i).textContent = v; } }
 let lineNow = null, lineTimer = 0; function setLine(v) { if (v === lineNow) return; lineNow = v; const e = $('line'); e.style.opacity = 0; clearTimeout(lineTimer); lineTimer = setTimeout(() => { e.textContent = v; e.style.opacity = 1; }, still || mode ? 0 : 260); }
 const LINTEL = [[7.6, 5.64, 2.27], [3.5, 2.2, 2.25], [-3.5, 3.0, 2.25], [-10.84, 2.9, 2.72]];

@@ -29,7 +29,7 @@ async function run(body, root) {
   const canvas = $('canvas', { ariaHidden: 'true' }), stage = $('div', { id: 'stage' }, canvas), lines = $('div', { id: 'words' }), hands = $('div', { id: 'hands' }), say = $('div', { id: 'say' }); say.setAttribute('aria-live', 'polite')
   const nav = $('nav'), film = $('main', { id: 'film' }, stage); stage.append(lines, hands, say, nav); body.prepend(film); body.className = story.moves
   const tool = (id, text) => { const b = $('button', { id, type: 'button', textContent: text }); nav.append(b); return b }
-  const bWatch = scrolls && tool('watch', 'Watch'), bSound = tool('sound', 'Sound'), bAbout = tool('about', 'About')
+  const bWatch = scrolls && tool('watch', 'Watch'), bSound = tool('sound', 'Sound'); tool('about', 'About')
   bSound.setAttribute('aria-pressed', 'false')
   const about = $('section', { id: 'after' }, ...(story.after ?? []).map(a => { const d = $('div', { className: a.look ?? 'text' }); if (a.title) d.append($(a.main ? 'h2' : 'h3', { textContent: a.title })); for (const p of a.text ?? []) d.append($('p', { textContent: p })); return d }))
   let box; if (scrolls) body.append(about); else { box = $('dialog', {}, $('button', { type: 'button', id: 'shut', textContent: 'Close' }), about); body.append(box) }

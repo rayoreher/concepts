@@ -1,7 +1,7 @@
 // The ring under the book: every story stands on it as its sigil, the open one in front, the others smaller and darker towards the back.
 // It is dragged, thrown, or turned with the wheel. When it comes to rest, the story in front is the one it asks for. main.js turns the page.
 import { between } from '../engine/values.js'
-import { signSvg } from '../engine/sign.js'
+import { signSvg } from '../spell/sign.js'
 import { ownSigil } from './runes.js'
 import { fog } from './fog.js'
 const TAU = 2 * Math.PI, TICKS = 6

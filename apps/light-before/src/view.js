@@ -16,7 +16,7 @@ const to=(t)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0,t?t
 // the curve that turns lamp light parallel, summed once and fitted for the shader
 const fitFor=(f,r1,r2)=>{const n=1.51,G=r=>{let s=0;for(let i=0;i<400;i++){const x=(i+.5)/400*r,q=x/Math.hypot(x,f);s+=q/(Math.sqrt(n*n-q*q)-1)*r/400}return s},a=G(r1)/r1**2,b=G(r2)/r2**2,k=(b-a)/(r2**2-r1**2);return[a-k*r1**2,k]};
 const FIT=[...fitFor(.92,.3,.52),...fitFor(.5,.12,.24)];
-const mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
+const mix=(a,b,t)=>a+(b-a)*t;
 // what the picture shows right now; story.js moves these numbers
 const st={a1:0,a2:0,t:0,room:1,cap:9,wide:1,pw:[0,0],lift:Array.from({length:8},(_,i)=>[i?9:0,9,0,0]),pieces:[],busy:0};
 const tall=()=>innerHeight>innerWidth,asp=()=>innerWidth/innerHeight;

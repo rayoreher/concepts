@@ -10,7 +10,7 @@ export function turns(beta, gamma, screen = 0) {
 }
 /** ask: must the phone be asked first? (An iPhone must, and only right after a touch.) */
 export function gaze(D, still = matchMedia('(prefers-reduced-motion:reduce)').matches) {
-  let way = 'none', point = [0, 0], left = 0, held = false, now = null, mid = null, seen = 0, want = [0, 0], spot = [0, 0], next = 0, t = 0
+  let way = 'none', point = [0, 0], left = 0, held = false, now = null, mid = null, seen = 0, spot = [0, 0], next = 0, t = 0
   const E = window.DeviceOrientationEvent, touch = matchMedia('(hover:none)').matches, at = (x, y) => [x / innerWidth * 2 - 1, 1 - y / innerHeight * 2]
   const hear = e => { if (e.beta === null || e.gamma === null) return; now = turns(e.beta, e.gamma, screen.orientation?.angle ?? window.orientation ?? 0); seen = t; api.ask = false }
   const listen = () => { removeEventListener('deviceorientation', hear); addEventListener('deviceorientation', hear) }
