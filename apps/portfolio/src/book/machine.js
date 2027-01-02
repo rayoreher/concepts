@@ -17,6 +17,7 @@ export function machine(T, { glow, mat, around, A, iron: ironMap, brass: brassMa
   const iron = A.old(mat({ ...ironMap, envMap: around, envMapIntensity: .7 }), { kind: 'iron' }), brass = A.old(mat({ ...brassMap, envMap: around, envMapIntensity: .8 }), { kind: 'brass' }), copper = A.old(mat({ color: '#8a4a26', metalness: 1, roughness: .55, envMap: around, envMapIntensity: .7 }), { kind: 'copper' })
   const G = new T.Group(), at = (g, m, x, y, z = 0, turn = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.rotation.z = turn; q.castShadow = q.receiveShadow = true; G.add(q); return q }, ring = (r, t, m, z) => at(worn(new T.TorusGeometry(r, t, 12, 120), .004 + .005 * hurt, 13, r * 9), m, 0, 0, z)
   G.position.set(...EYE_AT); const big = at(wheel(T, .66, 44, .04, .022, .5, hurt, 5), iron, 0, 0, .006), inner = at(wheel(T, .535, 60, .018, .016, .47, hurt, 9), brass, 0, 0, .066); ring(.55, .05, iron, .03); ring(.475, .03, brass, .05); ring(.43, .016, copper, .075)
+  big.userData.moves = inner.userData.moves = true
   const studs = [[], []], round = (n, r, z, size, m, off = 0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + off; studs[m(i)].push([Math.cos(a) * r, Math.sin(a) * r, z, size]) } }
   round(9, .57, .075, .8, i => i % 2, .2); round(36, .612, .034, .32, () => 0, .09); round(24, .475, .083, .26, () => 1, .05)
   // three arms that once held the eye in its place. Each has broken off somewhere else

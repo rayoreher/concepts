@@ -1,0 +1,10 @@
+{
+  "levels": [
+    { "id": "light", "sharp": 0.7, "most": 0.85, "smooth": 0, "shadow": 512, "every": 4 },
+    { "id": "calm", "sharp": 0.8, "most": 1.1, "smooth": 2, "shadow": 512, "every": 3 },
+    { "id": "good", "sharp": 0.9, "most": 1.4, "smooth": 4, "shadow": 1024, "every": 2 },
+    { "id": "best", "sharp": 1, "most": 1.75, "smooth": 4, "shadow": 1024, "every": 2 }
+  ],
+  "start": { "mouse": "best", "touch": "good", "small": "calm", "memory": 3 },
+  "watch": { "frames": 40, "slow": 22, "awful": 42, "busy": 0.62, "room": 11.5, "wait": 5, "again": 12 }
+}

@@ -35,7 +35,7 @@
     { "at": [0, 4.5, -0.35], "size": [22, 3.3], "strong": 0.96 }
   ],
   "crowd": {
-    "seed": 23,
+    "fine": [[10, 6, 40], [5, 3, 16]], "fineRows": 1, "seed": 23,
     "shapes": 12,
     "skins": 6,
     "rows": 4,

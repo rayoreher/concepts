@@ -45,6 +45,8 @@ The room around the book is data: `apps/portfolio/src/data/room.json` says what 
 
 The eye you see while the page loads is the book's own eye. `book/machine.js` makes it first, and it sleeps alone in the dark while the rest is built around it in small steps (`book/steps.js`). Before it can be drawn there are only runes of light, which the build puts inside `index.html` (`data/dawn.json`). `rise` in `data/book.json` holds the rest: how the eye sleeps, how the runes come apart into sparks, how the world comes out of the eye, and when the eye follows the mouse. A page that is loaded always starts with the closed book.
 
+How much a device has to do is data too: `data/device.json` holds four levels, from `light` to `best` (points, smooth edges, shadows), and the numbers of the judge that picks one. `book/quality.js` starts with a guess, or with what the device did well last time, and then goes up or down by what it measures. `npm run check` tries the judge on made-up phones. Pieces that never move and share a material are joined (`book/join.js`); a piece that moves must have something in its `userData`. To see how fast the book is on a device, open it with `?speed` at the end of the address.
+
 Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
 
 ## Work on it

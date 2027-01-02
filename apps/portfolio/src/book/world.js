@@ -1,5 +1,6 @@
 // The place around the book: an altar with lines of light, and stone servers standing in the mist.
 // What stands where is in data/room.json. Here it is only built.
+import { join } from './join.js'
 import { seeded } from '../engine/values.js'
 import * as L from './light.js'
 import { stones } from './stones.js'
@@ -54,9 +55,9 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
     // the light in the lines lies on the same broken stone, a hair above it
     const skin = shape.clone(), p = skin.attributes.position, n = skin.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * .006, p.getY(i) + n.getY(i) * .006, p.getZ(i) + n.getZ(i) * .006)
     const run = new T.Mesh(skin, glow(L.TRACE, { uMap: { value: paint(px, ph, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; traces(g, paths, 3.2) }, false) }, uRest: { value: .16 } })); run.material.depthTest = true; run.position.z = -.89; near.add(run); yield
-    ;({ flames, cables } = yield* stuff.put(near, t.things, H, t.size)); A.litter(near, W, D, t.clear, H / 2 + .12, -.34, rubble, (x, y) => Math.abs(x) < W / 2 - .1 && Math.abs(y) < D / 2 - .1 && [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]].every(([a, b]) => gone(x + a, y + b, HIGH, W, D, feet) < .012)); yield; A.settle(near)
+    ;({ flames, cables } = yield* stuff.put(near, t.things, H, t.size)); A.litter(near, W, D, t.clear, H / 2 + .12, -.34, rubble, (x, y) => Math.abs(x) < W / 2 - .1 && Math.abs(y) < D / 2 - .1 && [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]].every(([a, b]) => gone(x + a, y + b, HIGH, W, D, feet) < .012)); yield; join(T, near); A.settle(near)
   }
-  const rubble = A.old(stuff.near(mat({ map: S1, roughness: .95 })), { film: .5 }); yield* stuff.put(G, room.things, 0); G.add(A.motes); A.settle(G); yield
+  const rubble = A.old(stuff.near(mat({ map: S1, roughness: .95 })), { film: .5 }); yield* stuff.put(G, room.things, 0); G.add(A.motes); join(T, G); A.settle(G); yield
   const q = new T.Vector3()
   return { G, near, build, draw(s, book, open, tall) {
     runs.uWarm.value = (1 - s.dim * .75) * (1 - s.charge * .5); S0.draw(s); G.children.forEach(c => { if (c !== near && c !== floor) c.visible = s.front < .97 })

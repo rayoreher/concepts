@@ -8,6 +8,7 @@ import { orbs } from './orbs.js'
 import { scene } from './scene.js'
 import { loader } from './load.js'
 import { gaze } from './gaze.js'
+import { first as guess, judge, saved, save } from './quality.js'
 const $ = i => document.getElementById(i), FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
 /**
@@ -16,9 +17,10 @@ const $ = i => document.getElementById(i), FROM = 'concepts.orbs', OPEN = 20, FR
  */
 export async function open(works, tags, go, leave, note = () => {}) {
   note(.3); sessionStorage.removeItem(FROM)
-  const [D, sounds, DO, hall, first, gate] = await Promise.all(['data/book', 'data/sound', 'data/orbs', 'data/room', 'data/first', 'engine/arrive'].map(async n => (await fetch(n + '.json')).json())), type = document.fonts.load('40px Marcellus'); note(.36)
-  const B = scene($('stage'), works, D.age, hall, D.rise, D.title, gate), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest, I = D.rise, Z = I.sleep, O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
-  let at = 0, turning = null, chosen = null, since = Infinity, gone = false, lean = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = -1, pose = null, fixed = false, wait = 0, sorry = 0, flying = false, beat = 0, home = null, closing = false, seen = { read: 0, picture: 0 }
+  const [D, sounds, DO, hall, first, gate, V0] = await Promise.all(['data/book', 'data/sound', 'data/orbs', 'data/room', 'data/first', 'engine/arrive', 'data/device'].map(async n => (await fetch(n + '.json')).json())), type = document.fonts.load('40px Marcellus'); note(.36)
+  let pinned = false; const from0 = performance.now(), J = judge(V0, guess(V0, { touch: matchMedia('(hover:none)').matches, memory: navigator.deviceMemory, saved: saved() }), devicePixelRatio, n => { B.level(V0.levels[n]); save(V0.levels[n].id) })
+  const B = scene($('stage'), works, D.age, hall, D.rise, D.title, gate, V0.levels[J.level], ms => { J.work(ms); meter?.work(ms) }), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest, I = D.rise, Z = I.sleep, O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
+  let at = 0, turning = null, chosen = null, since = Infinity, gone = false, lean = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = -1, pose = null, fixed = false, told0 = 0, wait = 0, sorry = 0, flying = false, beat = 0, home = null, closing = false, seen = { read: 0, picture: 0 }
   // asleep: how long already, how much is made, and what the eye did in its last moment
   let made = false, slept = 0, share = .4, rest = null, last = null, sat = '', dream = null
   const asleep = t => { const u = t % Z.seconds, v = n => value(Z[n], u); return { dawn: 0, out: between(0, 1, t / Z.out), near: 1, doze: 1, surge: 0, sway: 1, open: v('open'), power: v('power'), gaze: [v('left'), v('up')], nod: [v('tip'), v('turn'), v('roll')] } }
@@ -82,7 +84,7 @@ export async function open(works, tags, go, leave, note = () => {}) {
       slept += Math.min(real, .05); from = ms; if (made && slept > Z.least && dream === null) { if (drawn++ < 3) { const r = asleep(slept); B.draw({ ...seen, rise: last = r, old: null, front: 0, open: 0, dim: 0, charge: 0, through: 0, flash: 0, show: 1, turn: 0, time: ms / 1000, lean, clock: 0, near, pick, kick, spin }, null) } else { rise = 0; B.free(); document.body.classList.add('rising'); note(1); events.length = 0; does.size(); seek(0) } } else sleeping(ms)
       if (rest) { const r = rest; rest = null; setTimeout(r) } if (rise < 0) return }
     if (!fixed && rise < I.say && scrollY) seek(0) // every load starts with the closed book, whatever was scrolled before or during it
-    const dt = between(0, .05, (ms - from) / 1000); if (!fixed && rise < I.end) { const was = rise, by = real * (S.t > 3 ? 5 : 1); rise += by; if (was < I.say && rise >= I.say) document.body.classList.remove('rising'); if (rise >= I.end) note(2) } B.pace(ms - from); from = ms
+    const dt = between(0, .05, (ms - from) / 1000); if (!fixed && rise < I.end) { const was = rise, by = real * (S.t > 3 ? 5 : 1); rise += by; if (was < I.say && rise >= I.say) document.body.classList.remove('rising'); if (rise >= I.end) note(2) } if (pinned === false) J.frame(ms - from, rise >= I.end && !turning && !closing && !gone && S.t < REST + 4 && Math.abs(S.t - told0) < .01); told0 = S.t; meter?.frame(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
     const was = S.t, p = place(), toward = (k, d) => Math.min(1, dt * d) * k
@@ -112,9 +114,11 @@ export async function open(works, tags, go, leave, note = () => {}) {
     if (ready || chosen) { const [x, y, r] = B.where(); e0.style.cssText = `width:${2 * r}px!important;height:${2 * r}px;transform:translate(${x - r}px,${y - r}px)` }
     if (S.t >= 99.5 && !gone) { gone = true; if (chosen?.keep) sessionStorage.setItem(FROM, JSON.stringify(chosen.keep)); else sessionStorage.removeItem(FROM); leave(go(works[at]), () => send('back')) }
   }
-  await B.begin(); note(share); from = performance.now(); requestAnimationFrame(frame); await type
+  // the speed meter: ?speed at the end of the address
+  let meter = null; if (new URLSearchParams(location.search).has('speed') || window.SPEED) import('./meter.js').then(m => { meter = m.meter(V0, { cost: () => B.cost, level: () => pinned === false ? J.level : pinned, hold(n) { pinned = n; B.level(V0.levels[n === false ? J.level : n]) }, made: () => woke }) })
+  let woke = 0; await B.begin(); note(share); from = performance.now(); requestAnimationFrame(frame); await type
   await B.make(() => new Promise(r => { rest = r; setTimeout(r, 300) }), n => { share = .4 + n * .58; note(share) })
-  does.size(); B.page(at); tell(); seek(0); made = true; (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 }); await new Promise(r => { const f = () => rise < 0 && dream === null ? setTimeout(f, 30) : r(); f() })
+  does.size(); B.page(at); tell(); seek(0); made = true; woke = performance.now() - from0; (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 }); await new Promise(r => { const f = () => rise < 0 && dream === null ? setTimeout(f, 30) : r(); f() })
   return {
     clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
     /** For pictures: the waking held still at t; the eye as it sleeps, at t. */

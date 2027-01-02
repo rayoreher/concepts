@@ -11,11 +11,13 @@ import { age } from './age.js'
 import { machine, EYE_AT, SIZE } from './machine.js'
 import { wisps } from './wisps.js'
 import { whole, slowly } from './steps.js'
+import { join } from './join.js'
+import { points, watch } from './quality.js'
 import { gateGlsl } from '../engine/gate.js'
 const FONT = 'Marcellus', INK = '#2c1a0c', dent = x => .1 * (1 - Math.exp(-x * 5)) - .018 * x
 
 /** At once there is only the eye, asleep. make() builds everything else around it, in small steps. */
-export function scene(canvas, works, aged, room, rise, name, gate) {
+export function scene(canvas, works, aged, room, rise, name, gate, level, tell) {
   const T = window.THREE, R = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.autoClear = true
   const S = new T.Scene(), C = new T.PerspectiveCamera(32, 1, .1, 40), col = c => new T.Color(c)
   const U = { uAlone: { value: null }, uOut: { value: 0 }, uSeed: { value: new T.Vector2(Math.random() * 40, Math.random() * 40) }, uOpen: { value: 1 }, uPower: { value: 1 }, uDawn: { value: 99 }, uEye: { value: new T.Vector4(.5, .5, .1, .1) }, uRead: { value: 0 }, uHinge: { value: 0 }, uCharge: { value: 0 }, uPull: { value: 0 }, uKick: { value: 0 }, uTime: { value: 0 }, uShow: { value: 1 }, uDim: { value: 0 }, uLit: { value: 0 }, uPic: { value: 0 }, uGrow: { value: 0 }, uFlash: { value: 0 }, uLight: { value: col('#fff') }, uInk: { value: col(INK) }, uSeal: { value: new T.Vector3() }, uScreen: { value: new T.Vector2(1, 1) }, uCentre: { value: new T.Vector2(.5, .5) }, uPx: { value: 800 }, uGaze: { value: new T.Vector2() }, uWake: { value: 0 }, uWide: { value: 4 } }
@@ -39,7 +41,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
 
   // light: one candle up on the left, and the light of the spell
   const light0 = room.light, sky = new T.HemisphereLight(light0.sky.up, light0.sky.down, .5), fire = light0.candle, candle = new T.SpotLight(fire.color, 60, fire.reach, fire.angle, fire.soft, 2), spell = new T.PointLight('#fff', 0, 9, 1.6), moon = new T.DirectionalLight(light0.moon.color, light0.moon.power); candle.position.set(...fire.at); moon.position.set(...light0.moon.at)
-  candle.castShadow = true; candle.shadow.mapSize.set(1024, 1024); candle.shadow.bias = -.0006; candle.shadow.normalBias = .02; candle.shadow.radius = 5; S.fog = new T.FogExp2(room.air.fog, room.air.thick); S.background = new T.Color(room.air.back)
+  candle.castShadow = true; candle.shadow.mapSize.set(level.shadow, level.shadow); candle.shadow.bias = -.0006; candle.shadow.normalBias = .02; candle.shadow.radius = 5; S.fog = new T.FogExp2(room.air.fog, room.air.thick); S.background = new T.Color(room.air.back)
   // light that lives down between the stones; it stays on with no strength, because switching it off would cost a stop
   const deep = light0.deep.map(l => { const own = l.color === 'story', q = new T.PointLight(own ? '#fff' : l.color, 0, 9, 1.5); q.position.set(...l.at); q.userData = { own, power: l.power }; return q }); S.add(sky, candle, candle.target, moon, ...deep)
 
@@ -48,7 +50,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
   const A = age(T, aged, { paint, blots, mat, glow, U }); let place = null, built = ''
   let calm = false, skin0, low = false, TOP = 52, FOOT = 100, arcs, margins = [], tall, H, sealAt, sealR, bookG = new T.Group(), hinge, leaf, cur, other, sparks, light = null, now = null, atlas, sheetTex, cellU; S.add(bookG)
   // the eye is there first. What is on layer 1 can be drawn while the rest is still missing
-  const eyeM = machine(T, { glow, mat, around, A, hurt: aged.hurt, tick: aged.eye.tick, ...old }); hinge = new T.Group(); hinge.add(eyeM.G); bookG.add(hinge, spell); A.settle(bookG); S.traverse(q => q.layers.enable(1))
+  const eyeM = machine(T, { glow, mat, around, A, hurt: aged.hurt, tick: aged.eye.tick, ...old }); hinge = new T.Group(); hinge.add(eyeM.G); bookG.add(hinge, spell); join(T, eyeM.G); A.settle(bookG); S.traverse(q => q.layers.enable(1))
   
   const sheetGeo = (dir, z = 0) => { const g = new T.PlaneGeometry(1.96, H - .1, 28, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .98; p.setX(i, x * dir); p.setZ(i, dent(x) + z) } if (dir < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]] } g.computeVertexNormals(); return g }
   const add = (to, g, m, x = 0, y = 0, z = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; to.add(q); return q }
@@ -68,7 +70,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
     // the sheet that turns: on its front what lies on the right page, on its back what lies on the left one
     leaf = new T.Group(); const sheetG = new T.PlaneGeometry(1.96, H - .1, 48, 12), sides = [[P1, lines2[0], T.FrontSide], [P2, lines2[1], T.BackSide]]; for (const [map, ink, side] of sides) { const paper = new T.Mesh(sheetG, mat({ map }, side)), copper = new T.Mesh(sheetG, ink.clone()); Object.assign(copper.material, { side, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); paper.castShadow = paper.receiveShadow = copper.receiveShadow = true; paper.frustumCulled = copper.frustumCulled = false; leaf.add(paper, copper) } leaf.visible = false; bookG.add(leaf)
     yield; U.uSeal.value.copy(sealAt).add(new T.Vector3(0, 0, .12)); U.uWide.value = tall ? 2.6 : 4.4; arcs = new T.Mesh(new T.PlaneGeometry(5.2, 5.2), glow(L.ARCS)); arcs.position.copy(sealAt); arcs.position.z += .2; arcs.renderOrder = 3; bookG.add(arcs)
-    A.settle(bookG); yield; sets(); light = null
+    for (const g of [turned, hinge, bookG]) join(T, g); A.settle(bookG); yield; sets(); light = null
     const n = tall ? 260 : 420, rnd = seeded(77), sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); sg.setAttribute('seed', new T.BufferAttribute(Float32Array.from({ length: n * 4 }, rnd), 4)); sparks = new T.Points(sg, glow(L.SPARKS)); sparks.frustumCulled = false; sparks.renderOrder = 5; bookG.add(sparks)
   }
   // What is written on the pages: letters, seal and picture of one story. There are two of them, because while a sheet turns two stories lie in the book.
@@ -101,9 +103,9 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
   const covers = new Map(), seals = new Map(), load = new T.TextureLoader()
   const cover = i => { if (!covers.has(i)) covers.set(i, load.loadAsync(works[i].cover ?? `covers/${works[i].id}.jpg`).then(t => { t.colorSpace = T.SRGBColorSpace; R.initTexture(t); return t })); return covers.get(i) }
 
-  const finish = L.LAST(gateGlsl(gate)), picture0 = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), target = picture0(), lastS = new T.Scene(), lastC = new T.Camera(); lastS.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: finish.vertex, fragmentShader: finish.fragment, uniforms: { ...U, uMap: { value: target.texture }, uAlone: U.uAlone } , depthTest: false }))); let alone = picture0(); U.uAlone.value = alone.texture; const dust = wisps(T, rise.wisps, { U, glow, to: lastS })
+  const finish = L.LAST(gateGlsl(gate)), picture0 = () => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: level.smooth, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }), target = picture0(), lastS = new T.Scene(), lastC = new T.Camera(); lastS.add(new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ vertexShader: finish.vertex, fragmentShader: finish.fragment, uniforms: { ...U, uMap: { value: target.texture }, uAlone: U.uAlone } , depthTest: false }))); let alone = picture0(); U.uAlone.value = alone.texture; const dust = wisps(T, rise.wisps, { U, glow, to: lastS })
   const v1 = new T.Vector3(), v2 = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), mix = (a, b, k) => a + (b - a) * k
-  let last = 0, ratio = Math.min(devicePixelRatio, 1.75), W = 0, Ht = 0, slow = 0
+  let last = 0, W = 0, Ht = 0, step = 0; const clock = watch(R.getContext(), tell); R.info.autoReset = false
   const orbs = glass(T, works, { U, glow, cover, around, FONT, sheetOf: () => ({ atlas, tex: sheetTex, cell: cellU }) })
   let soon = 0; const ringsOf = i => { if (!seals.has(i)) seals.set(i, whole(rings(works[i], i))); return seals.get(i) }
   async function fill(s, i) { s.i = i; const w = works[i]; s.u.uLight.value.set(w.light ?? '#ffd08a'); write(w, s); ringsOf(i).forEach((t, k) => s.seal[k].material.uniforms.uMap.value = t); const m = s.picture.material.uniforms; m.uMap.value = null; s.has = false; const t = await cover(i); if (s.i !== i) return; m.uMap.value = t; m.uSize.value.set(t.image.width, t.image.height); const f = (w.focus ?? '50% 50%').split(' ').map(parseFloat); m.uFocus.value.set(f[0] / 100, 1 - f[1] / 100); s.has = true }
@@ -143,7 +145,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
     free() { dust.go(api.eye()) },
     /** True when the window has another size than the last picture. */
     get stale() { return W !== innerWidth || Ht !== innerHeight },
-    measure() { const before = W; W = innerWidth; Ht = innerHeight; R.setPixelRatio(ratio); R.setSize(W, Ht, false); const b = R.getDrawingBufferSize(new T.Vector2()); target.setSize(b.x, b.y); alone?.setSize(b.x, b.y); U.uScreen.value.copy(b); U.uPx.value = b.y; C.aspect = W / Ht; C.updateProjectionMatrix(); const t = C.aspect < .95, small = t && Ht < 600, same = W === before && t && tall; low = !t && Ht < 480; [TOP, FOOT] = low ? [10, 58] : small ? [46, 56] : [52, 100]; if (!same) H = between(...room.tables[t ? 'tall' : 'wide'].book.high, Math.round((Ht - TOP - FOOT) / W * 20.4) / 10); tall = t; sealR = tall ? .74 - (3.7 - H) * .45 : .93; sealAt = new T.Vector3(1.01, tall ? H / 2 - sealR - .14 : .02, dent(1)) },
+    measure() { const before = W; W = innerWidth; Ht = innerHeight; R.setPixelRatio(points(level, devicePixelRatio)); R.setSize(W, Ht, false); const b = R.getDrawingBufferSize(new T.Vector2()); target.setSize(b.x, b.y); alone?.setSize(b.x, b.y); U.uScreen.value.copy(b); U.uPx.value = b.y; C.aspect = W / Ht; C.updateProjectionMatrix(); const t = C.aspect < .95, small = t && Ht < 600, same = W === before && t && tall; low = !t && Ht < 480; [TOP, FOOT] = low ? [10, 58] : small ? [46, 56] : [52, 100]; if (!same) H = between(...room.tables[t ? 'tall' : 'wide'].book.high, Math.round((Ht - TOP - FOOT) / W * 20.4) / 10); tall = t; sealR = tall ? .74 - (3.7 - H) * .45 : .93; sealAt = new T.Vector3(1.01, tall ? H / 2 - sealR - .14 : .02, dent(1)) },
     size() { api.measure(); if (built !== `${tall} ${H} ${low}`) { whole(build()); if (now !== null) { const i = now; now = null; api.page(i) } } },
     /** Story i lies open. If it was already written on the other side of the sheet, the two change places. */
     page(i) { if (cur.i === i) return; if (other.i === i) [cur, other] = [other, cur]; else fill(cur, i); now = i; const w = works[i], c = U.uLight.value; if (!light) c.set(w.light ?? '#ffd08a'); light = col(w.light ?? '#ffd08a'); cover((i + 1) % works.length); clearTimeout(soon); soon = setTimeout(() => { for (const k of [i + 1, i - 1]) if (works[k]) ringsOf(k) }, 600) },
@@ -151,6 +153,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
     next(i) { if (other.i !== i) fill(other, i) },
     /** s: front, open, dim, read, picture, charge, through, flash, show, turn (-1..1 or 0), old: { read, picture } of the story that leaves, or null while the corner only lifts, time, lean. v: the orbs in front of the book, or null */
     draw(s, v) {
+      clock.start(); R.info.reset()
       C.layers.set(0); stance(s); const flat = s.show * between(0, 1, s.open * 4 - 2.6), moving = s.turn !== 0, back = s.turn < 0, go = back ? 1 + s.turn : s.turn, far = back ? -s.turn : s.turn, left = s.old && moving ? other : cur, coming = left === cur ? other : cur; const glowOf = k => Math.max(s[k], s.old ? s.old[k] * between(0, 1, 1 - far * 1.4) : 0), readNow = glowOf('read'), pictureNow = glowOf('picture'); U.uRead.value = readNow; U.uCharge.value = Math.max(s.charge, s.kick * .5); U.uPull.value = s.charge; U.uKick.value = s.kick; U.uShow.value = flat; sparks.visible = cur.all.visible = s.open > .6; other.all.visible = moving && cur.all.visible && other.i !== null; U.uDim.value = s.dim; U.uLit.value = between(0, 1, s.read * 1.15); U.uPic.value = s.picture; U.uGrow.value = s.through; U.uFlash.value = s.flash
       place.draw(s, bookG, s.open, tall); arcs.visible = s.charge > .2; margins.forEach(m => m.visible = s.open > .3); if (s.open < 1) skin0.draw(s); spell.intensity = (1 - s.front) * (1.6 + 3 * U.uWake.value + (s.rise?.doze ?? 0) * 3.2) + (readNow + pictureNow) * s.show * 1.1 + s.near * 1.6 + s.pick * 3.2 + s.kick * 12 + s.charge * 16 * (1 + .12 * Math.sin(s.time * 23))
       for (const q of [cur, other]) { // on the sheet go the right page that leaves and the left page that comes; when turning back, the other two
@@ -162,7 +165,7 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
       const r = sealR * .585, { picture } = cur; other.picture.position.copy(sealAt); other.picture.position.z += .07; other.picture.scale.setScalar(r); if (s.old) other.picture.position.z += s.old.picture * .07; v1.copy(sealAt); v1.z += .07 + s.picture * .07 + s.charge * .2; v2.copy(C.position).addScaledVector(C.getWorldDirection(new T.Vector3()), 1.1); bookG.worldToLocal(v2); const g = s.through; picture.position.lerpVectors(v1, v2, g); const need = 1.1 * Math.tan(C.fov * Math.PI / 360) * Math.hypot(1, C.aspect) * 1.25; picture.scale.setScalar(mix(r * (1 + s.near * .05 + s.pick * .1 + s.kick * .12 + s.charge * .22 + .004 * Math.sin(s.time * 1.2)), need, g * g)); if (g > 0) picture.quaternion.copy(C.quaternion); else picture.rotation.set(0, 0, 0)
       bookG.localToWorld(v1.copy(picture.position)).project(C); U.uCentre.value.set(v1.x / 2 + .5, v1.y / 2 + .5)
       leaf.visible = moving; if (moving) { const g = leaf.children[0].geometry, p = g.attributes.position, n = 49; for (let j = 0; j < p.count; j++) { const [x, z] = L.sheet(j % n / 48 * 1.96, 1 - (j / n | 0) / 12, go); p.setX(j, x); p.setZ(j, z) } p.needsUpdate = true; g.computeVertexNormals() }
-      const still = s.front === 1 && s.open === 1 && !leaf.visible; R.shadowMap.autoUpdate = !still || !calm; calm = still; if (s.rise && s.rise.dawn < 1 && alone) { C.layers.set(1); R.setRenderTarget(alone); R.render(S, C); C.layers.set(0) } else if (!s.rise && alone) { alone.dispose(); alone = null; U.uAlone.value = target.texture } R.setRenderTarget(target); R.render(S, C); if (v) orbs.render(R, target, v); R.setRenderTarget(null); R.render(lastS, lastC)
+      const still = s.front === 1 && s.open === 1 && !leaf.visible; R.shadowMap.autoUpdate = (!still || !calm) && (s.rise?.dawn < 1 || still || step++ % level.every === 0); calm = still; if (s.rise && s.rise.dawn < 1 && alone) { C.layers.set(1); R.setRenderTarget(alone); R.render(S, C); C.layers.set(0) } else if (!s.rise && alone) { alone.dispose(); alone = null; U.uAlone.value = target.texture } R.setRenderTarget(target); R.render(S, C); if (v) orbs.render(R, target, v); R.setRenderTarget(null); R.render(lastS, lastC); clock.stop()
     },
     /** Where the eye of the cover is on the screen: x, y, half its width, half its height. */
     eye() { const [x, y, z] = EYE_AT, r = SIZE, p = (a, b) => { hinge.localToWorld(v1.set(x + a, y + b, z)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = p(-r, 0), [r1, t1] = p(r, 0), up = p(0, r)[1], down = p(0, -r)[1]; return [(l + r1) / 2, (up + down) / 2, (r1 - l) / 2, (down - up) / 2] },
@@ -170,8 +173,10 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
     edge(x, y, near) { const w = 2.08, h = H / 2 + .05, at = (a, b) => { bookG.localToWorld(v1.set(a, b, 0)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = at(tall ? -.1 : -w, h), [r, d] = at(w, -h), out = Math.max(l - x, x - r, t0 - y, y - d); return Math.abs(out) < near },
     /** Where the seal is on the screen: x, y, radius. */
     where() { bookG.localToWorld(v1.copy(sealAt)).project(C); bookG.localToWorld(v2.copy(sealAt).add(new T.Vector3(sealR, 0, 0))).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht, Math.abs(v2.x - v1.x) / 2 * W] },
-    /** Fewer pixels when a frame takes too long. */
-    pace(ms) { slow = ms > 24 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40 && ratio > .8) { ratio = Math.max(.8, ratio * .8); slow = 0; api.size() } }
+    /** Another level of data/device.json: points, smooth edges, shadows. */
+    level(L) { const other = L.smooth !== level.smooth; level = L; for (const t of [target, alone]) if (t && other) { t.dispose(); t.samples = L.smooth } if (candle.shadow.mapSize.x !== L.shadow) { candle.shadow.mapSize.set(L.shadow, L.shadow); candle.shadow.map?.dispose(); candle.shadow.map = null; calm = false } step = 0; api.measure() },
+    /** What one picture costs, for the speed meter. */
+    get cost() { const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), b = R.getDrawingBufferSize(new T.Vector2()); return { draws: R.info.render.calls, triangles: R.info.render.triangles, size: [b.x, b.y], card: g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) } }
   }
   return api
 }
