@@ -26,6 +26,8 @@ Saved here, but not in the window yet:
 
 The four Genoa works are kept as finished pages: each is one `index.html` with everything packed inside, not the files it was built from.
 
+What is being worked on, and what comes next: [HANDOFF.md](HANDOFF.md).
+
 ## How it is arranged
 
 One Nx workspace. Every work is an app, and so is the shop window.
