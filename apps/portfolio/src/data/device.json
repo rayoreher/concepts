@@ -6,5 +6,5 @@
     { "id": "best", "sharp": 1, "most": 1.75, "smooth": 4, "shadow": 1024, "every": 2 }
   ],
   "start": { "mouse": "best", "touch": "good", "small": "calm", "memory": 3 },
-  "watch": { "frames": 40, "slow": 22, "awful": 42, "busy": 0.62, "room": 11.5, "wait": 5, "again": 12 }
+  "watch": { "skip": 0.35, "frames": 40, "most": 2, "slow": 22, "awful": 42, "busy": 0.62, "room": 11.5, "wait": 5, "again": 12 }
 }

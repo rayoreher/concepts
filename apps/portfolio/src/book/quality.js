@@ -11,20 +11,20 @@ export function first(D, { touch, memory, saved }) {
 /** The judge. screen: points of the screen for one point of the page; set(n): takes level n. */
 export function judge(D, n, screen, set) {
   const W = D.watch, all = D.levels, top = all.length - 1, size = i => points(all[i], screen) ** 2
-  let times = [], works = [], skip = 20, since = 0, rose = Infinity, lid = top, still = 99
-  const go = k => { if (k === n) return; if (k > n) rose = 0; else if (rose < W.again) lid = Math.max(0, n - 1); n = k; times = []; works = []; skip = 12; since = 0; set(n) }
+  let times = [], works = [], skip = W.skip, sum = 0, since = 0, rose = Infinity, lid = top, still = 9
+  const go = k => { if (k === n) return; if (k > n) rose = 0; else if (rose < W.again) lid = Math.max(0, n - 1); n = k; clear(); since = 0; set(n) }, clear = () => { times = []; works = []; sum = 0; skip = W.skip }
   return {
     get level() { return n },
     /** How long the device really worked on a picture, where that can be measured. */
     work(ms) { works.push(ms) },
     /** ms: from the last picture to this one. quiet: nothing is going on that a small stop would spoil. */
     frame(ms, quiet) {
-      if (ms > 400) { times = []; works = []; skip = 12; return } // the page was away
-      since += ms / 1000; rose += ms / 1000; still = quiet ? still + 1 : 0; if (skip > 0) { skip--; return } times.push(ms); if (times.length < W.frames) return
-      const t = middle(times), w = works.length > 2 ? middle(works) : null; times = []; works = []
+      if (ms > 2000) return clear() // the page was away
+      since += ms / 1000; rose += ms / 1000; still = quiet ? still + ms / 1000 : 0; if (skip > 0) { skip -= ms / 1000; return } times.push(ms); sum += ms / 1000; if (times.length < W.frames && (sum < W.most || times.length < 5)) return // a very slow device is not kept waiting
+      const t = middle(times), w = works.length > 2 ? middle(works) : null; times = []; works = []; sum = 0
       // a phone that saves its battery shows few pictures and has little to do: fewer points would not help it
       if (t > W.slow && (w === null || w > t * W.busy)) { if (n > 0 && (quiet || t > W.awful)) go(Math.max(0, n - (t > W.awful ? 2 : 1))); return }
-      if (w !== null && n < lid && still > W.frames && since > W.wait && w * size(n + 1) / size(n) < W.room) go(n + 1)
+      if (w !== null && n < lid && still > .8 && since > W.wait && w * size(n + 1) / size(n) < W.room) go(n + 1)
     }
   }
 }
