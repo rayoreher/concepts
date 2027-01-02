@@ -41,5 +41,6 @@ To add an exhibit, write an entry there and run `build.sh`: it stops when a room
 
 - `./check-wall.sh`: can one see through a wall by standing close to it? Every place in every house, three years, about a minute. `--write` renews `src/tight.js`, the places one cannot stand on. Run it with `--write` after moving furniture or stands.
 - `node reach.mjs`: every room can be reached and every door walked straight through.
+- `check-view.js` (after `film.sh`, in a browser with a real graphics card, about a minute): is a house missing that one could see, so that it pops up a moment later? Paints the whole walk twice, as it is and with every house, and compares. How to start it stands in its first lines.
 - `./check-people.sh` (after a build): does a cart stand on somebody, in another cart or in a stone that hangs from a hoist, does one wait for ever, do two people stand in one place? The whole walk both ways, long stays, and roaming in 1625, 1893 and 2026; about a minute and a half. It uses one browser, paints nothing and may take 5 GB at most: four of them at once, painting, once used up all the memory of the machine.
 - Who is where is counted in `src/apart.js`; the ways of everything on wheels are in `src/ring.js`. Who stands on such a way while one roams is set beside it by `roads()`.
