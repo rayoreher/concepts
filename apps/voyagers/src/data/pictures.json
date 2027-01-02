@@ -1,0 +1,13 @@
+{
+  "pass": {"file": "img/pass.jpg", "w": 1024, "h": 576},
+  "young": {"file": "img/young.jpg", "w": 1024, "h": 576},
+  "mid": {"file": "img/mid.jpg", "w": 1024, "h": 576},
+  "old": {"file": "img/old.jpg", "w": 1024, "h": 576},
+  "last": {"file": "img/last.jpg", "w": 1024, "h": 576},
+  "ocean": {"file": "img/ocean.jpg", "w": 1024, "h": 576},
+  "desert": {"file": "img/desert.jpg", "w": 1024, "h": 576},
+  "ice": {"file": "img/ice.jpg", "w": 1024, "h": 576},
+  "closed": {"file": "img/closed.jpg", "w": 1024, "h": 576},
+  "open": {"file": "img/open.jpg", "w": 1024, "h": 576},
+  "home": {"file": "img/home.jpg", "w": 1024, "h": 576}
+}

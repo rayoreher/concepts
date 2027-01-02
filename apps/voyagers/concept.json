@@ -1,0 +1,16 @@
+{
+  "title": "The Voyagers",
+  "place": "Another world, no date",
+  "where": "Another world",
+  "summary": "A scientist is sent into space in a suit that slowly uses him as fuel. Go through his life at your own speed, and come home with him.",
+  "spell": "Follow the one who was sent away.",
+  "length": "A little over a minute, with sound",
+  "tags": ["fiction", "science-fiction", "painted"],
+  "words": ["space", "planets", "scientist", "suit", "ageing", "time"],
+  "light": "#4fa8ff",
+  "sigil": "o 4.6,4.8,2.7; c 1.2,7.6 5.4,7 9.4,2; c 1.2,7.6 .1,7.3 1.2,5.8; c 9.4,2 9.6,.7 7.4,1.8; . 8.6,8.2; o 8.6,8.2,1",
+  "focus": "50% 30%",
+  "ready": "document.documentElement.dataset.ready==='1'",
+  "start": "#go",
+  "shared": ["engine/core.js", "engine/values.js", "engine/paint.js", "engine/sound.js", "engine/look.css", "fonts/marcellus.woff2", "fonts/marcellus-LICENSE.txt"]
+}

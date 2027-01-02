@@ -9,6 +9,12 @@ This is a **vetrina**, a shop window. I use it to publish experiments in **inter
 | [Galveston: the lifted street](apps/galveston) | A city that raised its own ground after the storm of 1900 | walk through time, true story, history, painted, 3D, the sea |
 | [The Light Before](apps/light-before) | Put together the first great lighthouse lens | true story, history, puzzle, 3D, the sea |
 | [Walk building kit](apps/walk-kit) | How the walks are made: notes, photographs, code | making of, walk through time, history |
+| [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
+| [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
+| [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
+| [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
+| [The Voyagers](apps/voyagers) | A life inside a suit that uses its wearer as fuel, and the way home | fiction, science fiction, painted |
+| [The Council](apps/council) | Ask a machine what would happen, look, and decide | fiction, science fiction, painted |
 
 These are experiments. Each true story says on its own page what is known and what was imagined. Kolmanskop has not yet been read by Nama, Herero and Owambo historians, and it says so too.
 
@@ -17,10 +23,6 @@ Saved here, but not in the window yet:
 | Work | What it is | Tags |
 | --- | --- | --- |
 | [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
-| [Genoa: the street of palaces](apps/genoa-palaces) | Via Garibaldi, from a hillside in 1550 to today | walk through time, true story, history, painted, 3D |
-| [Genoa: the lost street](apps/genoa-lost-street) | Via Madre di Dio, and the road that took its place | walk through time, true story, history, painted, 3D |
-| [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
-| [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
 
 The four Genoa works are kept as finished pages, not the files they were built from. Three are one `index.html` with everything packed inside. The street of palaces comes in parts, so that the walk can begin while the rest is still on its way.
 
@@ -29,7 +31,7 @@ The four Genoa works are kept as finished pages, not the files they were built f
 One Nx workspace. Every work is an app, and so is the shop window.
 
 ```
-apps/<name>/concept.json   title, summary, tags
+apps/<name>/concept.json   what the work tells the home page: see “Add a work”
 apps/<name>/cover.jpg      its picture in the window
 apps/<name>/src/           the page itself: plain HTML and JavaScript
 apps/portfolio/            the shop window, with the tags to filter by
@@ -38,6 +40,8 @@ release/site.json          which works are live, and the release number
 release/tags.json          the tags that exist
 tools/                     build, checks, tests, release
 ```
+
+The room around the book is data: `apps/portfolio/src/data/room.json` says what stands where, how strong each light is, and how the crowd of stones grows. Code only knows how a thing looks (`book/things.js`) and which numbers it needs (`book/room.js`). To move a candle or add a web, change a line there. `npm run check` names every thing that hangs over the table, stands in the book or is not known.
 
 Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
 
@@ -60,6 +64,23 @@ To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
 
 1. Make `apps/<name>/src/index.html`. Use relative links, so that it works in any folder.
 2. Add `cover.jpg` and `concept.json` next to `src`. Copy one from another app. `focus` says which part of the cover to keep in a narrow pane.
+   The home page knows a work only by its `concept.json`. From it the work gets its page in the book, its seal, its place in the orbs and its answers in the search, with no code to write:
+
+   | line | what it is for |
+   | --- | --- |
+   | `title`, `place`, `summary`, `length` | the words on its page (title up to 40 letters, summary up to 180) |
+   | `spell` | the line that is spoken on its page |
+   | `where` | the orb it joins in “by place”. A place with one work waits in “Other places” until a second one comes |
+   | `years` | `[first, last]`, for “by time” and for searching a year. Leave it out if there is no date |
+   | `tags` | the orb in “by truth”, and the filters in the list |
+   | `words` | more words that people may search for. Optional |
+   | `light` | its colour |
+   | `sigil` | its sign, drawn on a field of 10 by 10: `1,1 9,9` is a line, `o 5,5,2` a ring, `. 5,5` a dot, `c 0,5 5,0 10,5` a curve through three points, with `; ` between them. Optional: without it, one is made from the title |
+   | `ready` | what is true in the page when the story can be seen, for example `!document.querySelector('#w')`. Until then the visitor flies through the spell |
+
+   Then build it and run `node tools/first.mjs <name>`. It writes `first.json`, the files the story needs first. The book downloads them while the spell runs.
+
+   `npm run check` says which line is missing or wrong. The groupings themselves are data too: `apps/portfolio/src/data/orbs.json`.
 3. Choose tags from `release/tags.json`. A new tag must be added there first, so the same thing never gets two names.
 4. `npm run check:full`, then commit and push.
 
@@ -85,6 +106,7 @@ The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only 
 - Map data in three of the Genoa walks: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
 - The photographs in the walk building kit are from Wikimedia Commons, under CC BY 4.0 and CC BY-SA 4.0. Authors and links: [credits.csv](apps/walk-kit/src/story/credits.csv).
 - The sounds and music in The Light Before were generated with ElevenLabs.
+- The pictures in The Voyagers and The Council were made with an image model on ElevenLabs. Their sound is made live, by code. Both use the typeface [Marcellus](shared/fonts/marcellus-LICENSE.txt), by Astigmatic, SIL Open Font License.
 - Someone is still awake uses the typeface Grenze, by Omnibus-Type, SIL Open Font License.
 
 Everything else: all rights reserved. You are welcome to read the code and learn from it. Please ask before using the works.

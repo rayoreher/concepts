@@ -1,8 +1,14 @@
 {
   "title": "Holes in the Sky",
   "place": "Point Barrow, Alaska, 1988",
+  "where": "Alaska",
+  "years": [1988, 1988],
   "summary": "Three gray whales are trapped under new ice. Cut openings, lead them with a lamp, find the road to the sea, and at the end take the light away.",
+  "spell": "Open the ice, and lead them to the sea.",
   "length": "About six minutes, with sound",
   "tags": ["true-story", "history", "3d", "sea"],
+  "words": ["whales", "ice", "Arctic", "winter", "rescue", "animals"],
+  "light": "#8fd0ff",
+  "sigil": "c 5,6.6 4.4,3.4 .8,2.2; c .8,2.2 3.6,1 5,3; c 5,3 6.4,1 9.2,2.2; c 9.2,2.2 5.6,3.4 5,6.6; c 0,8 5,6 10,8; c 0,8 5,10.2 10,8",
   "ready": "typeof scene !== 'undefined'"
 }

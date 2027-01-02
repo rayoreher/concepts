@@ -1,0 +1,36 @@
+{
+  "scroll": { "open": 1.5, "page": 1.8, "read": 0.4, "cast": 2.6 },
+  "pace": [[0, 30], [55, 30], [62, 13], [86, 15], [92, 30]],
+  "rest": 55,
+  "keys": {
+    "front": [[2, 0], [21, 1]],
+    "open": [[8, 0], [21, 1]],
+    "dim": [[19, 0], [38, 1]],
+    "read": [[20, 0], [49, 1, "line"]],
+    "picture": [[32, 0], [51, 1]],
+    "charge": [[59, 0], [90, 1, "slow"]],
+    "through": [[84, 0], [98, 1, "slow"]],
+    "flash": [[93, 0], [100, 1, "slow"]]
+  },
+  "turn": {
+    "seconds": 1.25,
+    "wake": 0.7,
+    "read": 1.7
+  },
+  "age": { "rust": 0.75, "dust": 0.8, "webs": 0.85, "leaves": 46, "bits": 130, "motes": 170 },
+  "load": { "cap": [[0, 66], [1, 85, "line"]], "orbs": [[0, 0.3], [1, 0.62, "line"]], "say": 1.2, "keep": 4, "again": 1, "patience": 15 },
+  "ring": { "big": 32, "small": 22, "warp": 0.25, "wheel": 0.006, "wait": 0.45, "fast": 16, "brake": 2.4, "pull": 7, "enter": 3.4 },
+  "words": {
+    "open": "Scroll to wake the book",
+    "read": "Keep scrolling to speak the words",
+    "rest": ["Click the seal to choose this magic", "Touch the seal to choose this magic"],
+    "turn": "or keep scrolling to turn the page",
+    "last": "this is the last page",
+    "again": "the last page. Turn the ring to go round again",
+    "chosen": "The seal is awake. Scroll to cast it",
+    "drop": "or scroll back to let it go",
+    "cast": "",
+    "held": "The story is coming through",
+    "broken": "The spell broke: no connection. Try again"
+  }
+}

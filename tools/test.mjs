@@ -1,6 +1,8 @@
 // Opens real pages in Chromium. `test.mjs <id>` tests build/<id>, `test.mjs --site` tests the whole dist/.
+import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
+import { groups, finder } from '../apps/portfolio/src/book/find.js'
 import { all, json, released } from './concepts.mjs'
 const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
@@ -8,15 +10,24 @@ const fail = m => { throw Error(m) }
 async function open(url, view, c = {}) {
   const x = await b.newContext({ viewport: view, reducedMotion: 'reduce' }), p = await x.newPage(), bad = []
   p.on('pageerror', e => bad.push('error: ' + e.message)); p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(root) && !r.url().endsWith('favicon.ico')) bad.push(r.status() + ' ' + r.url()) })
+  // when does the story say that it can be seen? Only what it asked for before that moment belongs in its first.json
+  if (c.ready) await p.addInitScript(`{const t=setInterval(()=>{try{if(${c.ready}){window.__ready=performance.now();clearInterval(t)}}catch{}},10)}`)
   await p.goto(url, { waitUntil: 'load', timeout: 60000 })
-  if (c.ready) await p.waitForFunction(c.ready, null, { timeout: 150000 })
+  if (c.ready) { await p.waitForFunction('window.__ready', null, { timeout: 150000 })
+    const files = await p.evaluate(root => { const later = new Set([...document.images].filter(i => i.loading === 'lazy').map(i => i.src)); return performance.getEntriesByType('resource').filter(r => r.startTime < window.__ready && r.name.startsWith(root) && !later.has(r.name)).map(r => decodeURIComponent(r.name.slice(root.length))) }, url)
+    const list = json(`apps/${c.id}/first.json`), miss = files.filter(f => !list.includes(f) && !/^(index.html|favicon.ico)$/.test(f)), gone = list.filter(f => !existsSync(`build/${c.id}/${f}`)); if (process.env.SAY) console.log(c.id, files.length, 'asked before ready, not in the list:', miss.join(' ') || 'none')
+    if (gone.length || miss.length > 1 + list.length * .25) bad.push(`first.json is old: ${[...gone, ...miss].slice(0, 6).join(', ')}. Run: node tools/first.mjs ${c.id}`) }
   await p.waitForTimeout(800)
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) bad.push('wider than the screen by ' + wide)
   if (bad.length) fail(url + '\n' + bad.join('\n')); return p
 }
 async function portfolio() {
   const works = released(), names = json('release/tags.json')
-  for (const view of [{ width: 1280, height: 760 }, { width: 375, height: 812 }]) {
+  // every story must be in every grouping, and must be the first answer to its own name
+  const D = json('apps/portfolio/src/data/orbs.json'), find = finder(works, names, D.weight)
+  for (const way of D.ways) { const in_ = groups(works, way).flatMap(g => g.of).sort((a, b) => a - b).join(); if (in_ !== works.map((w, i) => i).join()) fail(`${way.name}: the orbs hold ${in_}`) }
+  works.forEach((w, i) => { if (find(w.title)?.[0] !== i) fail(`searching for "${w.title}" does not find it first`) })
+  for (const view of [{ width: 1440, height: 860 }, { width: 1280, height: 760 }, { width: 820, height: 700 }, { width: 375, height: 812 }]) {
     const p = await open(root, view), shown = () => p.locator('.work:not([hidden])').evaluateAll(e => e.map(x => x.dataset.id))
     const same = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || fail(`${m}: ${a} instead of ${b}`)
     same(await shown(), works.map(w => w.id), 'all works')
@@ -25,6 +36,7 @@ async function portfolio() {
       same(await p.evaluate(() => location.hash), '#' + t, 'address'); await p.click(`[data-tag="${t}"]`)
     }
     same(await shown(), works.map(w => w.id), 'after clearing')
+    for (const w of works) { await p.focus(`[data-id="${w.id}"]`); const cut = await p.evaluate(() => [...document.querySelectorAll('.work')].filter(a => a.querySelector('h2').getBoundingClientRect().top < a.getBoundingClientRect().top + 8).map(a => a.dataset.id)); if (cut.length) fail(`title cut off at ${view.width} wide, looking at ${w.id}: ${cut}`) }
     const two = works.find(w => w.tags.length > 1).tags.slice(0, 2); await p.goto(root + '#' + two.join('.')); await p.waitForTimeout(200)
     same(await shown(), works.filter(w => two.every(t => w.tags.includes(t))).map(w => w.id), 'two tags from the address')
     const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length); if (broken) fail(broken + ' pictures missing')

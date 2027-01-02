@@ -1,8 +1,14 @@
 {
   "title": "Genoa: the harbour walk",
   "place": "The old port of Genoa, 1535 to today",
+  "where": "Genoa",
+  "years": [1535, 2026],
   "summary": "A wall, a marble terrace, a railway and a road come, one after another, between a city and its sea.",
+  "spell": "Show me the sea before the walls.",
   "length": "Scroll at your own pace",
   "tags": ["walk", "true-story", "history", "painted", "3d", "sea"],
+  "words": ["port", "ships", "wall", "railway", "Italy", "boats"],
+  "light": "#56d2e6",
+  "sigil": "o 5,1.4,1; 5,2.4 5,9.2; 2.6,4 7.4,4; c .9,6 5,12.2 9.1,6; 0,7.4 .9,6 2.4,6.8; 10,7.4 9.1,6 7.6,6.8",
   "ready": "!document.getElementById('w')"
 }

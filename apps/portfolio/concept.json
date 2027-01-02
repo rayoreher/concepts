@@ -1,5 +1,11 @@
 {
   "title": "Concepts",
   "summary": "A shop window for experiments in interactive storytelling: stories you walk through, zoom into or put together by hand.",
-  "cover": "covers/kolmanskop.jpg"
+  "cover": "covers/kolmanskop.jpg",
+  "shared": [
+    "three.min.js",
+    "engine/values.js", "engine/sign.js", "engine/runes.js",
+    "engine/sound.js",
+    "fonts/marcellus.woff2"
+  ]
 }

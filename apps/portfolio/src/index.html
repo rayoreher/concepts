@@ -10,10 +10,11 @@ h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}heade
 #tags{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 28px 12px}
 #tags button{appearance:none;background:none;border:0;margin:0;padding:0;min-height:44px;font:inherit;font-size:21px;color:#cfdccb;cursor:pointer;text-underline-offset:.3em;text-decoration-thickness:2px}
 #tags button:hover{color:#fff}#tags button[aria-pressed=true]{color:#ffc65c;text-decoration:underline}#tags button:disabled{opacity:.38;cursor:default}
-/* the window: one pane for each work, the one you look at opens wide */
-#window{flex:1;display:flex;flex-wrap:wrap;gap:6px;min-height:500px}
-.work{position:relative;flex:1 1 150px;min-height:500px;overflow:hidden;text-decoration:none;background:#0d1d1c;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1)}
-.work[hidden]{display:none}.work.open{flex-grow:5}
+/* the window: one pane for each work, in as many rows as they need. In each row, the one you look at opens wide */
+#window{flex:1;display:flex;flex-direction:column;gap:6px}
+.row{flex:1;display:flex;gap:6px;min-height:500px}.many .row{flex:none;height:max(460px,62vh);min-height:0}
+.work{position:relative;flex:1 1 150px;overflow:hidden;text-decoration:none;background:#0d1d1c;transition:flex-grow .7s cubic-bezier(.3,.7,.2,1)}
+.work.open{flex-grow:5}
 .work img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .work div{position:absolute;left:0;right:0;bottom:0;padding:130px 20px 20px;background:linear-gradient(transparent,#0a1514d9 52%)}
 .work h2{font-weight:400;font-size:25px;line-height:1.12;margin:0;text-wrap:balance}.work.open h2{font-size:clamp(30px,3.2vw,46px)}
@@ -21,24 +22,78 @@ h1{font-weight:400;font-size:clamp(40px,4.4vw,62px);line-height:1;margin:0}heade
 .work .kind{color:#ffd58f}.work .kind::first-letter{text-transform:uppercase}
 .work:focus-visible{outline-offset:-5px}
 footer{padding:12px 28px 16px;font-size:16px}#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window{display:block}.work{display:block;min-height:0;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
+@media(max-width:800px){header,#tags,footer{padding-left:18px;padding-right:18px}#tags{gap:0 18px}#window,.row,.many .row{display:block;height:auto;min-height:0}.work{display:block;height:min(112vw,74vh);margin-bottom:6px}.work h2,.work.open h2{font-size:32px}.work .more{display:block;font-size:18px}}
 @media(prefers-reduced-motion:reduce){.work{transition:none}}
+/* the book: a canvas behind, a long way to scroll, and a few words on top */
+@font-face{font-family:Marcellus;src:url(fonts/marcellus.woff2) format("woff2");font-display:block}
+#book,#tobook{display:none}body.hasbook #tobook{display:inline-flex}
+body.book{display:block;background:#050b0b;font-family:Marcellus,Georgia,serif;overscroll-behavior:none}body.book>:not(#book){display:none}body.book #book{display:block}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#book button,#book a,#tobook{appearance:none;background:none;border:0;margin:0;padding:0 10px;min-height:44px;min-width:44px;font:inherit;font-size:18px;color:#e9dfc8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#tobook{font-size:21px;color:#ffc65c;padding:0}
+#book button:hover,#book a:hover{color:#fff}
+#top{position:fixed;top:max(8px,env(safe-area-inset-top));right:14px;display:flex;gap:6px}
+#foot{position:fixed;left:0;right:0;bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;transition:opacity .5s;padding-top:26px;background:linear-gradient(transparent,#04080bcc 45%)}
+#line{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;font-size:18px;color:#e9dfc8}#hint{margin:0}#idea{margin:0;font-size:clamp(23px,2.3vw,32px);color:#f7efdc;display:none;text-align:center}body[data-stage=open] #idea{display:block}body[data-stage=open] #leaves{position:absolute;visibility:hidden}
+#enter{position:fixed!important;left:0;top:0;padding:0!important;border-radius:50%;visibility:hidden;-webkit-tap-highlight-color:transparent}body[data-stage=rest] #enter,body[data-stage=chosen] #enter{visibility:visible}#enter:focus-visible{outline:2px solid var(--light);outline-offset:6px}
+#line{flex-direction:column;gap:0!important;padding:4px 0}#hint,#more{margin:0;transition:color .6s,text-shadow .6s}#more{font-size:16px;color:#a79e8b}#more:empty{display:none}body[data-stage=rest] #hint,body[data-stage=chosen] #hint{color:#fff;font-size:21px;text-shadow:0 0 14px var(--light,#ffd08a),0 0 3px var(--light,#ffd08a);animation:breathe 2.6s ease-in-out infinite}@keyframes breathe{50%{text-shadow:0 0 26px var(--light,#ffd08a),0 0 7px var(--light,#ffd08a)}}
+#leaves{display:flex;align-items:center;transition:opacity .5s}
+body[data-stage=open] #leaves{opacity:0;pointer-events:none}#tall{position:fixed;top:0;height:100vh;height:100lvh;width:1px;visibility:hidden}body[data-stage=cast]:not(.held) #foot,body[data-stage=cast] #top{opacity:0;pointer-events:none}body.held #foot{background:radial-gradient(60% 90% at 50% 70%,#04080be6,#04080b00)}body.held #more{color:#fff;opacity:1;font-size:18px}body.held :is(#leaves,#idea,#seek){display:none!important}body.held #hint{color:#fff;font-size:21px;text-shadow:0 0 14px var(--light,#ffd08a)}#top{transition:opacity .5s}
+.only-heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:800px){#line{font-size:17px}}
+@media(max-height:599px) and (max-width:560px){#leaves{display:none!important}#idea{font-size:20px}#foot{padding-top:8px}body[data-stage] #hint{font-size:18px}#more{font-size:15px}}
+@media(max-height:479px) and (min-width:561px){#foot{padding:6px 12px max(4px,env(safe-area-inset-bottom));flex-direction:row;justify-content:center;gap:10px 22px;flex-wrap:wrap}body[data-stage=open] #foot{flex-direction:column;gap:0;padding-top:20px}#idea{font-size:20px}body[data-stage=open] #line{min-height:26px}#top{flex-direction:column;align-items:flex-end;gap:0}}
+@media(max-height:479px) and (min-width:561px){#line{padding:0}body[data-stage] #hint{font-size:18px}#more{font-size:14px;line-height:1.1}}
+/* the ring: every story stands on it; while it turns it says the name of the one in front */
+#marks{position:relative;display:block;width:min(560px,calc(100vw - 132px));height:80px;margin-top:-10px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#marks:active{cursor:grabbing}#marks canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#marks button{position:absolute;left:0;top:0;width:44px;padding:0;cursor:inherit;will-change:transform}#marks svg{width:30px;height:30px;pointer-events:none}#marks button[aria-current] svg{filter:drop-shadow(0 0 5px currentColor)}#marks button:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:50%}
+#which{position:absolute;left:0;right:0;bottom:calc(100% - 4px);margin:0;text-align:center;font-size:21px;color:#fff;text-shadow:0 0 14px var(--own),0 0 4px var(--own);opacity:0;transition:opacity .2s;pointer-events:none}#leaves{position:relative}body.ringing #which{opacity:1}#hint,#more{transition:opacity .2s}body.ringing:not([data-stage=orbs]) :is(#hint,#more){opacity:0}
+@media(max-height:479px) and (min-width:561px){#marks{width:min(300px,40vw);height:62px;margin:0}#which{left:auto;right:calc(100% + 22px);bottom:20px;white-space:nowrap}}
+/* the orbs: three ways to group them above, one line to type on below, and the mark that calls them */
+#foot{pointer-events:none}#foot>*{pointer-events:auto}#line{pointer-events:none!important}
+#seek{display:none;width:min(430px,68vw);height:46px;margin:2px 0 4px;padding:0 8px;appearance:none;background:linear-gradient(90deg,transparent,var(--light,#ffd08a),transparent) bottom/100% 1px no-repeat;border:0;border-radius:0;outline:0;text-align:center;font:inherit;font-size:22px;color:#fff;caret-color:var(--light,#ffd08a);text-shadow:0 0 14px var(--light,#ffd08a)}#seek::placeholder{color:#b9af9a;opacity:1;text-shadow:none}#seek:focus{background-size:100% 2px}
+#ways{display:none;position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;justify-content:center;gap:clamp(4px,2vw,26px);pointer-events:none}#ways button{pointer-events:auto;font-size:20px;color:#b9af9a;transition:color .4s,text-shadow .4s}#ways [aria-current]{color:#fff;text-shadow:0 0 14px #ffd08a,0 0 4px #ffd08a}
+#call{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));gap:10px;min-height:52px;z-index:2;transition:opacity .5s}#call svg{width:42px;height:42px;color:var(--light,#ffd08a);filter:drop-shadow(0 0 5px var(--light,#ffd08a))}#call .shell{transform-origin:20px 20px;animation:round 14s linear infinite}#call circle{transition:transform .5s;transform-origin:20px 20px}#call:hover circle{transform:scale(1.25)}@keyframes round{to{transform:rotate(360deg)}}
+body[data-stage=orbs] #stage{touch-action:none}body[data-stage=orbs] #ways{display:flex}body[data-stage=orbs] #seek{display:block}body[data-stage=orbs] :is(#leaves,#idea,#tolist){display:none!important}body[data-stage=orbs] #hint{color:#fff;font-size:20px}body[data-stage=orbs] #foot{padding-top:0;background:none}body[data-stage=orbs] #call span{display:none}body[data-stage=orbs] #call .shell{animation-duration:5s}body[data-stage=cast] #call,body[data-stage=chosen] #call{opacity:0;pointer-events:none}body.typing :is(#line,#call){display:none}
+@media(max-width:800px){body[data-stage=orbs] #ways{top:calc(max(8px,env(safe-area-inset-top)) + 42px)}#call span{display:none}body[data-stage=open] #call span{display:inline}body[data-stage=open] #foot{padding-bottom:70px}body[data-stage=orbs] #hint{font-size:19px}#seek{width:calc(100vw - 132px);margin-bottom:10px}}
+@media(max-height:479px) and (min-width:561px){body[data-stage=orbs] #ways{top:2px}body[data-stage=orbs] #foot{flex-direction:column;gap:0;padding-top:0}#seek{height:36px;margin:0;font-size:18px}body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:22px}body[data-stage=orbs] #top{flex-direction:row}}
+@media(max-height:639px) and (max-width:560px){body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:30px}#seek{font-size:19px}#line{padding-left:62px;padding-right:62px;text-align:center}body[data-stage=orbs] #line{padding:0}}
 </style></head><body>
-<header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p></header>
-<nav id="tags" aria-label="Show only"></nav><main id="window"></main><p id="say" aria-live="polite"></p>
+<main id="book"><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
+<div class="only-heard" aria-live="polite"><h1>Concepts</h1><h2 id="name"></h2><p id="about"></p></div><a id="ahead" class="only-heard" tabindex="-1" aria-hidden="true"></a>
+<a id="enter" href="#"></a>
+<div id="top"><button id="sound" type="button">Sound</button><button id="tolist" type="button">All stories</button></div>
+<nav id="ways" aria-label="Group the stories"></nav><p id="said" class="only-heard" aria-live="polite"></p>
+<button id="call" type="button"><span>Find a story</span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><g class="shell"><path d="M34.5 13A16 16 0 0 0 9 8.4M5.5 27A16 16 0 0 0 31 31.6M7 10.6A16 16 0 0 0 4.4 23M33 29.4A16 16 0 0 0 35.6 17"/></g><circle cx="20" cy="13.5" r="4"/><circle cx="14" cy="24" r="4"/><circle cx="26" cy="24" r="4"/></svg></button>
+<div id="foot"><p id="idea">The new magic is made of words.</p><div id="line"><p id="hint"></p><p id="more"></p></div><input id="seek" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" maxlength="40"><nav id="leaves" aria-label="Stories"><p id="which" aria-hidden="true"></p><span id="marks"></span></nav></div></main>
+<header><h1>Concepts</h1><p>A shop window for experiments in interactive storytelling.</p><button id="tobook" type="button">Open the book</button></header>
+<nav id="tags" aria-label="Show only"></nav><section id="window" aria-label="All stories"></section><p id="say" aria-live="polite"></p>
 <footer>The code of every piece is on <a href="https://github.com/rayoreher/concepts">GitHub</a>.</footer>
 <script>
 {/*DATA*/
 const $=i=>document.getElementById(i),on=new Set(),el=(t,p,o={})=>p.appendChild(Object.assign(document.createElement(t),o))
-const panes=WORKS.map(w=>{const a=el('a',$('window'),{className:'work',href:w.id+'/'});a.dataset.id=w.id;el('img',a,{src:`covers/${w.id}.jpg`,alt:''}).style.objectPosition=w.focus||'';const d=el('div',a)
+const panes=WORKS.map(w=>{const a=Object.assign(document.createElement('a'),{className:'work',href:w.id+'/'});a.dataset.id=w.id;el('img',a,{src:`covers/${w.id}.jpg`,alt:''}).style.objectPosition=w.focus||'';const d=el('div',a)
  el('h2',d,{textContent:w.title});el('p',d,{textContent:w.place});el('p',d,{className:'more',textContent:w.summary});el('p',d,{className:'more',textContent:w.length});el('p',d,{className:'more kind',textContent:w.tags.map(t=>TAGS[t]).join(', ')})
- const look=()=>panes.forEach(p=>p.a.classList.toggle('open',p.a===a));a.onpointerenter=e=>{if(e.pointerType==='mouse')look()};a.onfocus=look;return {a,w}})
+ const look=()=>{for(const q of a.parentNode.children)q.classList.toggle('open',q===a)};a.onpointerenter=e=>{if(e.pointerType==='mouse')look()};a.onfocus=look;return {a,w}})
 const words=Object.entries(TAGS).map(([t,name])=>{const b=el('button',$('tags'),{type:'button',textContent:name});b.dataset.tag=t;b.onclick=()=>{on.has(t)?on.delete(t):on.add(t);history.replaceState(null,'',on.size?'#'+[...on].join('.'):location.pathname);show()};return {b,t}})
 const fits=(w,s)=>[...s].every(t=>w.tags.includes(t))
-function show(){const left=panes.filter(p=>!(p.a.hidden=!fits(p.w,on)));if(!left.some(p=>p.a.classList.contains('open')))panes.forEach(p=>p.a.classList.toggle('open',p===left[0]))
+let now=''
+function rows(left){const n=innerWidth<=800?1:Math.ceil(left.length/Math.min(6,Math.max(3,Math.floor(innerWidth/240)))),key=n+left.map(p=>p.w.id).join();if(key===now)return;now=key
+ const had=document.activeElement;$('window').replaceChildren();$('window').className=n>1?'many':''
+ for(let r=0,i=0;r<n;r++){const k=Math.ceil((left.length-i)/(n-r)),row=el('div',$('window'),{className:'row'}),some=left.slice(i,i+=k);some.forEach((p,j)=>{p.a.classList.toggle('open',j===(r%2?k-1:0));row.append(p.a)})}
+ if(had?.classList.contains('work')&&had.isConnected)had.focus()}
+function show(){const left=panes.filter(p=>fits(p.w,on));rows(left)
  for(const {b,t} of words){b.setAttribute('aria-pressed',on.has(t));b.disabled=!on.has(t)&&!WORKS.some(w=>fits(w,new Set([...on,t])))}
  $('say').textContent=left.length+(left.length===1?' work':' works')}
 function read(){on.clear();for(const t of location.hash.slice(1).split('.'))if(TAGS[t])on.add(t);if(!WORKS.some(w=>fits(w,on)))on.clear();show()}
 for(const w of WORKS)if(w.coverCredit)document.querySelector('footer').append(` Picture for “${w.title}”: ${w.coverCredit}.`)
-addEventListener('hashchange',read);read()}
+addEventListener('hashchange',()=>{if(!document.body.classList.contains('book'))read()});addEventListener('resize',()=>rows(panes.filter(p=>fits(p.w,on))));read()
+// the book needs 3D and likes movement; without them the list is the home page
+const can=(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch{return false}})(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,say=document.body.classList;let book
+const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
+async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
+ await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'three.min.js',onload:ok,onerror:no})))
+ book=await (await import('./book/main.js')).open(WORKS,TAGS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}));window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
+if(can)say.add('hasbook');$('tolist').onclick=list;$('tobook').onclick=toBook
+if(can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list'))toBook()}
 </script></body></html>

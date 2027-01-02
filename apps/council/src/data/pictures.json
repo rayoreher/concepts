@@ -1,0 +1,6 @@
+{
+  "chamber": {"file": "img/chamber.jpg", "w": 1024, "h": 576},
+  "politician": {"file": "img/politician.jpg", "w": 1024, "h": 576},
+  "city": {"file": "img/city.jpg", "w": 1080, "h": 812},
+  "bead": {"file": "img/bead.jpg", "w": 1080, "h": 822}
+}

@@ -1,8 +1,13 @@
 {
   "title": "Someone is still awake",
   "place": "A plain, at dusk",
+  "where": "Another world",
   "summary": "One endless zoom through five dark painted places. The last opens onto the first, and the second time round the light is yours.",
+  "spell": "Take me to the one who is still awake.",
   "length": "No end",
   "tags": ["zoom", "fiction", "painted"],
+  "words": ["dark", "night", "lantern", "dream", "endless"],
+  "light": "#b49bff",
+  "sigil": "c 0,5 5,.8 10,5; c 0,5 5,9.2 10,5; o 5,5,2.1; . 5,5; 5,0 5,1.2; 5,8.8 5,10; 1.4,1.4 2.4,2.4; 8.6,1.4 7.6,2.4",
   "ready": "document.body.classList.contains('on')"
 }

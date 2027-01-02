@@ -1,0 +1,16 @@
+{
+  "title": "The Council",
+  "place": "Another world, no date",
+  "where": "Another world",
+  "summary": "Politicians have become people who question a machine. Ask it what would happen if you opened the sea wall, look at the answer, and decide.",
+  "spell": "Ask the machine what would happen.",
+  "length": "About two minutes, with sound",
+  "tags": ["fiction", "science-fiction", "painted"],
+  "words": ["AI", "machine", "politics", "government", "future", "sea wall", "decision"],
+  "light": "#a6ecf0",
+  "sigil": "o 5,3.4,2.4; . 5,3.4; 5,5.8 5,9.8; c 5,7.2 2.2,7.2 1.8,9.8; c 5,7.2 7.8,7.2 8.2,9.8; . .9,2; . 9.1,2; . .9,5; . 9.1,5",
+  "focus": "50% 30%",
+  "ready": "document.documentElement.dataset.ready==='1'",
+  "start": "#go",
+  "shared": ["engine/core.js", "engine/values.js", "engine/paint.js", "engine/sound.js", "engine/look.css", "fonts/marcellus.woff2", "fonts/marcellus-LICENSE.txt"]
+}
