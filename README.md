@@ -1,4 +1,4 @@
-# Concepts
+# Cybernomicon
 
 This is a **vetrina**, a shop window. I use it to publish experiments in **interactive storytelling for the web**: stories you walk through, zoom into, or put together by hand.
 

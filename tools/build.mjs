@@ -21,7 +21,7 @@ if (id === 'portfolio') {
   const used = Object.fromEntries(Object.entries(names).filter(([t]) => list.some(c => c.tags.includes(t))))
   h = h.replace('/*DATA*/', () => `const WORKS=${JSON.stringify(list).replace(/</g, '\\u003c')},TAGS=${JSON.stringify(used)}`)
   // the runes at the start, and the list of everything that can be fetched at the same time
-  h = h.replace('<!--EYE-->', () => dawn()); rmSync(`${out}/data/dawn.json`, { force: true })
+  h = h.replaceAll('<!--NAME-->', () => c.title).replace('<!--EYE-->', () => dawn()); rmSync(`${out}/data/dawn.json`, { force: true })
   const js = d => readdirSync(`${out}/${d}`).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`); h = h.replace('/*PRELOAD*/[]', () => JSON.stringify([['modulepreload', 'script', [...js('book'), ...js('engine')]], ['preload', 'fetch', [...readdirSync(`apps/${id}/src/data`).filter(f => f !== 'dawn.json'), 'first.json'].map(f => `data/${f}`)], ['preload', 'font', ['fonts/marcellus.woff2']]]))
   h = h.replace('/*THREE*/', statSync(`${out}/three.min.js`).size)
   mkdirSync(`${out}/covers`, { recursive: true }); for (const c of list) cpSync(`apps/${c.id}/cover.jpg`, `${out}/covers/${c.id}.jpg`)
