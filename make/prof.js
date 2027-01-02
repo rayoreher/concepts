@@ -1,0 +1,1 @@
+import {Geo,only} from '../src/geo.js';import {clay} from '../src/carve.js';import {town} from '../src/town.js';import {fronts} from '../src/front.js';import {unlzma} from '../src/lzma.js';import fs from 'fs';clay(unlzma(new Uint8Array(fs.readFileSync('data/clay.bin'))));only(.7);const g=new Geo();if(process.argv[2]==='t')town(g,[]);else fronts(g);

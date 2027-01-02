@@ -15,7 +15,9 @@ export function daylight(B,W,D,more=0){
   for(const b of B){const r=[0,1,2].map(i=>[Math.max(0,Math.ceil((b.a[i]-lo[i])/S-.5-.3)),Math.min(N[i]-1,Math.floor((b.b[i]-lo[i])/S-.5+.3))]);for(let k=r[2][0];k<=r[2][1];k++)for(let j=r[1][0];j<=r[1][1];j++)for(let i=r[0][0];i<=r[0][1];i++){const x=lo[0]+(i+.5)*S,y=lo[1]+(j+.5)*S,z=lo[2]+(k+.5)*S;let E=lit(b,x,y,z);if(!b.sky){const q=[x-b.a[0],b.b[0]-x,z-b.a[2],b.b[2]-z,(y-b.a[1])*1.3,b.b[1]-y].sort((p,q)=>p-q),c=Math.min(1,Math.max(0,q[1])/1.3);E*=.38+.62*Math.sqrt(c)}const n=I(i,j,k)*4;o[n]=127+dir[0]*127;o[n+1]=127+dir[1]*127;o[n+2]=127+dir[2]*127;o[n+3]=Math.min(255,255*Math.sqrt(E/3));set[n/4]=1}}
   // the air goes on a little way into the walls, so that no black edge shows
   for(let t=0;t<2;t++){const f=[];for(let k=0;k<nz;k++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const n=I(i,j,k);if(set[n])continue;let a=0,s=[0,0,0,0];for(const [p,q,r] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const x=i+p,y=j+q,z=k+r;if(x<0||y<0||z<0||x>=nx||y>=ny||z>=nz)continue;const m=I(x,y,z);if(set[m]){a++;for(let c=0;c<4;c++)s[c]+=o[m*4+c]}}if(a)f.push([n,s.map(v=>v/a)])}for(const [n,s] of f){for(let c=0;c<4;c++)o[n*4+c]=s[c];set[n]=1}}
-  const t=new T.Data3DTexture(o,nx,ny,nz);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
+  return air(o,N,lo)}
+/** The light in the air of a house, as the graphics card reads it. */
+export function air(o,N,lo){const [nx,ny,nz]=N,t=new T.Data3DTexture(o,nx,ny,nz);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
   return {t,o,N,lo,a:new T.Vector3(...lo),s:new T.Vector3(nx*S,ny*S,nz*S)}}
 /** How much light there is at one place, for the eye to get used to. */
 export function lightAt(v,x,y,z){if(!v?.o)return 1;const [i,j,k]=[x,y,z].map((q,c)=>Math.min(v.N[c]-1,Math.max(0,Math.floor((q-v.lo[c])/S)))),n=(k*v.N[1]+j)*v.N[0]+i,a=v.o[n*4+3]/255;return Math.max(.01,a*a*3)}

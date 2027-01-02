@@ -118,7 +118,7 @@ export function own7(X){const {g,m,A,K,B,L,win,wallOf,floor,side,line,doorsOf,ga
   /** What changes with the hour: the garland grows piece by piece, and in the end a letter lies on the table. */
   O.late=mk=>{if(era!==1||u<SCAF.from||u>=SCAF.to)return null;const ps=O.more(),W1=mk(k=>{for(let i=0;i<72;i++){const q=ps[(AT+i)%72].map(t=>[[t[0][0],t[0][1]-.006,t[0][2]],st.at('leaf',...t[1])]);for(const [a,b] of [[0,.5],[.5,1]]){const e=(s,w)=>{const A=q[s],B=q[s===0?1:2];return [A[0].map((v,j)=>mix(v,B[0][j],w)),A[1].map((v,j)=>mix(v,B[1][j],w))]},c=[e(0,a),e(0,b),e(3,b),e(3,a)];k.quad(c.map(t=>t[0]),[0,-1,0],'#ddd2b6',M.plate,[1,1,1,1],c.map(t=>t[1][0]),c.map(t=>t[1][1]))}}}),
     W2=mk(k=>{k.at(13.0,6.75+.797,-13.0,0,()=>{k.quad([[-.16,.002,.24],[.05,.002,.26],[.07,.002,-.02],[-.14,.002,-.04]],[0,1,0],'#efe6cc',M.cloth);for(let i=0;i<9;i++)k.quad([[-.13+.002*i,.005,.20-.022*i],[.02+.002*i+.02*(i%3),.005,.214-.022*i],[.02+.002*i+.02*(i%3),.005,.208-.022*i],[-.13+.002*i,.005,.194-.022*i]],[0,1,0],'#4a3a2c',M.cloth)})});
-    return h=>{W1.geometry.setDrawRange(0,Math.round(pieces(h)*2)*6);h=((h%24)+24)%24;W2.geometry.setDrawRange(0,h>11.8&&h<12.6?6+6*Math.round(9*clamp((h-11.85)/.5)):0)}};
+    return tick7(W1,W2)};
   /** The scaffold: posts, boards, a plank with cleats to walk up. */
   function scaffold(r,y){const H=SCAF.y-y,pole=(x,d,y0,y1,w=.055)=>rod([x,y+y0,-d],[x+.02*(hash(x,d)-.5),y+y1,-d],w,TW,M.wood,7),bar=(a,b)=>rod([a[0],y+a[2],-a[1]],[b[0],y+b[2],-b[1]],.045,T2,M.wood,6),tie=(x,d,h)=>{for(let i=0;i<4;i++)T(x,y+h-.06+.03*i,-d,[[0,.068],[.02,.07]],'#b8a47c',M.cloth,7)};for(const [x,d] of [[.97,1.05],[3.0,1.05],[5.02,1.05],[.97,3.24],[4.0,3.24],[5.02,2.3]]){pole(x,d,0,H+(d>3?(x>1?.98:.42):.12));tie(x,d,H-.13)}pole(1.98,3.24,H-.3,H+.98,.045);pole(4.78,3.24,H-.12,H+.98,.045);for(const d of [1.05,3.24])bar([.85,d,H-.12],[5.12,d,H-.12]);for(const x of [.97,2.4,4.0,5.02])bar([x,.95,H-.06],[x,3.35,H-.06]);bar([.97,1.05,.2],[3.0,1.05,H-.3]);bar([5.02,1.05,.2],[5.02,2.3,H-.3]);bar([1.9,3.24,H+.93],[4.9,3.24,H+.93]);bar([1.9,3.24,H+.50],[4.9,3.24,H+.50]);
     for(let i=0;i<9;i++)B(2.98,y+H-.02,-(1.06+i*.262),4.24-.05*(i%3),.045,.25,[TW,'#96764e','#7f6140'][i%3],M.wood,{seed:hash(i,2),rot:[0,.006*(i%3-1),0]});for(let i=0;i<4;i++)B(1.02+.26*i,y+H-.02,-3.84,.25,.045,1.06,TW,M.wood,{seed:hash(i,4),aux:1});
@@ -173,3 +173,6 @@ export function own7(X){const {g,m,A,K,B,L,win,wallOf,floor,side,line,doorsOf,ga
   for(const k in OB){const fn=OB[k];OB[k]=fn}
   OB.room='hall';const hall0=O.hall,l0=O.l1,r0=O.r1;O.hall=(...a)=>{OB.room='hall';hall0(...a)};O.l1=(...a)=>{OB.room='l1';l0(...a)};O.r1=(...a)=>{OB.room='r1';r0(...a)};
   return O}
+
+/** How much of the garland is gilded at this hour, and the painter's lunch. Runs on the page, not in the worker. */
+export const tick7=(W1,W2)=>h=>{W1.geometry.setDrawRange(0,Math.round(pieces(h)*2)*6);h=((h%24)+24)%24;W2.geometry.setDrawRange(0,h>11.8&&h<12.6?6+6*Math.round(9*clamp((h-11.85)/.5)):0)};

@@ -2,7 +2,7 @@
 import * as T from 'three';import {U,SKY} from './matter.js';import {land,WALKS} from './land.js';import {TOWN} from './town.js';import {ROADS} from './mapdata.js';import {PAL} from './plan.js';
 const X0=-170,X1=506,Z0=-125,Z1=235,LANES=[[26.3,4,29.4,54],[58.7,4.5,62.4,30],[58.4,-30,61.5,-4],[92.5,4.5,96.5,24],[93.1,-24,96.1,-4],[125.2,-30,131.2,-4],[193.2,-28,195,-4],[221.3,-34,228.5,-4],[207,4,229,48],[254.5,4,258.5,60]];
 // kinds: 0 garden, 1 old slabs, 2 granite, 3 grey slabs of today, 4 asphalt, 5 beaten road, 6 white paint, 7 nothing at all (a house stands here)
-function map(small){const k=small?2:4,W=Math.round((X1-X0)*k),H=Math.round((Z1-Z0)*k),out=new Uint8Array(W*H*4),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true});
+export function map(small){const k=small?2:4,W=Math.round((X1-X0)*k),H=Math.round((Z1-Z0)*k),out=new Uint8Array(W*H*4),cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d',{willReadFrequently:true});
   const path=(r,close=1)=>{c.beginPath();for(const [x,z] of r)c.lineTo((x-X0)*k,(z-Z0)*k);if(close)c.closePath()},col=n=>{const v=n*32+8;return `rgb(${v},${v},${v})`},fill=(r,n)=>{path(r);c.fillStyle=col(n);c.fill()},rect=([a,b,d,e],n)=>{c.fillStyle=col(n);c.fillRect((a-X0)*k,(b-Z0)*k,(d-a)*k,(e-b)*k)},line=(l,w,n)=>{const r=[];for(let i=0;i<l.length;i+=2)r.push([l[i]/10,l[i+1]/10]);path(r,0);c.strokeStyle=col(n);c.lineWidth=w*k;c.lineJoin=c.lineCap='round';c.stroke()};
   const big=/secondary|unclassified|residential|tertiary|primary/;
   [0,1,2,3].forEach(t=>{rect([X0,Z0,X1,Z1],0);const u=[1,4,6.9,9][t],pave=[1,1,2,3][t];if(t||1)rect([X0,Z0,X1,t?-5.2:-32],1);rect([X0,Z0,1,28],1);if(t>1){rect([-46,0,30,97],1);rect([0,50,97,97],1)}rect([300,Z0,X1,Z1],1);
@@ -15,14 +15,13 @@ function map(small){const k=small?2:4,W=Math.round((X1-X0)*k),H=Math.round((Z1-Z
       for(const [x,z,dx,dz,n] of [[24,60,.8,.6,7],[84,71,.1,1,8]])for(let i=0;i<n;i++){const X=x+dx*i*1.05,Z=z+dz*i*1.05;path([[X-dz*1.4,Z+dx*1.4],[X+dz*1.4,Z-dx*1.4]],0);c.strokeStyle=col(6);c.lineCap='butt';c.lineWidth=.5*k;c.stroke()}}
     for(const q of TOWN)if(u>=q.b&&u<q.d)fill(q.r,7);for(const p of PAL)if(u>(p.fb??p.b)+.3){const a=p.up?p.X-p.W:p.X;rect(p.up?[a,p.Z+.3,a+p.W,p.Z+(p.Dx??p.D)]:[a,p.Z-p.D,a+p.W,p.Z-.3],7)}
     const d=c.getImageData(0,0,W,H).data;for(let i=0;i<W*H;i++)out[i*4+t]=d[i*4]});
-  const tx=new T.DataTexture(out,W,H);tx.minFilter=tx.magFilter=T.NearestFilter;tx.needsUpdate=true;
   // soft darkness at the foot of the walls
   const s=document.createElement('canvas'),q=2;s.width=Math.round((X1-X0)*q);s.height=Math.round((Z1-Z0)*q);const e=s.getContext('2d',{willReadFrequently:true});e.fillStyle='#000';e.fillRect(0,0,s.width,s.height);e.fillStyle='#fff';const R=r=>{e.beginPath();for(const [x,z] of r)e.lineTo((x-X0)*q,(z-Z0)*q);e.closePath();e.fill()};for(const t of TOWN)if(t.d>90)R(t.r);for(const p of PAL){const a=p.up?p.X-p.W:p.X;R(p.up?[[a,p.Z],[a+p.W,p.Z],[a+p.W,p.Z+(p.Dx??p.D)],[a,p.Z+(p.Dx??p.D)]]:[[a,p.Z],[a+p.W,p.Z],[a+p.W,p.Z-p.D],[a,p.Z-p.D]])}
   const d=e.getImageData(0,0,s.width,s.height).data,w=s.width,h=s.height;let a=new Float32Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4];for(let n=0;n<2;n++){for(const st of [1,w]){const b=new Float32Array(w*h);for(let i=3*w;i<w*h-3*w;i++)b[i]=(a[i-2*st]+2*a[i-st]+2*a[i]+2*a[i+st]+a[i+2*st])/8;a=b}}const o=new Uint8Array(w*h*4);for(let i=0;i<w*h;i++){o[i*4]=a[i];o[i*4+3]=255}
-  const ta=new T.DataTexture(o,w,h);ta.minFilter=ta.magFilter=T.LinearFilter;ta.needsUpdate=true;return [tx,ta]}
-export function ground(small){
+  return [[out,W,H],[o,w,h]]}
+export function ground(maps){
   const nx=Math.round((X1-X0)/3),nz=Math.round((Z1-Z0)/3),g=new T.PlaneGeometry(X1-X0,Z1-Z0,nx,nz).rotateX(-Math.PI/2).translate((X0+X1)/2,0,(Z0+Z1)/2);{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,land(p.getX(i),p.getZ(i)));g.computeVertexNormals()}
-  const [tx,ta]=map(small);ground.map=tx;const V={tG:{value:tx},tA:{value:ta}};
+  const [tx,ta]=maps.map(a=>new T.DataTexture(...a));tx.minFilter=tx.magFilter=T.NearestFilter;ta.minFilter=ta.magFilter=T.LinearFilter;tx.needsUpdate=ta.needsUpdate=true;ground.map=tx;const V={tG:{value:tx},tA:{value:ta}};
   const m=new T.MeshStandardMaterial({color:'#fff'});m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,V);s.vertexShader='varying vec3 vW,vG;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;vW=transformed;vG=normal;');
   s.fragmentShader='varying vec3 vW,vG;uniform vec3 uKa;uniform vec3 uFeet[12];uniform sampler2D tG,tA;float gId=.5;\n'+SKY+`
 float sgd(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}

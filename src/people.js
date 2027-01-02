@@ -78,7 +78,7 @@ export function person(look,mat){
   const DOWN=.50;let hold=0;
   return {root,mesh,b,hold(k){hold=k},
     /** Far away the same person is drawn with fewer points. */
-    lod(D){if(!look.low)return;const e=isLow===2?15.5:17,w=D>e?2:(isLow?D>8.5:D>10)?1:0;if(w!==+isLow){isLow=w;mesh.geometry=w===2?coarse(look.low,.072):w?look.low:full}},
+    lod(D){if(!look.low||look.geo&&!look.geo.index)return;const e=isLow===2?15.5:17,w=D>e?2:(isLow?D>8.5:D>10)?1:0;if(w!==+isLow){isLow=w;mesh.geometry=w===2?coarse(look.low,.072):w?look.low:full}},
     /** d: metres walked; s: 0 stands, 1 walks; t: time for breath */
     pose(d,s,t=0,{turn=0,nod=0,carry=0,umb=0,sit=0,act='',on=1,st=-1,arms=1}={}){const dress=look.gait??(look.dress?.82:1),f=d/(STRIDE*h*dress),hr=.02,hw=s*.11*Math.cos(f*6.2832),hy=.915-.006*(1-s)-s*(.009-.011*Math.cos((f*2-.60)*6.2832)),o=look.old??0,A=s*dress;
       for(const [k,p] of [['L',0],['R',.5]]){const g=f+p,sg=k==='L'?1:-1,[fz,fy,ro]=foot(g,STRIDE*dress),z=fz*s,y=.09+fy*s-hy,D=Math.min(.8262,Math.hypot(z,y)),c1=Math.acos(clamp((.4153**2+D*D-.4115**2)/(2*.4153*D),-1,1)),c2=Math.acos(clamp((.4153**2+.4115**2-D*D)/(2*.4153*.4115),-1,1)),th=-Math.atan2(z,-y)-c1,kn=Math.PI-c2;b['th'+k].rotation.set(th-hr,-hw,-sg*.01);b['sh'+k].rotation.x=kn;b['ft'+k].rotation.x=ro*s-th-kn;

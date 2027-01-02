@@ -1,6 +1,6 @@
 // To stay in one year and live a day there: the hours and their light, the people and their day.
 import * as T from 'three';
-import {clamp,mix,ease} from './base.js';import {DAYS,PLACES} from './days.js';import {Geo,M} from './geo.js';import {rail} from './nav.js';import {paintAt} from './moment.js';
+import {clamp,mix,ease} from './base.js';import {DAYS,PLACES} from './days.js';import {Geo,M} from './geo.js';import {rail,survey,navOver} from './nav.js';import {paintAt} from './moment.js';
 /** Places where one does not stand still: the spot for every hour. */
 const MOVE={scaf7:paintAt};
 const PI=Math.PI;export const HOUR=75;
@@ -10,7 +10,8 @@ export function light(h,o){h=((h%24)+24)%24;let i=0;while(i<L.length-2&&h>L[i+1]
   if(day){/* the real way of the sun over Genoa, 44.4 degrees north, on a day of fourteen hours in May or August; the street runs to 288 degrees by the compass */const Hs=(h-12.5)*PI/12,cd=.9668,sd=.2554,sf=.6997,cf=.7145,w=cd*Math.sin(Hs),so=sf*cd*Math.cos(Hs)-cf*sd,y=sf*sd+cf*cd*Math.cos(Hs);o.dir.set(.9505*w-.3107*so,Math.max(.055,y),-.3107*w-.9505*so).normalize()}else o.dir.set(-.42,.80,.43).normalize();return o}
 export const newLight=()=>({top:new T.Color(),mid:new T.Color(),low:new T.Color(),sun:new T.Color(),air:new T.Color(),ground:new T.Color(),dir:new T.Vector3(),lamp:0,room:0,airInt:1,night:0,int:1});
 /** The people of one year. Where each one is depends only on the hour, so the day can be turned back and forth. */
-export function town(year,grid,mk,mat,sack){
+/** Lays out the day of everybody in a year: where each one is at which hour, and the ways between. It takes long, and needs no picture. */
+export function days(year,grid){
   const Y=DAYS[year],pl={...PLACES,...Y.places},V=1.2,use={},lost=[];
   const slot=(key,a,b)=>{const l=use[key]??=[];let s=0;while(l.some(([q,c,d])=>q===s&&a<d&&c<b))s++;l.push([s,a,b]);return s};
   // a place: x, z, which way one looks, 1 if the spot is exact, floor
@@ -28,16 +29,24 @@ export function town(year,grid,mk,mat,sack){
     for(let i=0;i<legs.length;i++){const o=legs[i],n=legs[i+1];o.T=Math.max(.01,o.go.len/V);if(n){const t=o.h+.25+o.T/HOUR;if(t>n.h){if(t-n.h>.9)shifts.push(`${who} ${n.h} +${(t-n.h).toFixed(1)}`);n.h=t}o.end=n.h}else o.end=legs[0].h+24;o.all=(o.end-o.h)*HOUR;if(o.T>o.all*.9){o.T=o.all*.9;lost.push(`${who} hurries at ${o.end}: ${(o.go.len/o.T).toFixed(1)}`)}o.v=o.go.len/o.T;
       // the last time at that end before one must go
       if(o.lap){const Q=5.5,one=o.lap.len/V+Q,M=o.all-o.T;o.stay=o.atB?one-Q+2*one*Math.floor((M-one+Q)/(2*one)):Math.max(0,2*one*Math.floor((M+Q)/(2*one))-Q);if(o.stay<0){o.stay=0;o.atB=false;o.go=rail(go1(o.A,legs[(i+1)%legs.length].A));o.T=Math.min(o.all*.9,o.go.len/V);o.v=o.go.len/Math.max(.01,o.T)}}}
+    return {k,tint,who,plan,legs}});
+  return {folk,lost,shifts}}
+/** The ground of a year and the day of its people in one go; marks are the cells where something stands. Lists only, so that it can be sent over. */
+export function lay(y,u,marks){const w=survey(u);for(const k of marks)w.free[0][k]=0;const d=days(y,navOver(w));for(const f of d.folk)for(const l of f.legs){l.lap=l.lap&&l.lap.pts;l.go=l.go.pts}return {w,d}}
+/** The people of a year with their day; a pause after each, so that the picture can go on meanwhile. */
+export function* town(year,d,mk,mat,sack){
+  const Y=DAYS[year],V=1.2,folk=[];
+  for(const [id,{k,tint,who,plan,legs}] of d.folk.entries()){for(const l of legs){l.lap=l.lap&&rail(l.lap);l.go=rail(l.go)}
     const p=mk(k,tint||undefined);let load=null,top=null,lant=null;
     if(plan.some(e=>e[1]==='h')){load=sack.clone();load.position.set(-.15,.36,-.03);p.b.chest.add(load)}
     if(plan.some(e=>e[1]==='k')){top=basket(mat);top.position.set(0,.265,-.01);p.b.head.add(top)}
     if(plan.some(e=>e[1]==='n')){lant=lantern(mat);lant.position.set(-.03,-.12,.05);p.b.haR.add(lant)}
     const acts=new Set(plan.map(e=>e[1])),tools={};const tool=(k,b,o)=>{o.visible=false;p.b[b].add(o);(tools[k]??=[]).push(o)};if(acts.has('p')){tool('p','haR',brushT(mat));tool('p','haL',potT(mat))}if(acts.has('v')){tool('v','haR',brushT(mat));tool('v','haL',potT(mat))}if(acts.has('q'))tool('q','haR',brushT(mat,1));if(acts.has('u'))tool('u','haR',bucketT(mat));if(acts.has('g'))tool('g','haR',mullerT(mat));
-    return {p,who,legs,load,top,lant,tools,ox:0,oz:0,id,x:0,z:0,f:0,d:0,vis:0,on:false}});
+    folk.push({p,who,legs,load,top,lant,tools,ox:0,oz:0,id,x:0,z:0,f:0,d:0,vis:0,on:false});yield}
   /** At a place, t seconds after the hour. */
   function stand(o,t){const r={x:o.A[0],z:o.A[1],f:o.A[2],d:o.A[3],w:0,s:0,out:false,arr:true,k:1};if(MOVE[o.a]){const [x,z,d]=MOVE[o.a](o.h+t/HOUR),q=Math.min(ease(t/3),ease((o.all-o.T-t)/3));return {...r,x:mix(r.x,x,q),z:mix(r.z,z,q),d}}if(!o.lap)return r;const held=t>=o.stay;t=Math.min(t,o.stay);const Q=5.5,one=o.lap.len/V+Q,q=t%(2*one),back=q>=one,m=back?q-one:q,s=Math.min(o.lap.len,m*V),go=m<one-Q,S=back?o.lap.len-s:s,[x,z,f]=o.lap.at(S);return {...r,x,z,f,d:o.lap.dir(S)+(back?PI:0),w:go&&!held?1:0,s:s+(back?.4:0),out:!back}}
   const state=(f,h)=>{let o=f.legs[f.legs.length-1],t=o.all;for(const l of f.legs)for(const H of [h,h+24])if(H>=l.h&&H<l.end){o=l;t=(H-l.h)*HOUR}if(t<o.all-o.T)return {e:o,...stand(o,t)};const s=clamp((t-o.all+o.T)*o.v,0,o.go.len),[x,z,fl]=o.go.at(s);return {e:o.next,x,z,f:fl,d:o.go.dir(s),w:1,s,out:false,arr:false,k:0,left:o.go.len-s}};
-  return {Y,folk,state,lost,shifts,say:Y.say}}
+  return {Y,folk,state,lost:d.lost,shifts:d.shifts,say:Y.say}}
 /** What is held in the hand: a brush or a pen, a pot of colour, a bucket, the stone that grinds. */
 const brushT=(mat,pen)=>{const g=new Geo();if(pen){const q=t=>[-.014+.21*t,-.113-.944*t,.033-.255*t];g.rod(q(.045),q(-.06),.0035,'#d8ccb0',M.stone,4);g.rod(q(-.06),q(-.19),.009,'#efe6d0',M.stone,5);return g.build(mat)}/* it goes over the web of the thumb and out between thumb and first finger */const q=t=>[-.014+.21*t,-.113-.944*t,.033-.255*t];g.rod(q(.19),q(-.17),.0062,'#4a2e1a',M.wood,6);g.rod(q(.225),q(.185),.0085,'#a89060',M.wood,6);g.rod(q(.29),q(.222),.0125,'#e6dcc4',M.stone,7);return g.build(mat)},potT=mat=>{const g=new Geo();for(const [y0,r0,y1,r1,c] of [[0,.05,.05,.065,'#9a6a48'],[.05,.065,.10,.055,'#9a6a48']])for(let i=0;i<9;i++){const a=i/9*6.283,b=(i+1)/9*6.283;g.quad([[Math.cos(a)*r0,y0-.10,.05+Math.sin(a)*r0],[Math.cos(b)*r0,y0-.10,.05+Math.sin(b)*r0],[Math.cos(b)*r1,y1-.10,.05+Math.sin(b)*r1],[Math.cos(a)*r1,y1-.10,.05+Math.sin(a)*r1]],[Math.cos(a),0,Math.sin(a)],c,M.stone);if(y1>.09)g.quad([[0,-.012,.05],[Math.cos(a)*.054,-.012,.05+Math.sin(a)*.054],[Math.cos((a+b)/2)*.054,-.012,.05+Math.sin((a+b)/2)*.054],[Math.cos(b)*.054,-.012,.05+Math.sin(b)*.054]],[0,1,0],'#e8e0cc',M.cloth)}return g.build(mat)},
   bucketT=mat=>{const g=new Geo(),n=11,Y=-.50;for(let i=0;i<n;i++){const a=i/n*6.283,b=(i+1)/n*6.283,c=[Math.cos(a),Math.sin(a)],e=[Math.cos(b),Math.sin(b)];g.quad([[c[0]*.10,Y,c[1]*.10],[e[0]*.10,Y,e[1]*.10],[e[0]*.145,Y+.27,e[1]*.145],[c[0]*.145,Y+.27,c[1]*.145]],[c[0],0,c[1]],i%2?'#8a6a44':'#7a5c3a',M.wood);g.quad([[0,Y+.22,0],[c[0]*.135,Y+.22,c[1]*.135],[(c[0]+e[0])*.0675,Y+.22,(c[1]+e[1])*.0675],[e[0]*.135,Y+.22,e[1]*.135]],[0,1,0],'#dcd6c6',M.cloth);if(i<7){const q=i/7*PI,w=(i+1)/7*PI;g.rod([0,Y+.27+Math.sin(q)*.21,Math.cos(q)*.145],[0,Y+.27+Math.sin(w)*.21,Math.cos(w)*.145],.006,'#3a3632',M.metal,4)}}return g.build(mat)},mullerT=mat=>{const g=new Geo();g.rod([0,-.11,.03],[0,-.02,.02],.032,'#b8b4a8',M.stone,8);g.rod([0,-.13,.03],[0,-.10,.03],.055,'#b8b4a8',M.stone,9);return g.build(mat)};

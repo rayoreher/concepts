@@ -1,6 +1,6 @@
 // Number 11, the White Palace: a full house in 1893, an almost empty one today. What is known and what is guessed: study/rooms.md.
 import {M} from './geo.js';import {clamp} from './base.js';import {sheet} from './plates.js';import {SHEET11,AR11} from './paint11.js';import {kit} from './own.js';import {cells,ARG} from './gallery.js';
-const SH={...SHEET11,...cells(0,2165,800,435,['g1','g7','g3','g6']),...cells(810,2355,860,345,['gS','gH','gN']),...cells(3040,2180,1050,435,['gC','g4','g5','g8'])},AR={...ARG,...AR11};
+export const SH={...SHEET11,...cells(0,2165,800,435,['g1','g7','g3','g6']),...cells(810,2355,860,345,['gS','gH','gN']),...cells(3040,2180,1050,435,['gC','g4','g5','g8'])},AR={...ARG,...AR11};
 const S=M.stone,P=M.plaster,SL='#4a4f54',IR='#26282a';
 export function own11(X){const {g,m,B,side,doorsOf,gaps,floor,u,small}=X,st=sheet('11',SH,small,3072),k=kit(X,st),{rod,vault,plain,walls,hangings,damask,pic,evening,hang,sets,curtains,row,V,GO}=k,now=u>7.52,mb='#ded8cc',O={sheet:st};
   const fl=(r,y)=>floor(now&&r.k?{...r,fl:3}:r,y);

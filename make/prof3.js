@@ -1,0 +1,2 @@
+import * as T from 'three';import {inside} from '../src/inside.js';import {PAL} from '../src/plan.js';import {matter,depth} from '../src/matter.js';import {clay} from '../src/carve.js';import {unlzma} from '../src/lzma.js';import fs from 'fs';clay(unlzma(new Uint8Array(fs.readFileSync('data/clay.bin'))));
+const t=performance.now();inside(PAL.find(p=>p.n===9),matter(),depth(),3.6,false);console.log('room 9',performance.now()-t);const t2=performance.now();inside(PAL.find(p=>p.n===18),matter(),depth(),6.9,false);console.log('room 18',performance.now()-t2);

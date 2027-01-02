@@ -1,9 +1,9 @@
 // Every figure, mask and garland of the street, modelled beforehand (model.js) and here set in place.
-import {HEAD,DATA} from './clay.js';import {clamp,hash} from './base.js';import {M} from './geo.js';
+import {HEAD} from './clay.js';import {clamp,hash} from './base.js';import {M} from './geo.js';
 const S=M.stone,PI=Math.PI,sub=(a,b)=>a.map((v,i)=>v-b[i]),nrm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},shop=new Map();
 export const SHAPES=Object.keys(HEAD).filter(k=>k.endsWith('0')).map(k=>k.slice(0,-1));
 /** Unpacks the carved pieces; to be awaited once before anything is built. */
-export async function clay(){const b=Uint8Array.from(atob(DATA),c=>c.charCodeAt(0)),B=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+export function clay(B){
   const get=(C,at,len,s)=>{const a=new C(len),S=s*a.BYTES_PER_ELEMENT,o=new Uint8Array(a.buffer),n=o.length/S;for(let j=0;j<S;j++)for(let i=0,q=at+j*n;i<n;i++)o[i*S+j]=B[q+i];if(a.BYTES_PER_ELEMENT===2)for(let i=0;i<len;i++){const z=a[i]&65535;a[i]=(z>>>1)^-(z&1)}for(let i=s;i<len;i++)a[i]+=a[i-s];return a};
   for(const [k,h] of Object.entries(HEAD)){const n=h.n,q=get(Int16Array,h.p,n*3,3),p=new Float32Array(n*3),N=get(Int8Array,h.nn,n*4,4),nn=new Float32Array(n*3),ao=new Float32Array(n),i=get(Uint16Array,h.ix,h.m,3);for(let j=0;j<n*3;j++)p[j]=q[j]/2000;for(let j=0;j<n;j++){for(let e=0;e<3;e++)nn[j*3+e]=N[j*4+e]/120;ao[j]=N[j*4+3]/124}for(let j=0;j<h.m;j+=3){i[j+1]+=i[j];i[j+2]+=i[j+1]}shop.set(k,{p,n:nn,ao,i})}}
 export const shape=(key,lod=1)=>shop.get(key+lod);

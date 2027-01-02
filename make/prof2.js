@@ -1,0 +1,2 @@
+import * as T from 'three';import {crowd} from '../src/crowd.js';import {person} from '../src/people.js';import {CAST} from '../src/cast.js';import {flesh,matter} from '../src/matter.js';
+const mat=matter(),e=new T.BufferGeometry();const mk=k=>{const p=person({...CAST[k],geo:e,low:e},flesh({value:new T.Vector2()}));p.show={};return p};let t=performance.now();crowd({mk,mat,sack:new T.Group(),par:new T.Group(),add(){}});console.log('crowd',performance.now()-t);
