@@ -3,7 +3,7 @@ import {clamp,mix} from './base.js';import {ways,PAL} from './plan.js';import {l
 export const C=.25,X0=-92,Z0=-70,NX=2256,NZ=984,NF=3,N=NX*NZ;const BODY=.27,S2=1.414;
 export const ix=(x,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);return i<1||j<1||i>=NX-1||j>=NZ-1?-1:j*NX+i};
 /** The open ground outside: the street, the squares at both ends and the lanes as far as one can see into them. */
-export const GROUND=[[1.2,-4.5,258,4.6],[26.3,4,29.2,30],[58.7,4.5,62.4,30],[58.4,-30,61.5,-4],[93,4.5,95.7,24],[93.1,-24,95.9,-4],[125.5,-26,130.8,-4],[193.3,-28,194.6,-4],[221.3,-24,224.1,-4],[222,4,228,24]];
+export const GROUND=[[1.2,-4.5,258,4.6],[26.3,4,29.2,30],[58.7,4.5,62.4,30],[58.4,-30,61.5,-4],[93,4.5,95.7,24],[93.1,-24,95.9,-4],[125.5,-26,130.8,-4],[193.3,-28,194.6,-4],[221.3,-24,224.1,-4]];
 // the upper floors lie only within the palaces
 const J0=Math.round((-46-Z0)/C),J1=Math.round((74-Z0)/C),I0=Math.round((-2-X0)/C),I1=Math.round((262-X0)/C),G=new Float32Array(N*NF),from=new Int32Array(N*NF),stamp=new Int32Array(N*NF);let run=0;
 /** Works out the ground of a year: long, and only lists, so it can be done beside the page. navOver makes it into something one can ask. */

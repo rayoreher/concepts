@@ -33,6 +33,10 @@ the finished page that the site shows. `./build.sh <folder>` puts it somewhere e
 
 A thing that hangs from something that comes and goes with the scroll gets `bound` in `crowd.js`, so that it never outlives what carries it. When a hoist stands and when it works is said once, in `hoistTime` (`plan.js`); `test/hoist.test.mjs` holds it to that.
 
+## Between the houses
+
+On the uphill side nothing is open: `src/terrace.js` builds the gate beside number 7 and the raised garden between the loggia of number 9 and number 11, `street.js` the garden wall between them. `test/closed.test.mjs` looks at every 5 cm of it in six years and stops when there is a hole. Sources: walls and gate from OpenStreetMap (read 2 January 2027); balustrade, vases, shutters, chequered walk, beds, basin and trees from photographs on Wikimedia Commons and museidigenova.it. Guessed: how it looked before the garden got its form after 1711, the exact heights, and since when there are shutters.
+
 ## A year as data: 2026
 
 `src/genoa/2026.js` holds everything there is to read and to click in 2026: per house its title, opening line and what it is today, per room a title and lines, and the exhibits (`exhibits`: id, room, `what` it is, `call` on the button, `text`, and what happens on a click). `what` is `{picture}`, `{thing}` or `{vault:[x,d,turns]}`, a reading stand under a ceiling: `turns` 2 means the reader faces the street (how the ceilings of the rooms are painted), 0 that he has it behind him (entrance halls). `src/genoa/museum.js` turns the years into the lists the page uses. 1893 has two exhibits in the same form; the room lines of 1625 and 1893 are still in `src/words.js`.
@@ -41,5 +45,6 @@ To add an exhibit, write an entry there and run `build.sh`: it stops when a room
 
 - `./check-wall.sh`: can one see through a wall by standing close to it? Every place in every house, three years, about a minute. `--write` renews `src/tight.js`, the places one cannot stand on. Run it with `--write` after moving furniture or stands.
 - `node reach.mjs`: every room can be reached and every door walked straight through.
+- `check-view.js` (after `film.sh`, in a browser with a real graphics card, about a minute): is a house missing that one could see, so that it pops up a moment later? Paints the whole walk twice, as it is and with every house, and compares. How to start it stands in its first lines.
 - `./check-people.sh` (after a build): does a cart stand on somebody, in another cart or in a stone that hangs from a hoist, does one wait for ever, do two people stand in one place? The whole walk both ways, long stays, and roaming in 1625, 1893 and 2026; about a minute and a half. It uses one browser, paints nothing and may take 5 GB at most: four of them at once, painting, once used up all the memory of the machine.
 - Who is where is counted in `src/apart.js`; the ways of everything on wheels are in `src/ring.js`. Who stands on such a way while one roams is set beside it by `roads()`.

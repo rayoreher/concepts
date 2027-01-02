@@ -19,6 +19,8 @@ for(const q of TOWN){let A=0;const r=q.r;for(let i=0;i<r.length;i++){const a=r[i
   const pal=/^Palazzo/.test(q.nm),w=hash(q.i,9),L=q.L||(pal?4.5:q.z>93&&q.x<345?5+Math.round(w*2):4+Math.round(w*3));q.top=q.y+.3+(q.h?q.h*.72:/Chiesa|church/i.test(q.nm)?17:/Torre/.test(q.nm)?24:/Ascensore/.test(q.nm)?9:L<2?4.6:pal?L*4.35+1.2:L*3.35+1.9);if(q.z>93&&q.x<345)q.top+=Math.min(6,(Math.max(...r.map(p=>land(...p)))-q.y)*.45);q.pal=pal}
 // a house that stands today where a palace had its garden came later: nobody has told us when, so after the last year in which that garden can be entered
 for(const p of PAL)for(const r of p.rooms)if(r.garden&&p.n!==7)for(const q of TOWN){if(q.d<8||q.b>7.3)continue;let n=0;for(let a=r.r[0]+1;a<r.r[2]-.6;a+=1.5)for(let d=r.r[1]+1;d<r.r[3]-.6;d+=1.5)if(inPoly(p.up?p.X-a:p.X+a,p.up?p.Z+d:p.Z-d,q.r))n++;if(n>2){q.b=7.35;(globalThis.__late??=[]).push([p.n,q.i,q.nm,n])}}
+// the map of today also draws the open loggia beside number 9 as a house. From 1597 front.js builds it as it is, arches and all; the outline stays, so that nobody walks through it, but no house is put up inside
+for(const p of PAL)if(p.n===9)for(const q of TOWN)if(inPoly(p.X+6,p.Z+2.5,q.r))q.built=2.95;
 /** Is there a house at x,z at this time? */
 export const house=(x,z,u)=>{for(const q of TOWN)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&u>=q.b&&u<q.d&&inPoly(x,z,q.r))return q;return null};
 /** Dresses of the houses with a name. */
@@ -31,7 +33,7 @@ export function town(g,lamps,half=null){const m=mason(g),{A,K,B}=m,seg=[];
   const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
   const clear=(a,b,me)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6),did=new Set();for(let i=0;i<=n;i++)for(const s of cell.get(key(mix(a[0],b[0],i/n)+200,mix(a[1],b[1],i/n)+200))??[]){if(did.has(s)||s[2].d<9||s[2].b>7.1)continue;did.add(s);if(cross(a,b,s[0],s[1]))return false}return true};
   TOWN.forEach((q,i)=>{if(half===null||i%2===half)one(q)});
-  function one(q){if(later(q.b))return;const r=q.r,n=r.length,sd=hash(q.i,1),hill=q.z>70&&q.x<345,dr=DRESS.find(d=>d[0].test(q.nm))?.[1]??{},col=dr.c??(hill?HILL:OLD)[hash(q.i,2)*(hill?8:9)|0],H=q.top-q.y;g.when(q.b,q.d,q.b>6.5&&q.b<6.9?3:9);
+  function one(q){if(later(q.b))return;const r=q.r,n=r.length,sd=hash(q.i,1),hill=q.z>70&&q.x<345,dr=DRESS.find(d=>d[0].test(q.nm))?.[1]??{},col=dr.c??(hill?HILL:OLD)[hash(q.i,2)*(hill?8:9)|0],H=q.top-q.y;if(q.built)q={...q,d:q.built};g.when(q.b,q.d,q.b>6.5&&q.b<6.9?3:9);
     if(/Torre di/.test(q.nm)){tower(q);return}
     for(let i=0;i<n;i++){const a=r[i],b=r[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.4)continue;const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,ox=-dz,oz=dx,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
       // is the wall hidden by a neighbour?

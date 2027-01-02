@@ -1,0 +1,3 @@
+// The map of today draws the open loggia beside number 9 as a house. No house may be put up inside it.
+import test from 'node:test';import assert from 'node:assert/strict';import {TOWN} from '../src/town.js';import {PAL} from '../src/plan.js';import {inPoly} from '../src/land.js';
+test('no town house stands inside the open loggias beside number 9',()=>{const p=PAL.find(p=>p.n===9),bad=[];for(const a of [-14.9,38.5])for(const q of TOWN){if((q.built??q.d)<=2.95)continue;let n=0;for(let x=a+.5;x<a+14.4;x+=.5)for(let d=.5;d<5.9;d+=.5)if(inPoly(p.X-x,p.Z+d,q.r))n++;if(n)bad.push(q.i)}assert.deepEqual(bad,[]);assert.equal(TOWN.filter(q=>q.built).length,1)});
