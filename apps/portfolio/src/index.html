@@ -58,8 +58,18 @@ body[data-stage=orbs] #stage{touch-action:none}body[data-stage=orbs] #ways{displ
 @media(max-width:800px){body[data-stage=orbs] #ways{top:calc(max(8px,env(safe-area-inset-top)) + 42px)}#call span{display:none}body[data-stage=open] #call span{display:inline}body[data-stage=open] #foot{padding-bottom:70px}body[data-stage=orbs] #hint{font-size:19px}#seek{width:calc(100vw - 132px);margin-bottom:10px}}
 @media(max-height:479px) and (min-width:561px){body[data-stage=orbs] #ways{top:2px}body[data-stage=orbs] #foot{flex-direction:column;gap:0;padding-top:0}#seek{height:36px;margin:0;font-size:18px}body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:22px}body[data-stage=orbs] #top{flex-direction:row}}
 @media(max-height:639px) and (max-width:560px){body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:30px}#seek{font-size:19px}#line{padding-left:62px;padding-right:62px;text-align:center}body[data-stage=orbs] #line{padding:0}}
+/* the eye that is there at once, while the book is still being made. Only opacity and transform move, so it goes on while the page is busy */
+#dawn{display:none;position:fixed;inset:0;z-index:5;background:#04080b;pointer-events:none}body.waking #dawn,body.dawning #dawn{display:block!important}body.waking :is(#top,#foot,#call,#ways){visibility:hidden}
+#dawn>*{position:absolute;left:50%;top:50%}#dawn .wheel{width:0;height:0;animation:round 24s linear infinite}#dawn .wheel svg{position:absolute;left:-10px;top:-13px;width:20px;height:26px;overflow:visible;fill:none;stroke:#ffc98a;stroke-width:.5;stroke-linecap:round;stroke-linejoin:round;opacity:.16;transition:opacity .5s}#dawn .wheel svg.lit{opacity:1}
+#dawn .glow{width:230px;height:230px;margin:-115px;background:radial-gradient(circle,#ff9a3c59,#ff9a3c14 45%,#ff9a3c00 70%);animation:swell 1.6s ease-in-out infinite alternate}#dawn .ball{width:66px;height:66px;margin:-33px;border-radius:50%;border:3px solid #7a4a22;background:radial-gradient(circle,#04080b 17%,#ffe2ac 20%,#e8923c 34%,#5a2c10 62%,#0b0908 74%)}
+#dawn .lids{width:60px;height:60px;margin:-30px;border-radius:50%;overflow:hidden}#dawn .lids i{position:absolute;left:0;right:0;height:50%;background:linear-gradient(#2c211a,#15100d);border:0 solid #8a5a2c;border-bottom-width:1.5px;transform-origin:top;animation:blink 3.2s cubic-bezier(.5,0,.3,1) infinite}#dawn .lids i+i{bottom:0;border-width:1.5px 0 0;transform-origin:bottom}
+@keyframes blink{0%,100%{transform:scaleY(1)}22%,70%{transform:scaleY(.36)}84%{transform:scaleY(.5)}}@keyframes swell{from{transform:scale(.8);opacity:.5}to{transform:scale(1.15);opacity:1}}@keyframes rise{from{opacity:0}}
+body.dawning #dawn{animation:leave .9s ease-in both}body.dawning #dawn .all-runes{animation:burst .9s ease-in both}body.dawning #dawn .lids{opacity:0;transition:opacity .25s}@keyframes leave{35%{opacity:1}to{opacity:0}}@keyframes burst{to{transform:scale(2.1)}}body.dawning :is(#top,#foot,#call){animation:rise .8s .7s backwards}
 </style></head><body>
-<main id="book"><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
+<script>/* before anything is drawn: will it be the book or the list? Then everything the book needs is asked for at once */
+const FIRST=(()=>{let can=false;try{can=!!document.createElement('canvas').getContext('webgl2')}catch{}const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;return{can,now:can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list')}})()
+if(FIRST.now){document.body.classList.add('book','waking');for(const [rel,as,list] of /*PRELOAD*/[])for(const href of list)document.head.append(Object.assign(document.createElement('link'),{rel,as,href,crossOrigin:as==='script'&&rel==='preload'?null:'anonymous'}))}</script>
+<main id="book"><div id="dawn" role="status" aria-label="The book is waking"><div class="all-runes"><div class="glow"></div><div class="wheel"><!--RUNES--></div></div><div class="ball"></div><div class="lids"><i></i><i></i></div></div><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
 <div class="only-heard" aria-live="polite"><h1>Concepts</h1><h2 id="name"></h2><p id="about"></p></div><a id="ahead" class="only-heard" tabindex="-1" aria-hidden="true"></a>
 <a id="enter" href="#"></a>
 <div id="top"><button id="sound" type="button">Sound</button><button id="tolist" type="button">All stories</button></div>
@@ -89,11 +99,17 @@ function read(){on.clear();for(const t of location.hash.slice(1).split('.'))if(T
 for(const w of WORKS)if(w.coverCredit)document.querySelector('footer').append(` Picture for “${w.title}”: ${w.coverCredit}.`)
 addEventListener('hashchange',()=>{if(!document.body.classList.contains('book'))read()});addEventListener('resize',()=>rows(panes.filter(p=>fits(p.w,on))));read()
 // the book needs 3D and likes movement; without them the list is the home page
-const can=(()=>{try{return !!document.createElement('canvas').getContext('webgl2')}catch{return false}})(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,say=document.body.classList;let book
+const {can}=FIRST,say=document.body.classList,runes=[...document.querySelectorAll('#dawn .wheel svg')];let book
+// one rune after the other lights up as the book comes; at 1 it has been drawn, and the eye goes
+const note=n=>{runes.forEach((r,i)=>{r.style.transitionDelay=i%3*.1+'s';r.classList.toggle('lit',i<n*runes.length)});if(n===1){say.replace('waking','dawning');setTimeout(()=>say.remove('dawning'),1700)}}
 const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
 async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
+ say.add('waking');note(.1)
+ // the largest file first, counted as it comes; the script tag then takes it from the browser's own store
+ if(!window.THREE)try{const r=(await fetch('three.min.js')).body.getReader();for(let n=0,q;!(q=await r.read()).done;)note(.1+.3*Math.min(1,(n+=q.value.length)/+'/*THREE*/'))}catch{}
  await new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:'three.min.js',onload:ok,onerror:no})))
- book=await (await import('./book/main.js')).open(WORKS,TAGS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}));window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook')}}
+ note(.4)
+ book=await (await import('./book/main.js')).open(WORKS,TAGS,w=>(window.SITE??'')+w.id+'/',window.LEAVE??(u=>{location.href=u}),note);window.theBook=book;document.documentElement.dataset.book='1'}catch(e){console.error(e);say.remove('book','hasbook','waking')}}
 if(can)say.add('hasbook');$('tolist').onclick=list;$('tobook').onclick=toBook
-if(can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list'))toBook()}
+if(FIRST.now)toBook()}
 </script></body></html>

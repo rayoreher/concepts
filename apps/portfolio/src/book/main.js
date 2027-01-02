@@ -9,10 +9,12 @@ import { scene } from './scene.js'
 import { loader } from './load.js'
 const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
-export async function open(works, tags, go, leave) {
-  const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus')
-  const B = scene($('stage'), works, D.age, hall), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
-  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
+/** note hears how far the loading is, 0 to 1. At 1 the book has been drawn. */
+export async function open(works, tags, go, leave, note = () => {}) {
+  note(.5)
+  const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus'); note(.65)
+  const B = scene($('stage'), works, D.age, hall), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); note(.8); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
+  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
   history.scrollRestoration = 'manual'
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
@@ -60,7 +62,8 @@ export async function open(works, tags, go, leave) {
 
   does.size(); B.page(at); tell(); if (came) does.back(); (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 })
   function frame(ms) {
-    if (!on) return; requestAnimationFrame(frame); const dt = between(0, .05, (ms - from) / 1000); B.pace(ms - from); from = ms
+    if (!on) return; requestAnimationFrame(frame); if (drawn < 4 && ++drawn === 4) note(1)
+    const dt = between(0, .05, (ms - from) / 1000); B.pace(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
     const was = S.t, p = place(), toward = (k, d) => Math.min(1, dt * d) * k
@@ -86,7 +89,7 @@ export async function open(works, tags, go, leave) {
     if (ready || chosen) { const [x, y, r] = B.where(); e0.style.cssText = `width:${2 * r}px!important;height:${2 * r}px;transform:translate(${x - r}px,${y - r}px)` }
     if (S.t >= 99.5 && !gone) { gone = true; sessionStorage.removeItem(FROM); sessionStorage.setItem(KEEP, works[at].id); leave(go(works[at]), () => send('back')) }
   }
-  requestAnimationFrame(frame)
+  await B.warm(); note(.92); from = performance.now(); requestAnimationFrame(frame)
   return {
     clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
     /** For pictures: the sheet to the next story (way 1) or to the one before (-1), held still at u. */

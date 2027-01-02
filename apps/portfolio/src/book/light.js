@@ -4,11 +4,12 @@ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`
 /** The turning sheet: where a point of the page goes when the sheet has turned by u, from 0 (right) to 1 (left). fold() in the shaders and sheet() for the paper are the same curve. */
 export const sheet = (x, y, u) => { const c = v => Math.max(0, Math.min(1, v)), d = .1 * (1 - Math.exp(-x * 5)) - .018 * x, e = c(u * 1.5 - .35 * (1 - x / 1.96) - .15 * y), a = Math.PI * e * e * (3 - 2 * e); return [Math.cos(a) * x, Math.sin(a) * x * .8 + d + .015 * c(u * 20)] }
-const FOLD = `uniform float uOn,uTurn,uLie,uTall;
+const FOLD = `uniform float uOn,uTurn,uLie,uTall,uHinge;
 float dent(float x){return .1*(1.-exp(-x*5.))-.018*x;}
 vec2 sheet(float x,float y){float e=clamp(uTurn*1.5-.35*(1.-x/1.96)-.15*y,0.,1.),a=3.14159265*e*e*(3.-2.*e);return vec2(cos(a)*x,sin(a)*x*.8+dent(x)+.015*clamp(uTurn*20.,0.,1.));}
+// while the cover still opens, what is written on the left page hangs on the same hinge (uHinge: how far it still has to fall)
 // a point above the page keeps its height above the paper, on the front (right) or on the back (left) of the sheet
-vec3 fold(vec3 p){float X=abs(p.x),s=p.x<0.?-1.:1.,h=p.z-dent(X);if(uOn<.5)return vec3(p.xy,dent(X)+mix(h,min(h,.005),uLie));h=mix(h,max(h*.2,.024),uLie);float y=clamp(p.y/uTall+.5,0.,1.);vec2 q=sheet(X,y),t=normalize(sheet(X+.01,y)-sheet(max(X-.01,0.),y));return vec3(q.x-s*t.y*h,p.y,q.y+s*t.x*h);}
+vec3 fold(vec3 p){float X=abs(p.x),s=p.x<0.?-1.:1.,h=p.z-dent(X);if(uOn<.5){p.z=dent(X)+mix(h,min(h,.005),uLie);if(p.x<0.&&uHinge>0.){float c=cos(uHinge),q=sin(uHinge);p=vec3(c*p.x+q*p.z,p.y,c*p.z-q*p.x);}return p;}h=mix(h,max(h*.2,.024),uLie);float y=clamp(p.y/uTall+.5,0.,1.);vec2 q=sheet(X,y),t=normalize(sheet(X+.01,y)-sheet(max(X-.01,0.),y));return vec3(q.x-s*t.y*h,p.y,q.y+s*t.x*h);}
 `
 export const LETTERS = {
   vertex: FOLD + `attribute vec3 at;attribute float size;attribute float rune;attribute vec2 letter;attribute float thin;uniform vec2 uGrid;attribute vec3 how;uniform float uRead,uCharge,uKick,uTime,uShow;uniform vec2 uCell;uniform vec3 uSeal;
