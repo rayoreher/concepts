@@ -166,6 +166,8 @@ export function scene(canvas, works, aged, room, rise, name, gate) {
     },
     /** Where the eye of the cover is on the screen: x, y, half its width, half its height. */
     eye() { const [x, y, z] = EYE_AT, r = SIZE, p = (a, b) => { hinge.localToWorld(v1.set(x + a, y + b, z)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = p(-r, 0), [r1, t1] = p(r, 0), up = p(0, r)[1], down = p(0, -r)[1]; return [(l + r1) / 2, (up + down) / 2, (r1 - l) / 2, (down - up) / 2] },
+    /** True when x, y is on the edge of the open book, give or take so many pixels. */
+    edge(x, y, near) { const w = 2.08, h = H / 2 + .05, at = (a, b) => { bookG.localToWorld(v1.set(a, b, 0)).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht] }, [l, t0] = at(tall ? -.1 : -w, h), [r, d] = at(w, -h), out = Math.max(l - x, x - r, t0 - y, y - d); return Math.abs(out) < near },
     /** Where the seal is on the screen: x, y, radius. */
     where() { bookG.localToWorld(v1.copy(sealAt)).project(C); bookG.localToWorld(v2.copy(sealAt).add(new T.Vector3(sealR, 0, 0))).project(C); return [(v1.x / 2 + .5) * W, (.5 - v1.y / 2) * Ht, Math.abs(v2.x - v1.x) / 2 * W] },
     /** Fewer pixels when a frame takes too long. */
