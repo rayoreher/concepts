@@ -9,12 +9,12 @@ import { scene } from './scene.js'
 import { loader } from './load.js'
 const $ = i => document.getElementById(i), KEEP = 'concepts.page', FROM = 'concepts.orbs', OPEN = 20, FRESH = 22
 
-/** note hears how far the loading is, 0 to 1. At 1 the book has been drawn. */
+/** note hears how far the loading is, 0 to 1. At 1 the book has been drawn, and note also hears where its eye is (x, y, half width, half height), or null when the book already lies open. */
 export async function open(works, tags, go, leave, note = () => {}) {
   note(.5)
   const [D, sounds, DO, hall, first] = await Promise.all(['book', 'sound', 'orbs', 'room', 'first'].map(async n => (await fetch(`data/${n}.json`)).json())); await document.fonts.load('40px Marcellus'); note(.65)
   const B = scene($('stage'), works, D.age, hall), S = { t: 0 }, sound = player(sounds, S), events = [], K = D.keys, Q = D.scroll, N = works.length, REST = D.rest; await B.start(); note(.8); const O = orbs(works, tags, DO, B.orbs, id => sound.hit(id))
-  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
+  const came = sessionStorage.getItem(KEEP); let at = Math.max(0, works.findIndex(w => w.id === came)), turning = null, chosen = null, since = came ? 9 : Infinity, gone = false, lean = [0, 0], want = [0, 0], from = performance.now(), on = true, buzz = 0, unit = 1, near = 0, over = false, pick = 0, kick = 0, spin = 0, lift = 0, told = '', drawn = 0, rise = came ? Infinity : -D.rise.wait, pose = null, fixed = false, wait = 0, sorry = 0, seen = { read: 0, picture: 0 }
   history.scrollRestoration = 'manual'
   // the way: first the book opens, then every page has its stretch; a chosen page has a stretch of its own
   const length = () => { $('way').style.height = (chosen ? chosen.y + (Q.cast + 1) * unit : (Q.open + N * Q.page + 1) * unit) + 'px' }, seek = (y, smooth) => scrollTo({ top: y, behavior: smooth ? 'smooth' : 'instant' }), yOf = (i, f) => (Q.open + (i + f) * Q.page) * unit, far = () => document.documentElement.scrollHeight - innerHeight
@@ -62,8 +62,8 @@ export async function open(works, tags, go, leave, note = () => {}) {
 
   does.size(); B.page(at); tell(); if (came) does.back(); (window.requestIdleCallback ?? setTimeout)(() => B.orbs.begin(), { timeout: 4000 })
   function frame(ms) {
-    if (!on) return; requestAnimationFrame(frame); if (drawn < 4 && ++drawn === 4) note(1)
-    const dt = between(0, .05, (ms - from) / 1000); B.pace(ms - from); from = ms
+    if (!on) return; requestAnimationFrame(frame); if (drawn < 4 && ++drawn === 4) { if (came) note(1, null); else { document.body.classList.add('rising'); note(1, B.eye()) } }
+    const dt = between(0, .05, (ms - from) / 1000); if (drawn === 4 && !fixed && rise < D.rise.end) { const was = rise; rise += between(0, .2, (ms - from) / 1000) * (S.t > 3 ? 5 : 1); if (was < D.rise.say && rise >= D.rise.say) document.body.classList.remove('rising') } B.pace(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
     const was = S.t, p = place(), toward = (k, d) => Math.min(1, dt * d) * k
@@ -77,7 +77,7 @@ export async function open(works, tags, go, leave, note = () => {}) {
     const V = n => value(K[n], S.t), by = between(0, 1, since / D.turn.read), ready = S.t > 47 && S.t < 60 && by > .8 && !turning
     near += toward((over && ready ? 1 : 0) - near, 7); pick += toward((chosen ? 1 : 0) - pick, 6); kick *= Math.exp(-dt * 2.6); spin += dt * (near * .35 + pick * 1.1 + kick * 5); lean = lean.map((l, i) => l + toward(want[i] - l, 3))
     const ask = dial.frame(dt, at, lift, !turning && !gone, S.t >= 11 && !O.on && !gone); if (ask !== null) does.turn(ask)
-    const orb = O.frame(dt, ms / 1000, free ? 1 : value(D.load.orbs, load.share)), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; B.draw({ ...seen, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: ms / 1000, lean, clock: S.t, near, pick, kick, spin }, orb)
+    const orb = O.frame(dt, ms / 1000, free ? 1 : value(D.load.orbs, load.share)), deep = orb?.deep ?? 0, charge = V('charge'); seen = { read: Math.min(V('read'), by, 1 - deep * 1.02), picture: Math.min(V('picture'), between(0, 1, by * 1.6 - .6), 1 - deep) }; const I = D.rise, at0 = k => value(I[k], Math.max(0, rise)), follow = rise < I.end ? at0('follow') : 1, see = lean.map(l => l * follow), up1 = pose ?? (rise < I.end ? { dawn: at0('dawn'), open: at0('open'), power: at0('power'), surge: at0('surge'), sway: follow, gaze: [see[0] + at0('look'), see[1]] } : null); B.draw({ ...seen, rise: up1, old: turning?.old ?? null, front: V('front') * (1 - .55 * deep), open: V('open'), dim: at || S.t > REST ? 1 : V('dim'), charge, through: V('through'), flash: V('flash'), show: 1, turn, time: pose?.time ?? ms / 1000, lean: see, clock: S.t, near, pick, kick, spin }, orb)
     sound.frame(was); if (charge > .08 && S.t > was && ms > buzz) { navigator.vibrate?.(18 + 50 * charge); buzz = ms + 420 - 330 * charge }
     // what the page says now
     wait = !free && !gone && (chosen ? asked > cap && S.t > cap - 2 : orb?.go > value(D.load.orbs, load.share) - .02) ? wait + dt : 0; const held = wait > D.load.say; if (document.body.classList.toggle('held', held)) { $('hint').textContent = D.words.held; $('more').textContent = Math.round(load.share * 100) + ' %'; told = '' }
@@ -92,6 +92,8 @@ export async function open(works, tags, go, leave, note = () => {}) {
   await B.warm(); note(.92); from = performance.now(); requestAnimationFrame(frame)
   return {
     clock: S, orbs: O, back: () => send('back'), stop() { on = false; sound.on(false) }, again() { if (!on) { on = true; from = performance.now(); does.size(); drop(); if (S.t > OPEN) { S.t = REST; seek(yOf(at, .6)) } requestAnimationFrame(frame) } },
+    /** For pictures: the eye of the cover held still, as rise in book.json, and where it is. null lets it go. */
+    pose(p) { pose = p; rise = Infinity; document.body.classList.remove('rising'); return B.eye() }, rise(t) { pose = null; rise = t; fixed = true; document.body.classList.toggle('rising', t < D.rise.say) },
     /** For pictures: the sheet to the next story (way 1) or to the one before (-1), held still at u. */
     leaf(u, way) { if (!turning) { turning = { way, u, old: { ...seen } }; B.next(at += way); B.page(at); tell(); S.t = way > 0 ? FRESH : REST } since = -9; D.turn.seconds = 1e9; turning.u = u },
     /** For tests and pictures: the book at a certain moment of a certain page. */

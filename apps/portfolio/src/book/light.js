@@ -50,11 +50,14 @@ float life=mix(sin(t*3.14159),smoothstep(0.,.15,1.-q)*smoothstep(0.,.1,q),c);vA=
 }
 export const LAST = {
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragment: NOISE + `uniform sampler2D uMap;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform float uCharge,uGrow,uFlash,uTime;varying vec2 vUv;
+  fragment: NOISE + `uniform sampler2D uMap;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform vec4 uEye;uniform float uCharge,uGrow,uFlash,uTime,uDawn;varying vec2 vUv;
 void main(){vec2 d=uCentre-vUv;float k=uCharge*(1.-uGrow*.6);vec2 s=d*.012*k,w0=vUv;float row=floor(vUv.y*46.),tear=step(.93,h2(vec2(row,floor(uTime*5.))))*smoothstep(.35,.9,k);w0.x+=(h2(vec2(row,floor(uTime*5.)+5.))-.5)*.05*tear;vec3 c=vec3(texture2D(uMap,w0-s).r,texture2D(uMap,w0).g,texture2D(uMap,w0+s).b);vec3 b=vec3(0.);for(int i=2;i<7;i++)b+=max(textureLod(uMap,w0,float(i)).rgb-.5,0.);c+=b*.07;
 if(k>.01){vec3 ray=vec3(0.);float w=1.;vec2 st=d*.035,p=vUv+st*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uTime*37.));for(int i=0;i<22;i++){vec3 q=texture2D(uMap,p).rgb;ray+=max(q-.55,0.)*w;w*=.935;p+=st;}c+=ray*.085*k*mix(vec3(1.),uLight,.5);}
 vec2 v=(vUv-.5)*vec2(min(uScreen.x/uScreen.y,1.4),1.);c*=1.-.55*smoothstep(.35,1.05,length(v))*(1.-uGrow);c=mix(c,mix(uLight,vec3(1.),.55)*1.15,uFlash);
-c=mix(c,.72+.28*(1.-exp(-(c-.72)/.28*.8)),step(.72,c));c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h2(gl_FragCoord.xy*.7+fract(uTime))-.5)*.012;gl_FragColor=vec4(c,1.);}`
+c=mix(c,.72+.28*(1.-exp(-(c-.72)/.28*.8)),step(.72,c));c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h2(gl_FragCoord.xy*.7+fract(uTime))-.5)*.012;
+// the first moment: only the eye is there, then the world grows out of it behind a ring of light. uEye: middle and size of the eye, uDawn: how far the ring has come, in eyes
+if(uDawn<90.){float e=length((vUv-uEye.xy)/uEye.zw),n=fbm(vUv*uScreen/uScreen.y*7.)-.5,f=uDawn-e-n*1.1,m=max(1.-smoothstep(1.,1.12,e),smoothstep(0.,2.6,f));float ring=(exp(-pow((f-.5)*5.,2.))*(.25+.75*ns(vUv*uScreen/uScreen.y*26.+uTime))*.75+exp(-f*f*.5)*.07)*step(1.05,e)*smoothstep(0.,1.5,uDawn);c=mix(vec3(.0157,.0314,.0431),c,m)+uLight*ring;}
+gl_FragColor=vec4(c,1.);}`
 }
 /** Lines that carry light: on the altar, in the margins of the pages. Red is the line, green how far along it is. */
 export const TRACE = {
@@ -79,11 +82,11 @@ export const EYE = {
 p=instanceMatrix*p;
 #endif
 gl_Position=projectionMatrix*modelViewMatrix*p;}`,
-  fragment: NOISE + `uniform vec3 uLight;uniform vec2 uGaze;uniform float uTime,uWake;varying vec2 vP;
+  fragment: NOISE + `uniform vec3 uLight;uniform vec2 uGaze;uniform float uTime,uWake,uOpen,uPower;varying vec2 vP;
 void main(){float R=length(vP);if(R>1.)discard;float z=sqrt(1.-R*R);vec2 q=(vP-uGaze*.34*z)*(1.+.12*R*R);float r=length(q),a=atan(q.y,q.x);float hole=.15+.05*sin(uTime*.7)+.16*uWake;
 float fib=fbm(vec2(a*5.,r*5.-uTime*.12))*.7+.3*ns(vec2(a*26.,r*3.));float iris=smoothstep(hole,hole+.05,r)*smoothstep(.72,.55,r);float cut=.55+.45*step(.12,abs(fract(a/6.28318*12.)-.5)*2.-.8*(1.-smoothstep(.45,.5,r)));
-float rings=smoothstep(.02,0.,abs(r-.74))+.7*smoothstep(.012,0.,abs(r-.82))*step(.3,fract(a/6.28318*24.+uTime*.03));vec3 c=uLight*(iris*(.25+1.5*fib*fib)*cut+rings*.8)*(.75+uWake);c+=uLight*.9*smoothstep(.06,0.,abs(r-hole-.02));
-c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;float blink=pow(max(0.,sin(uTime*.43+1.)),260.),ap=mix(.56,1.08,uWake)*(1.-.93*blink),g=.7854,t=atan(vP.y,vP.x)+ap*1.3,sec=mod(t,g)-g*.5,far=R*cos(sec),n8=floor(t/g);if(far>ap){float sh=.5+.5*sin(n8*2.4+1.),ln=smoothstep(.0,.05,far-ap);c=mix(vec3(.3,.19,.08),vec3(.05,.055,.06)*(.6+sh),ln)*(.55+.45*sin(vP.y*2.+sec*4.+n8))+uLight*.5*smoothstep(.035,.0,far-ap)+vec3(.035)*ns(vec2(sec*90.,far*3.));}float film=smoothstep(.3,.62,fbm(vP*2.6+4.)*.75+.3*R*R),sp=smoothstep(.55,.75,ns(vP*23.)*.6+ns(vP*51.)*.4);c=mix(c,vec3(.15,.125,.09)*(.35+1.1*fbm(vP*9.)),clamp(film*.72+sp*.35,0.,.85)*(1.-.5*uWake));float cr=abs(vP.y-.28*vP.x-.34+.09*(fbm(vP*5.)-.47)*2.);c+=vec3(.5,.46,.38)*smoothstep(.011,.0,cr)*step(-.35,vP.x)*.35;float s1=abs(fract((vP.x*.8+vP.y*.55)*9.)-.5);c+=vec3(.1,.09,.07)*smoothstep(.03,0.,s1)*step(.66,ns(vP*7.))*.7;gl_FragColor=vec4(c,1.);}`
+float rings=smoothstep(.02,0.,abs(r-.74))+.7*smoothstep(.012,0.,abs(r-.82))*step(.3,fract(a/6.28318*24.+uTime*.03));vec3 c=uLight*(iris*(.25+1.5*fib*fib)*cut+rings*.8)*(.75+uWake);c+=uLight*.9*smoothstep(.06,0.,abs(r-hole-.02));c*=uPower;
+c+=vec3(.006,.01,.012)*(1.-R);float hi=smoothstep(.17,.0,length(vP-vec2(-.34,.42)));c+=vec3(1.,.85,.65)*hi*.9+vec3(.3,.5,.6)*pow(R,7.)*.5;float blink=pow(max(0.,sin(uTime*.43+1.)),260.),ap=max(.012,mix(.56,1.08,uWake)*(1.-.93*blink)*uOpen),g=.7854,t=atan(vP.y,vP.x)+ap*1.3,sec=mod(t,g)-g*.5,far=R*cos(sec),n8=floor(t/g);if(far>ap){float sh=.5+.5*sin(n8*2.4+1.),ln=smoothstep(.0,.05,far-ap);c=mix(vec3(.3,.19,.08),vec3(.05,.055,.06)*(.6+sh),ln)*(.55+.45*sin(vP.y*2.+sec*4.+n8))+uLight*.5*min(uPower,1.6)*smoothstep(.035,.0,far-ap)+vec3(.035)*ns(vec2(sec*90.,far*3.));}float film=smoothstep(.3,.62,fbm(vP*2.6+4.)*.75+.3*R*R),sp=smoothstep(.55,.75,ns(vP*23.)*.6+ns(vP*51.)*.4);c=mix(c,vec3(.15,.125,.09)*(.35+1.1*fbm(vP*9.)),clamp(film*.72+sp*.35,0.,.85)*(1.-.5*uWake));float cr=abs(vP.y-.28*vP.x-.34+.09*(fbm(vP*5.)-.47)*2.);c+=vec3(.5,.46,.38)*smoothstep(.011,.0,cr)*step(-.35,vP.x)*.35;float s1=abs(fract((vP.x*.8+vP.y*.55)*9.)-.5);c+=vec3(.1,.09,.07)*smoothstep(.03,0.,s1)*step(.66,ns(vP*7.))*.7;gl_FragColor=vec4(c,1.);}`
 }
 /** Lightning between the seal and the page. */
 export const ARCS = {

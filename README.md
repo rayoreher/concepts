@@ -43,7 +43,7 @@ tools/                     build, checks, tests, release
 
 The room around the book is data: `apps/portfolio/src/data/room.json` says what stands where, how strong each light is, and how the crowd of stones grows. Code only knows how a thing looks (`book/things.js`) and which numbers it needs (`book/room.js`). To move a candle or add a web, change a line there. `npm run check` names every thing that hangs over the table, stands in the book or is not known.
 
-The small old eye at the very start is data too: `apps/portfolio/src/data/dawn.json` holds its runes, their bad signal, the metals, the wear and the cracks. After a change run `node tools/eye.mjs`: it paints the pictures in `apps/portfolio/src/dawn/`, and the build puts them inside `index.html`, so the eye is there before anything else is downloaded.
+The eye you see while the page loads is a picture of the book's own eye, in the same place and size. `data/dawn.json` holds its runes, their bad signal and its restless sleep. When the scene is ready the real eye takes its place, and `rise` in `data/book.json` says how the world appears, how the eye starts again and when it follows the mouse. After a change of the cover: build, run `node tools/eye.mjs` (it takes new pictures of the eye), build again. The build puts the pictures inside `index.html`, so the eye needs no download of its own.
 
 Nx finds the apps by their `concept.json`, so there are no project files to write. It rebuilds and tests only what a change touches.
 
