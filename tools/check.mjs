@@ -4,7 +4,9 @@ import { faults } from './contract.mjs'
 import { roomFaults } from '../apps/portfolio/src/book/room.js'
 import { judge, points } from '../apps/portfolio/src/book/quality.js'
 import { all, json, released, site } from './concepts.mjs'
-const bad = faults(), say = (id, m) => bad.push(`${id}: ${m}`)
+import { check as rules } from './rules.mjs'
+// the rules of RULES.md, with the limits in release/limits.json
+const R = rules(), bad = [...faults(), ...R.bad], say = (id, m) => bad.push(`${id}: ${m}`)
 for (const c of all()) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) say(c.id, 'folder names are lower case words with hyphens')
   if (!existsSync(`apps/${c.id}/src/index.html`)) say(c.id, 'src/index.html is missing')
@@ -25,7 +27,7 @@ const code = readFileSync('apps/portfolio/src/book/stones.js', 'utf8'); for (con
 // This repository is public: no keys, private addresses or home folders.
 const secret = /gh[pousr]_[A-Za-z0-9]{30}|github_pat_|sk-[A-Za-z0-9_-]{24}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z]:\\\\?Users\\|\/mnt\/c\/Users|\.ts\.net|\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b|[\w.]+@gmail\.com/
 const walk = d => readdirSync(d, { withFileTypes: true }).filter(f => f.name !== 'node_modules' && !(f.name === 'out' && d.endsWith('/source'))).flatMap(f => f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`])
-for (const f of ['apps', 'release', 'shared', 'tools', '.github'].flatMap(walk).concat('README.md')) {
+for (const f of ['apps', 'release', 'shared', 'tools', '.github'].flatMap(walk).concat(['README.md', 'RULES.md', 'STUDY.md', 'HANDOFF.md'].filter(f => existsSync(f)))) {
   if (statSync(f).size > 20e6) say(f, 'is over 20 MB')
   if (/\.(js|mjs|cjs|html|css|json|md|txt|csv|yml|glsl|sh)$/.test(f) && f !== 'tools/check.mjs') { const m = readFileSync(f, 'utf8').match(secret); if (m) say(f, 'looks private: ' + m[0].slice(0, 12) + '…') }
 }
@@ -33,4 +35,5 @@ if (site().url && !/^https:\/\/[^ ]+\/$/.test(site().url)) say('release/site.jso
 if (!Number.isInteger(site().release)) say('release/site.json', '"release" must be a whole number')
 try { released() } catch (e) { say('release', e.message) }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
+if (R.better.length) console.log(R.better.join('\n'))
 console.log('Checked', all().length, 'apps')

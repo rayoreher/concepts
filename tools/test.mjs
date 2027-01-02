@@ -4,6 +4,8 @@ import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
 import { groups, finder } from '../apps/portfolio/src/book/find.js'
 import { all, json, released } from './concepts.mjs'
+import { measure } from './measure.mjs'
+import { own } from './own.mjs'
 const arg = process.argv[2], whole = arg === '--site', s = await serve(whole ? 'dist' : `build/${arg}`), root = `http://127.0.0.1:${s.port}/`
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio'] })
 const fail = m => { throw Error(m) }
@@ -59,5 +61,8 @@ async function closed() {
 try {
   if (whole || arg === 'portfolio') { await portfolio(); await closed() }
   for (const c of whole ? released() : all().filter(c => c.id === arg && arg !== 'portfolio')) { const p = await open(whole ? root + c.id + '/' : root, { width: 800, height: 500 }, c); await p.context().close(); console.log('opens:', c.title) }
+  // One work at a time is also measured at the size of a phone, against release/limits.json, and its own tests run
+  const one = !whole && all().find(c => c.id === arg)
+  if (one) { own(arg); const { r, over, seen } = await measure(b, root, one); console.log('measured at', seen, 'places:', JSON.stringify(r)); if (over.length) fail('Over the limits of RULES.md\n' + over.join('\n')) }
   console.log('passed', arg)
 } finally { await b.close(); s.close() }

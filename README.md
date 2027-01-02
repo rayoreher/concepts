@@ -28,6 +28,8 @@ Three of the Genoa works (the harbour, the lost street, the river) are kept as f
 
 What is being worked on, and what comes next: [HANDOFF.md](HANDOFF.md).
 
+**Before you change anything, read [the rules](RULES.md)**: branches, the contract, data over code, the shared library, speed. Most of them are checked by a program. The reasons: [STUDY.md](STUDY.md).
+
 ## How it is arranged
 
 One Nx workspace. Every work is an app, and so is the shop window.
@@ -47,6 +49,7 @@ release/site.json          which works are live, and the release number
 release/concept.schema.json  the contract: what each work tells the home page
 release/tags.json          the tags that exist
 release/places.json        the places that exist
+release/limits.json        the limits for weight, speed and code
 tools/                     build, checks, tests and release
 build/, dist/              made by the build, never saved here
 ```
@@ -57,6 +60,8 @@ build/, dist/              made by the build, never saved here
 | `build.mjs` | builds one app into `build/` |
 | `head.mjs`, `dawn.mjs` | parts of the build: title, icons and share picture of every page; the runes at the start of the book |
 | `site.mjs` | puts the home page and the released works together in `dist/` |
+| `rules.mjs`, `measure.mjs`, `branches.mjs` | the rest of [the rules](RULES.md): code and files, speed at the size of a phone, no work straight on `main` |
+| `own.mjs` | runs the tests that a work brings along |
 | `first.mjs` | measures what a work needs first |
 | `test.mjs` | opens the pages in a real browser |
 | `serve.mjs` | shows a folder in the browser |
@@ -108,6 +113,7 @@ Commit both together. `npm run check` stops when the page is not the one that th
    | `years` | `[first, last]`, its orb in “by time” and the years the search knows. Every true story needs it |
    | `tags` | the filters in the list, from `release/tags.json`. Exactly one of `true-story`, `fiction` and `making-of`, for “by truth” |
    | `words` | at least three more words that people may search for |
+   | `start` | the button that begins it, if it waits for one: `#go` |
    | `ready` | what is true in the page when the story can be seen, for example `!document.querySelector('#w')`. Until then the visitor flies through the spell |
    | `focus`, `coverCredit`, `coverAlt` | about the picture, if needed: which part to keep, who made it, what it shows |
    | `shared`, `copy`, `eye` | if needed: files it borrows, and room for the eye that leads back |
@@ -118,13 +124,13 @@ Commit both together. `npm run check` stops when the page is not the one that th
 
    `npm run check` names every line that is missing, wrong or unknown, and says what it is for. It runs before every build and every release, here and on GitHub: a work that breaks the contract cannot go live. The ways to group are data too: `apps/portfolio/src/data/orbs.json`.
 3. A new tag or a new place must be added to its list first, so the same thing never gets two names.
-4. `npm run check:full`, then commit and push.
+4. `npm run check:full`, then commit, on a branch of its own. It comes into `main` by a merge: [the rules for branches](RULES.md#1-branches).
 
 It is now saved here, but it is not in the window yet.
 
 ## Release
 
-Pushing ordinary work runs the checks and never changes the live site. The site changes only when `release/site.json` does:
+Work that is merged into `main` and pushed runs the checks and never changes the live site. The site changes only when `release/site.json` does:
 
 ```
 npm run release -- <name>   # put a new work in the window
