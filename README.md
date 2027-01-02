@@ -106,7 +106,7 @@ The Cloudflare part is `wrangler.jsonc`: one Worker called `concepts` that only 
 - Map data in three of the Genoa walks: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL.
 - The photographs in the walk building kit are from Wikimedia Commons, under CC BY 4.0 and CC BY-SA 4.0. Authors and links: [credits.csv](apps/walk-kit/src/story/credits.csv).
 - The sounds and music in The Light Before were generated with ElevenLabs.
-- The pictures in The Voyagers and The Council were made with an image model on ElevenLabs. Their sound is made live, by code. Both use the typeface [Marcellus](shared/fonts/marcellus-LICENSE.txt), by Astigmatic, SIL Open Font License.
+- The pictures in The Voyagers and The Council were made with an image model on ElevenLabs. Their sound is made live, by code. Both, and the words in Genoa: the street of palaces, use the typeface [Marcellus](shared/fonts/marcellus-LICENSE.txt), by Astigmatic, SIL Open Font License.
 - Someone is still awake uses the typeface Grenze, by Omnibus-Type, SIL Open Font License.
 
 Everything else: all rights reserved. You are welcome to read the code and learn from it. Please ask before using the works.
