@@ -127,6 +127,11 @@
       "minLength": 3,
       "description": "What is true in the page when the story can be seen. Until then the visitor flies through the spell."
     },
+    "start": {
+      "type": "string",
+      "minLength": 2,
+      "description": "The button that begins the story, like “#go”, if it waits for one. The speed is measured after it is pressed."
+    },
     "shared": {
       "type": "array",
       "items": {

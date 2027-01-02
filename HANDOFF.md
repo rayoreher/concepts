@@ -4,14 +4,14 @@ For whoever goes on with this work. Read [README.md](README.md) first, then [app
 
 ## Where things are
 
-- **Live:** release 11 at https://library.rayoreher.com. The old address https://concepts.rayoreher.workers.dev shows the same.
-- **`main`** is ahead of the live site by the clean-up and the contract. Visitors see no difference. It goes out with the next release.
-- **`rules`** has 4 commits that `main` has not: RULES.md, STUDY.md, limits and tools to measure them. They are older than the book and need an update first. The owner has not decided yet if they go to `main`.
+- **Live:** release 12 at https://library.rayoreher.com. The old address https://concepts.rayoreher.workers.dev shows the same.
+- **`rules`** is replaced by [RULES.md](RULES.md) and can be deleted on GitHub.
 - **`lab`** holds helpers for filming and measuring. It never goes to `main`.
 - `book-loading`, `magic-book` and `clean-up` are fully inside `main` and can be deleted on GitHub.
 
 ## How we work
 
+- The rules are in [RULES.md](RULES.md). Read them first.
 - Nothing goes live before the owner has seen it and said yes, each time. Show it in the private preview first (`lab/preview.py`).
 - Data over code: what can be a line in a JSON file is not written in code.
 - Look: old, worn, dark fantasy with machines in it. Nothing clean, shiny, plain or perfect. No hard flashes; things come and go unevenly. No simple buttons in the book.
@@ -53,7 +53,7 @@ Only a real phone can show: memory with the big Genoa pages, if the browser's ad
 3. **A faster start of the book**: textures made by the build instead of on the phone. A Pixel 8 needs 4.1 s today.
 4. **Measure a cheap phone** with `?speed`. A Pixel 8 does 60 pictures a second on every level. Nobody knows yet if `light` is light enough. Also never tried on a real phone by us: tilting, the sounds.
 5. **Holes in the Sky** is saved but not live: check the rights of its whale sounds first.
-6. **The street of palaces** now lives here with its source, `apps/genoa-palaces/source` (its README says how to build and check it). Not released yet, and not tried on a phone.
+6. **The street of palaces** now lives here with its source, `apps/genoa-palaces/source` (its README says how to build and check it). Live since release 12, not tried on a phone.
 
 ## Good to know
 
