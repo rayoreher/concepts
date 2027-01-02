@@ -1,20 +1,14 @@
 {
-  "about": "The small eye at the start. tools/eye.mjs paints its pictures from these numbers: node tools/eye.mjs",
-  "words": "wakethebook",
+  "about": "The small eye at the start, and the runes of light around it. After a change: node tools/eye.mjs",
   "seed": 7,
-  "size": { "band": 178, "ring": 104, "glow": 250 },
-  "sharp": 2.1,
-  "quality": 0.5,
-  "band": {
-    "in": 0.7, "out": 0.97, "runes": 0.835, "rune": 2.95,
-    "gaps": [[0.857, 0.11], [2.0, 0.05], [2.57, 0.14], [4.28, 0.12], [5.43, 0.04]],
-    "slip": [0, 0.022, -0.012, 0.03, -0.02],
-    "jitter": { "turn": 9, "out": 0.014, "size": 0.15 }
-  },
-  "ember": { "width": 0.62, "spread": 2.6, "halo": 0.9, "cold": 0.68 },
-  "ring": { "in": 0.64, "out": 0.94, "bolts": [0.35, 1.2, 2.35, 3.05, 4.1, 5.3], "lost": [2, 4], "bite": [5.0, 0.34, 0.15] },
-  "glass": { "hit": [0.2, -0.24], "cracks": [0.3, 1.5, 2.3, 3.5, 4.1, 5.6], "long": [0.5, 0.95, 0.36, 0.8, 0.3, 0.42], "dirt": 0.75 },
-  "iris": { "pupil": [0.03, 0.02, 0.17], "blades": 8, "dead": [2.3, 0.55] },
-  "metal": { "iron": "#1d1816", "soot": "#0c0a09", "rust": "#57260f", "flake": "#874219", "bare": "#c48b50", "green": "#3b6b5c" },
-  "fire": { "deep": "#2a0d03", "ember": "#a8420d", "flame": "#f09a38", "hot": "#ffdf9f" }
+  "size": { "ring": 86, "glow": 250 },
+  "sharp": 2.6,
+  "quality": 0.6,
+  "runes": { "words": "wakethebook", "size": 3.5, "far": 72, "lean": 3, "out": 2.2, "gap": 1.2, "slip": 1.3, "beat": 3.4 },
+  "wear": { "rust": [0.52, 0.8], "green": [0.64, 0.8], "soot": [0.5, 0.95], "bare": 0.42, "rough": 0.3, "pits": 0.3, "burn": 0.4, "lid": 0.55 },
+  "ring": { "in": 0.7, "out": 0.95, "bolts": [0.35, 1.2, 2.35, 3.05, 4.1, 5.3], "lost": [], "bite": [5.0, 0.2, 0.03] },
+  "glass": { "hit": [0.3, -0.34], "cracks": [0.3, 1.5, 2.3, 4.1], "long": [0.3, 0.8, 0.26, 0.3], "dirt": 0.5 },
+  "iris": { "pupil": [0, 0, 0.19], "blades": 8, "dead": [2.3, 0.3] },
+  "metal": { "iron": "#4a2f1d", "soot": "#120d0a", "rust": "#7a3d1a", "flake": "#a65d2a", "bare": "#d69a5c", "green": "#4a7566" },
+  "fire": { "deep": "#3a1305", "ember": "#b9520f", "flame": "#ffa640", "hot": "#ffe6b0" }
 }
