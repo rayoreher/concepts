@@ -17,6 +17,10 @@ async function open(url, view, c = {}) {
     const files = await p.evaluate(root => { const later = new Set([...document.images].filter(i => i.loading === 'lazy').map(i => i.src)); return performance.getEntriesByType('resource').filter(r => r.startTime < window.__ready && r.name.startsWith(root) && !later.has(r.name)).map(r => decodeURIComponent(r.name.slice(root.length))) }, url)
     const list = json(`apps/${c.id}/first.json`), miss = files.filter(f => !list.includes(f) && !/^(index.html|favicon.ico)$/.test(f)), gone = list.filter(f => !existsSync(`build/${c.id}/${f}`)); if (process.env.SAY) console.log(c.id, files.length, 'asked before ready, not in the list:', miss.join(' ') || 'none')
     if (gone.length || miss.length > 1 + list.length * .25) bad.push(`first.json is old: ${[...gone, ...miss].slice(0, 6).join(', ')}. Run: node tools/first.mjs ${c.id}`) }
+  // every icon and picture that the head of the page names must be there
+  const named = await p.evaluate(() => [...document.head.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon],link[rel=manifest],meta[property="og:image"]')].map(e => e.getAttribute('href') ?? new URL(e.content).pathname.split('/').at(-1)))
+  if (whole || url === root) for (const f of named) if (whole || !f.startsWith('../')) { const a = new URL(f, p.url()); if (!existsSync((whole ? 'dist' : `build/${arg}`) + a.pathname)) bad.push('the head names a file that is not there: ' + f) }
+  if (named.length < 3) bad.push('the head has no icons or no picture')
   await p.waitForTimeout(800)
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) bad.push('wider than the screen by ' + wide)
   if (bad.length) fail(url + '\n' + bad.join('\n')); return p

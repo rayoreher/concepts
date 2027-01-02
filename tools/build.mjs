@@ -1,7 +1,8 @@
 // Builds one app into build/<id>: its own src, files it borrows (shared/ or another app), and the tags in the page's head.
 import { readdirSync, statSync, cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { all, json, released, site } from './concepts.mjs'
+import { all, json, released } from './concepts.mjs'
+import { head, manifest, sigilIcon } from './head.mjs'
 import { parts, strokes } from '../shared/engine/sign.js'
 import { gateCss, gateOpens } from '../shared/engine/gate.js'
 import { dawn } from './dawn.mjs'
@@ -11,12 +12,10 @@ const out = `build/${id}`; rmSync(out, { recursive: true, force: true }); mkdirS
 for (const f of c.shared ?? []) cpSync(`shared/${f}`, `${out}/${f}`)
 for (const [to, from] of Object.entries(c.copy ?? {})) { const [app, ...rest] = from.split('/'); mkdirSync(dirname(`${out}/${to}`), { recursive: true }); cpSync(`apps/${app}/src/${rest.join('/')}`, `${out}/${to}`) }
 if (existsSync(`apps/${id}/cover.jpg`)) cpSync(`apps/${id}/cover.jpg`, `${out}/cover.jpg`)
-const esc = s => s.replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x])
-const names = json('release/tags.json'), base = site().url, url = base && base + (id === 'portfolio' ? '' : id + '/')
-const meta = [['name', 'description', c.summary], ['name', 'keywords', (c.tags ?? []).map(t => names[t]).join(', ')], ['property', 'og:title', c.title], ['property', 'og:description', c.summary], ['property', 'og:type', 'website'], ['property', 'og:url', url],
-  ['property', 'og:image', url && url + (c.cover ?? 'cover.jpg')]].filter(m => m[2]).map(([k, n, v]) => `<meta ${k}="${n}" content="${esc(v)}">`).join('\n')
+const names = json('release/tags.json'), book = all().find(a => a.id === 'portfolio').title
 const page = `${out}/index.html`; let h = readFileSync(page, 'utf8'); if (!h.includes('</title>')) throw Error(page + ' has no title')
-h = h.replace(/<meta name="claude:search"[^>]*>\n?/, '').replace('</title>', '</title>\n' + meta)
+h = h.replace(/<meta name="claude:search"[^>]*>\n?/, '').replace(/<title>([^]*?)<\/title>/, (_, t) => `<title>${t.trim()}${id === 'portfolio' ? '' : ' · ' + book}</title>\n${head(c, names)}`)
+if (id === 'portfolio') writeFileSync(`${out}/site.webmanifest`, manifest()); else writeFileSync(`${out}/icon.svg`, sigilIcon(c))
 if (id === 'portfolio') {
   const list = released().map(c => Object.fromEntries(['id', 'title', 'place', 'where', 'years', 'summary', 'spell', 'length', 'tags', 'words', 'light', 'sigil', 'focus', 'coverCredit'].map(k => [k, c[k]])))
   const used = Object.fromEntries(Object.entries(names).filter(([t]) => list.some(c => c.tags.includes(t))))

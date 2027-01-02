@@ -1,7 +1,8 @@
 {
   "title": "Cybernomicon",
-  "summary": "A shop window for experiments in interactive storytelling: stories you walk through, zoom into or put together by hand.",
-  "cover": "covers/kolmanskop.jpg",
+  "summary": "An old book of new magic. Open it, speak the words, and step into stories you can walk through, zoom into or put together by hand.",
+  "coverAlt": "An old leather book called Cybernomicon, with a glowing brass eye in its cover, between burning candles",
+  "theme": "#04080b",
   "shared": [
     "three.min.js",
     "engine/values.js", "engine/sign.js", "engine/runes.js", "engine/gate.js", "engine/arrive.json",

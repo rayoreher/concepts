@@ -38,7 +38,7 @@ apps/portfolio/            the shop window, with the tags to filter by
 shared/                    files used by more than one app
 release/site.json          which works are live, and the release number
 release/tags.json          the tags that exist
-tools/                     build, checks, tests, release
+tools/                     build, checks, tests, release; head.mjs writes title, icons and share pictures into every page
 ```
 
 The room around the book is data: `apps/portfolio/src/data/room.json` says what stands where, how strong each light is, and how the crowd of stones grows. Code only knows how a thing looks (`book/things.js`) and which numbers it needs (`book/room.js`). To move a candle or add a web, change a line there. `npm run check` names every thing that hangs over the table, stands in the book or is not known.
