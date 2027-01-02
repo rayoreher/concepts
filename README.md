@@ -22,7 +22,7 @@ Saved here, but not in the window yet:
 | [Genoa: the harbour walk](apps/genoa-harbour) | What came between a city and its sea, from 1535 | walk through time, true story, history, painted, 3D, the sea |
 | [Genoa: the river under the road](apps/genoa-river) | The Bisagno, an open river that became a road | walk through time, true story, history, painted, 3D |
 
-The four Genoa works are kept as finished pages: each is one `index.html` with everything packed inside, not the files it was built from.
+The four Genoa works are kept as finished pages, not the files they were built from. Three are one `index.html` with everything packed inside. The street of palaces comes in parts, so that the walk can begin while the rest is still on its way.
 
 ## How it is arranged
 
