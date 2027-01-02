@@ -21,7 +21,7 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
   yield; const S0 = yield* stones(T, G, { paint, blots, grain, glow, U, mat, stone: S1, iron, around, A, room, deep }); S0.dusk(floor.material, U)
   room.mist.forEach(({ at, size, strong }, i) => { const m = new T.Mesh(new T.PlaneGeometry(...size), glow(L.MIST, { uHow: { value: strong }, uSeed: { value: i * 3.7 } })); m.material.depthTest = true; m.rotation.x = Math.PI / 2; m.position.set(...at); m.renderOrder = 1; G.add(m) })
   // what depends on the shape of the screen: altar, lines, candles, cables
-  const near = new T.Group(); G.add(near); let cables = [], flames = []; const runs = { uWarm: { value: 1 } }, stuff = things(T, { A, mat, glow, stuff: room.stuff, warm: runs.uWarm })
+  const near = new T.Group(); G.add(near); let cables = [], flames = []; const runs = { uWarm: { value: 1 } }, stuff = things(T, { A, mat, glow, stuff: room.stuff, warm: runs.uWarm, floor: room.floor.high, dark: room.air.fog })
   // the table is painted like a box that was unfolded: the top in the middle, the four sides around it. So a line that leaves the top goes on down the side
   const THICK = 1.1, HIGH = .55, smooth = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u) }
   // after all that time: cracks, green copper, and dust everywhere but where the book has lain
@@ -54,7 +54,7 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
     // the light in the lines lies on the same broken stone, a hair above it
     const skin = shape.clone(), p = skin.attributes.position, n = skin.attributes.normal; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + n.getX(i) * .006, p.getY(i) + n.getY(i) * .006, p.getZ(i) + n.getZ(i) * .006)
     const run = new T.Mesh(skin, glow(L.TRACE, { uMap: { value: paint(px, ph, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; traces(g, paths, 3.2) }, false) }, uRest: { value: .16 } })); run.material.depthTest = true; run.position.z = -.89; near.add(run); yield
-    ;({ flames, cables } = yield* stuff.put(near, t.things, H)); A.litter(near, W, D, t.clear, H / 2 + .12, -.34, rubble, (x, y) => Math.abs(x) < W / 2 - .1 && Math.abs(y) < D / 2 - .1 && [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]].every(([a, b]) => gone(x + a, y + b, HIGH, W, D, feet) < .012)); yield; A.settle(near)
+    ;({ flames, cables } = yield* stuff.put(near, t.things, H, t.size)); A.litter(near, W, D, t.clear, H / 2 + .12, -.34, rubble, (x, y) => Math.abs(x) < W / 2 - .1 && Math.abs(y) < D / 2 - .1 && [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]].every(([a, b]) => gone(x + a, y + b, HIGH, W, D, feet) < .012)); yield; A.settle(near)
   }
   const rubble = A.old(stuff.near(mat({ map: S1, roughness: .95 })), { film: .5 }); yield* stuff.put(G, room.things, 0); G.add(A.motes); A.settle(G); yield
   const q = new T.Vector3()
@@ -62,5 +62,5 @@ export function* world(T, S, { paint, blots, grain, glow, U, mat, iron, around, 
     runs.uWarm.value = (1 - s.dim * .75) * (1 - s.charge * .5); S0.draw(s); G.children.forEach(c => { if (c !== near && c !== floor) c.visible = s.front < .97 })
     stuff.fire(flames, s.time, (1 - s.dim * .6) * (1 - s.charge * .9))
     // a cable stays in the spine or in the edge of the book. It never moves along with the cover: the cover comes down on it
-    for (const c of cables) { const left = !tall && c.x < -1, x = left ? -.13 : c.x, low = -.34 + c.u.uThick.value; book.localToWorld(c.u.uA.value.set(x, c.y, -.2)); book.localToWorld(q.set(left ? -.8 : x * 1.35 + (x ? 0 : c.u.uD.value.x * .1), c.y * (left ? 1.15 : 1.4), -.5)); c.u.uB.value.copy(q); c.u.uB.value.z = Math.max(q.z, left ? low : -.2); c.over ??= c.u.uC.value.z; if (left) c.u.uC.value.z = c.over + (low - c.over) * Math.min(1, s.front * 2) } } }
+    for (const c of cables) { const P = c.u.uP.value, left = !tall && c.x < -1, x = left ? -.13 : c.x, low = -.34 + c.u.uThick.value; book.localToWorld(P[0].set(x, c.y, -.2)); book.localToWorld(P[1].set(left ? -.8 : x + Math.sign(x) * .35 + (x ? 0 : c.dx * .35), c.y + c.dy * .35, -.3)); P[1].z = Math.max(P[1].z, low); c.u.uLong.value = P[0].distanceTo(P[2]) + 6.5 } } }
 }

@@ -72,15 +72,15 @@ export const TRACE = {
   fragment: `uniform sampler2D uMap;uniform vec3 uLight;uniform float uTime,uCharge,uRead,uRest;varying vec2 vUv;
 void main(){vec4 t=texture2D(uMap,vUv);float go=uRead*.6+uCharge*1.4,p=fract(t.g*2.2+uTime*(.16+uCharge*.9));float wave=pow(p,9.)+.18*pow(p,2.);float a=t.r*(uRest+go*(.06+wave*1.9));gl_FragColor=vec4(uLight*a,0.);}`
 }
-/** A cable from the book into the dark: a curve between four points, with light running to the book. */
+/** A cable from the book into the dark: a curve through seven points, with light running to the book. Its far end is lost in the dark (uDark). */
 export const CABLE = {
-  vertex: `uniform vec3 uA,uB,uC,uD;uniform float uThick;varying float vT,vS,vFar;varying vec3 vN;
-vec3 at(float t){float u=1.-t;return u*u*u*uA+3.*u*u*t*uB+3.*u*t*t*uC+t*t*t*uD;}
-void main(){float t=position.y;vec3 p=at(t),d=normalize(at(t+.01)-at(t-.01)),s=normalize(cross(d,vec3(.13,.21,1.))),n=cross(s,d);vN=s*cos(position.x)+n*sin(position.x);vT=t*length(uD-uA);vS=position.x;p+=vN*uThick*(1.+.18*step(t,.035));vec4 m=viewMatrix*vec4(p,1.);vFar=-m.z;gl_Position=projectionMatrix*m;}`,
-  fragment: NOISE + `uniform vec3 uLight;uniform float uTime,uCharge,uRead,uSeed,uWarm;varying float vT,vS,vFar;varying vec3 vN;
+  vertex: `uniform vec3 uP[7];uniform float uThick,uLong;varying float vT,vS,vFar,vEnd;varying vec3 vN;
+vec3 at(float t){float q=clamp(t,0.,1.)*6.,f;int i=int(min(floor(q),5.));f=q-float(i);vec3 a=uP[i],b=uP[i+1],m=i>0?(b-uP[i-1])*.5:b-a,n=i<5?(uP[i+2]-a)*.5:b-a;float g=f*f,h=g*f;return (2.*h-3.*g+1.)*a+(h-2.*g+f)*m+(3.*g-2.*h)*b+(h-g)*n;}
+void main(){float t=position.y;vec3 p=at(t),d=normalize(at(t+.01)-at(t-.01)),s=normalize(cross(d,vec3(.13,.21,1.))),n=cross(s,d);vN=s*cos(position.x)+n*sin(position.x);vT=t*uLong;vEnd=t;vS=position.x;p+=vN*uThick*(1.+.18*step(t,.035));vec4 m=viewMatrix*vec4(p,1.);vFar=-m.z;gl_Position=projectionMatrix*m;}`,
+  fragment: NOISE + `uniform vec3 uLight;uniform vec3 uDark;uniform float uTime,uCharge,uRead,uSeed,uWarm;varying float vT,vS,vFar,vEnd;varying vec3 vN;
 void main(){vec3 n=normalize(vN);float weave=.62+.38*sin(vT*64.+vS*3.)*sin(vT*64.-vS*3.);float cuff=step(vT,.13)+step(.985,sin(vT*2.1+uSeed*9.));vec3 base=mix(vec3(.03,.034,.038)*weave,vec3(.2,.13,.055),clamp(cuff,0.,1.));
 vec3 c=base*(.22+vec3(1.,.72,.45)*uWarm*max(0.,dot(n,normalize(vec3(-.5,-.4,.8))))*2.6+vec3(.35,.6,.75)*pow(max(0.,dot(n,normalize(vec3(.2,.9,.4)))),2.)*1.3);
-float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,cos(vS-1.2));c+=uLight*vein*(pow(p,14.)*(.5+uRead+uCharge*3.)+.03);float di=ns(vec2(vT*2.3+uSeed*50.,cos(vS)*.9))*.65+ns(vec2(vT*7.,sin(vS)*2.+uSeed*9.))*.35,wv=.55+.6*weave;c=mix(c,vec3(.06,.044,.03)*wv,smoothstep(.25,.75,di)*.8);c=mix(c,vec3(.15,.135,.11)*(.35+uWarm*.65)*wv,smoothstep(.1,1.,vN.z)*(.25+.5*smoothstep(.3,.7,di)));c=mix(c,vec3(.006,.012,.016),1.-exp(-pow(vFar*.05,2.)));gl_FragColor=vec4(c,1.);}`
+float p=fract(vT*.33+uTime*(.12+uCharge*.8)+uSeed);float vein=smoothstep(.75,1.,cos(vS-1.2));c+=uLight*vein*(pow(p,14.)*(.5+uRead+uCharge*3.)+.03);float di=ns(vec2(vT*2.3+uSeed*50.,cos(vS)*.9))*.65+ns(vec2(vT*7.,sin(vS)*2.+uSeed*9.))*.35,wv=.55+.6*weave;c=mix(c,vec3(.06,.044,.03)*wv,smoothstep(.25,.75,di)*.8);c=mix(c,vec3(.15,.135,.11)*(.35+uWarm*.65)*wv,smoothstep(.1,1.,vN.z)*(.25+.5*smoothstep(.3,.7,di)));c=mix(c,vec3(.006,.012,.016),1.-exp(-pow(vFar*.05,2.)));float e=smoothstep(.66,.94,vEnd+(di-.5)*.12);if(e>.995)discard;gl_FragColor=vec4(mix(c,uDark,e),1.-e);}`
 }
 /** The eye in the cover. It looks at you. */
 export const EYE = {
