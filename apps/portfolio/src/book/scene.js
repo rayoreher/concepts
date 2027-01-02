@@ -47,7 +47,7 @@ export function scene(canvas, works, aged, room, rise) {
   const A = age(T, aged, { paint, blots, mat, glow, U }); let place = null, built = ''
   let calm = false, skin0, low = false, TOP = 52, FOOT = 100, arcs, margins = [], tall, H, sealAt, sealR, bookG = new T.Group(), hinge, leaf, cur, other, sparks, light = null, now = null, atlas, sheetTex, cellU; S.add(bookG)
   // the eye is there first. What is on layer 1 can be drawn while the rest is still missing
-  const eyeM = machine(T, { glow, mat, around, A, ...old }); hinge = new T.Group(); hinge.add(eyeM.G); bookG.add(hinge, spell); A.settle(bookG); S.traverse(q => q.layers.enable(1))
+  const eyeM = machine(T, { glow, mat, around, A, hurt: aged.hurt, ...old }); hinge = new T.Group(); hinge.add(eyeM.G); bookG.add(hinge, spell); A.settle(bookG); S.traverse(q => q.layers.enable(1))
   
   const sheetGeo = (dir, z = 0) => { const g = new T.PlaneGeometry(1.96, H - .1, 28, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) + .98; p.setX(i, x * dir); p.setZ(i, dent(x) + z) } if (dir < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]] } g.computeVertexNormals(); return g }
   const add = (to, g, m, x = 0, y = 0, z = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; to.add(q); return q }

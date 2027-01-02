@@ -1,6 +1,7 @@
 // Signs as data: a line of text that says how to draw a rune or the sigil of a story.
 // "o x,y,r" is a ring, ". x,y" a dot, "c" a curve through three points, and points alone are straight lines. Parts are divided by "; ".
-const parts = text => text.split('; ').map(part => { const kind = 'oc.'.includes(part[0]) && part[1] === ' ' ? part[0] : ''; return [kind, part.slice(kind ? 2 : 0).split(' ').map(q => q.split(',').map(Number))] })
+/** A sign as a list: [kind, points]. */
+export const parts = text => text.split('; ').map(part => { const kind = 'oc.'.includes(part[0]) && part[1] === ' ' ? part[0] : ''; return [kind, part.slice(kind ? 2 : 0).split(' ').map(q => q.split(',').map(Number))] })
 /** Draws a sign: x,y is its top left, s the size of one field. */
 export function drawSign(g, text, x, y, s) {
   for (const [kind, p] of parts(text)) {

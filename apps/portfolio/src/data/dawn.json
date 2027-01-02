@@ -1,6 +1,6 @@
 {
-  "about": "The first moment: runes of light with a bad signal, around the place where the eye will be. All sizes are in eyes (1 = half the width of the eye with its iron). How the eye sleeps, how the runes come apart and how the world comes out of the eye is under rise in book.json",
+  "about": "The first moment: runes of light with a bad signal, around the place where the eye will be. runes.wide is half the width of a stroke, runes.eaten how much time has taken from it (0 to 1). All sizes are in eyes (1 = half the width of the eye with its iron). How the eye sleeps, how the runes come apart and how the world comes out of the eye is under rise in book.json",
   "seed": 7,
   "glow": 6.2,
-  "runes": { "words": "wakethebook", "size": 0.072, "far": 1.56, "lean": 3, "out": 0.05, "gap": 1.2, "slip": 0.03, "beat": 3.4 }
+  "runes": { "words": "wakethebook", "size": 0.072, "far": 1.56, "wide": 0.29, "eaten": 0.6, "lean": 3, "out": 0.05, "gap": 1.2, "slip": 0.03, "beat": 3.4 }
 }

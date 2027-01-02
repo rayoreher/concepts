@@ -3,6 +3,7 @@
 import { seeded } from '../engine/values.js'
 import { worn } from './old.js'
 import * as L from './light.js'
+import { EYE_AT } from './machine.js'
 
 /** Four kinds of smooth spots in one small picture that can be repeated without a seam. */
 function grit(T) {
@@ -14,17 +15,20 @@ function grit(T) {
   }
   const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t
 }
-const RUST = { iron: ['#150c08', '#5c2f16'], brass: ['#1d150c', '#3a5148'], copper: ['#1a110c', '#43625a'] }
+// what each metal turns into: deep, common and fresh rust, and the metal itself where it is rubbed
+const RUST = { iron: ['#120a07', '#3f1e0f', '#8a4519', '#8f8a80'], brass: ['#150e08', '#3b2a14', '#567c6c', '#b98f4c'], copper: ['#140b07', '#3c1d11', '#4e7f6f', '#ad6840'] }
+// the gaps between the rings of the eye (machine.js): how far out, how wide
+const NOOKS = [[.449, .014], [.504, .02], [.612, .016], [.655, .012], [.395, .012]]
 
 export function age(T, A, { paint, blots, mat, glow, U }) {
   const spots = { value: grit(T) }, rnd = seeded(97), col = c => new T.Color(c)
   /** Makes a material old. kind: what its rust looks like, or nothing; rust, dust, film (dust and dirt on every side): 0 to 1. */
   const old = (m, { kind, rust = A.rust, dust = A.dust, film = .4 } = {}) => {
-    const before = m.onBeforeCompile, had = m.userData.old = (m.userData.more ?? (m.userData.dusk ? 'dusk' : 'dry')) + (kind ? 'metal' : ''), [a, b] = RUST[kind] ?? RUST.iron
+    const before = m.onBeforeCompile, had = m.userData.old = (m.userData.more ?? (m.userData.dusk ? 'dusk' : 'dry')) + (kind ? 'metal' : ''), [a, b, c, d] = RUST[kind] ?? RUST.iron
     m.onBeforeCompile = (s, r) => {
-      before.call(m, s, r); Object.assign(s.uniforms, { uGrit: spots, uRustA: { value: col(a) }, uRustB: { value: col(b) }, uOld: { value: new T.Vector3(kind ? rust : 0, dust, film) } })
+      before.call(m, s, r); Object.assign(s.uniforms, { uGrit: spots, uRustA: { value: col(a) }, uRustB: { value: col(b) }, uRustC: { value: col(c) }, uBare: { value: col(d) }, uMid: { value: new T.Vector3(...EYE_AT) }, uNook: { value: NOOKS.map(n => new T.Vector2(...n)) }, uOld: { value: new T.Vector3(kind ? rust : 0, dust, film) } })
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 own;varying vec3 vOwn;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvOwn=(instanceMatrix*vec4(position,1.)).xyz;\n#else\nvOwn=own;\n#endif')
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit;uniform vec3 uRustA,uRustB,uOld;varying vec3 vOwn;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + L.OLD)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uGrit;uniform vec3 uRustA,uRustB,uRustC,uBare,uMid,uOld;uniform vec2 uNook[5];varying vec3 vOwn;' + (kind ? '\n#define OLD_METAL' : '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + L.OLD)
     }
     m.customProgramCacheKey = () => had; return m
   }

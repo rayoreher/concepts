@@ -6,7 +6,7 @@ function strokes(D) {
   const wheel = document.querySelector('#dawn .wheel'); if (!wheel) return []; wheel.style.animationPlayState = 'paused'
   const dawn = document.getElementById('dawn'), c = wheel.getBoundingClientRect(), em = parseFloat(getComputedStyle(dawn).fontSize), turn = new DOMMatrix(getComputedStyle(wheel).transform)
   return [...wheel.children].map(b => { const m = turn.multiply(new DOMMatrix(getComputedStyle(b).transform)), k = parseFloat(getComputedStyle(b.querySelector('svg')).width) / 6 || em * .07, out = []
-    for (const p of b.querySelectorAll('g path')) { const l = p.getTotalLength(), n = Math.max(3, Math.round(l * D.fine)); for (let i = 0; i < n; i++) { const q = p.getPointAtLength(l * (i + Math.random()) / n), w = m.transformPoint(new DOMPoint((q.x - 2) * k, (q.y - 3) * k)); out.push([c.left + w.x, c.top + w.y, (q.y + 1) / 8]) } } return { b, out } })
+    for (const p of b.querySelectorAll('g .hot')) { const l = p.getTotalLength(), n = Math.max(3, Math.round(l * D.fine)); for (let i = 0; i < n; i++) { const q = p.getPointAtLength(l * (i + Math.random()) / n), w = m.transformPoint(new DOMPoint((q.x - 2) * k, (q.y - 3) * k)); out.push([c.left + w.x, c.top + w.y, (q.y + 1) / 8]) } } return { b, out } })
 }
 export function wisps(T, D, { U, glow, to }) {
   let all = null, t = 0
