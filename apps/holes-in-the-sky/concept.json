@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Holes in the Sky",
   "place": "Point Barrow, Alaska, 1988",
   "where": "Alaska",

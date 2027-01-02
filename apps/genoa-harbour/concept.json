@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Genoa: the harbour walk",
   "place": "The old port of Genoa, 1535 to today",
   "where": "Genoa",

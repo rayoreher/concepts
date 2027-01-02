@@ -1,7 +1,7 @@
 // What the orbs look like: the glass that breaks, the sigils that crack, the words below. It is given places and numbers, and decides nothing.
 // One unit is half the height of the screen; the middle of the screen is 0,0.
 import { seeded, between } from '../engine/values.js'
-import { drawSign } from '../engine/sign.js'
+import { drawSign } from '../spell/sign.js'
 import { drawRune, runeOf, ownSigil } from './runes.js'
 import { type } from './type.js'
 import * as L from './light.js'
@@ -41,8 +41,8 @@ float al=body*(.72+.28*max(uCrack,uGo));float s=uShow;gl_FragColor=vec4(c*s,al*s
 }
 const DARK = { vertex: `void main(){gl_Position=vec4(position.xy*2.,0.,1.);}`, fragment: `uniform float uShow;void main(){gl_FragColor=vec4(0.,0.,0.,uShow);}` }
 
-export function glass(T, works, { U, glow, sheetOf, cover, around, FONT }) {
-  const S = new T.Scene(), C = new T.PerspectiveCamera(2 * Math.atan(1 / FAR) * 180 / Math.PI, 1, .1, 30), N = (k, v) => ({ [k]: { value: v } }); C.position.z = FAR
+export function glass(T, works, { glow, sheetOf, cover, around, FONT }) {
+  const S = new T.Scene(), C = new T.PerspectiveCamera(2 * Math.atan(1 / FAR) * 180 / Math.PI, 1, .1, 30); C.position.z = FAR
   const own = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }])), put = (to, g, m) => { const q = new T.Mesh(g, m); q.frustumCulled = false; to.add(q); return q }
   const dark = put(S, new T.PlaneGeometry(1, 1), glow(DARK, own({ uShow: 0 }))); dark.renderOrder = -99
   // one ball in pieces, for all the orbs
@@ -72,7 +72,7 @@ export function glass(T, works, { U, glow, sheetOf, cover, around, FONT }) {
     for (const { text, size, tone, gap = 0 } of lines) { if (!text) continue; const rows = ['']; for (const word of text.split(' ')) { const t = (rows.at(-1) + ' ' + word).trim(); if (wide(t) * size > W && rows.at(-1)) rows.push(word); else rows[rows.length - 1] = t }
       y -= gap; for (const l of rows) { y -= size * (size > .07 ? 1.15 : 1.42); const x0 = -wide(l) * size / 2; for (let i = 0; i < l.length; i++) if (l[i] !== ' ') out.push({ ch: l[i], x: x0 + (wide(l.slice(0, i + 1)) - wide(l[i]) / 2) * size, y, size, tone, thin: between(.5, 1, wide(l[i]) / .56) }) } }
     return [out, -y] }
-  const lettering = (out, tint) => { const m = put(S, type(T, sheet.atlas, out), glow(L.LETTERS, { uSheet: { value: sheet.tex }, uCell: { value: sheet.cell }, uGrid: { value: new T.Vector2(...sheet.atlas.grid) }, ...own({ uRead: 0, uShow: 0, uCharge: 0, uLight: tint }) })); m.renderOrder = 900; return m }
+  const lettering = (out, tint) => { const m = put(S, type(T, sheet.atlas, out), glow(L.LETTERS, { uSheet: { value: sheet.tex }, uCell: { value: sheet.cell }, uGrid: { value: new T.Vector2(...sheet.atlas.grid) }, ...own({ uRead: 0, uShow: 0, uCharge: 0, uHinge: 0, uLight: tint }) })); m.renderOrder = 900; return m }
   const away = m => { S.remove(m); m.geometry.dispose(); m.material.dispose() }
   return {
     /** begin makes the signs, wake also fetches the pictures behind them. */
@@ -86,7 +86,7 @@ export function glass(T, works, { U, glow, sheetOf, cover, around, FONT }) {
     /** v: aspect, time, dark, seals [{x,y,z,r,show,near,crack,kick,go}], orbs [[key, {x,y,z,r,show,hot,brk,read,spin}]], words { x, y, read, show } */
     render(R, target, v) {
       if (!seals) return; C.aspect = v.aspect; C.updateProjectionMatrix(); dark.material.uniforms.uShow.value = v.dark; const u = (m, o) => { for (const k in o) m.material.uniforms[k].value = o[k] }, used = new Set()
-      v.seals.forEach((s, i) => { const m = seals[i]; m.visible = s.show > .004 && s.r > .002; if (!m.visible) return; m.position.set(s.x, s.y, s.z); m.scale.setScalar(s.r * 1.3); m.rotation.z = Math.sin(v.time * .7 + i * 2) * .03; m.renderOrder = 400 + s.z * 90 + (s.near > .5 ? 200 : 0) + (s.go > 0 ? 600 : 0); u(m, { uShow: s.show, uNear: s.near, uCrack: s.crack, uKick: s.kick, uGo: s.go }) })
+      v.seals.forEach((s, i) => { const m = seals[i]; m.visible = s.show > .004 && s.r > .002; if (!m.visible) return; m.position.set(s.x, s.y, s.z); m.scale.setScalar(s.r * 1.3); m.rotation.z = Math.sin(v.time * .7 + i * 2) * .03 - (s.turn ?? 0); m.renderOrder = 400 + s.z * 90 + (s.near > .5 ? 200 : 0) + (s.go > 0 ? 600 : 0); u(m, { uShow: s.show, uNear: s.near, uCrack: s.crack, uKick: s.kick, uGo: s.go }) })
       for (const [key, o] of v.orbs) { const q = orbs.get(key); used.add(key); const on = q.group.visible = o.show > .004 && o.brk < .999; q.label.visible = o.show * o.read > .01 && o.brk < .5; if (q.label.visible) { q.label.position.set(o.x, o.y - o.r * 1.24, o.z); u(q.label, { uRead: o.read, uShow: o.show * (1 - o.brk * 2) }) } if (!on) continue
         q.group.position.set(o.x, o.y, o.z); q.group.scale.setScalar(o.r); q.skin.rotation.set(.2, o.spin, .1); q.skin.renderOrder = 410 + o.z * 90; u(q.skin, { uShow: o.show, uHot: o.hot, uBreak: o.brk }); q.rings.forEach((m, i) => { m.rotation.set(1.1 + .25 * Math.sin(v.time * .3 + i * 2), 0, i * 1.05 + .4 + o.spin * [.16, -.24, .2][i], 'ZXY'); m.scale.setScalar(1 + o.brk * (1.5 + i)); m.material.opacity = o.show * Math.max(0, 1 - o.brk * 1.6); m.renderOrder = 411 + o.z * 90 }) }
       for (const [key, q] of orbs) if (!used.has(key)) q.group.visible = q.label.visible = false

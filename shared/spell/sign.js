@@ -1,6 +1,15 @@
 // Signs as data: a line of text that says how to draw a rune or the sigil of a story.
 // "o x,y,r" is a ring, ". x,y" a dot, "c" a curve through three points, and points alone are straight lines. Parts are divided by "; ".
-const parts = text => text.split('; ').map(part => { const kind = 'oc.'.includes(part[0]) && part[1] === ' ' ? part[0] : ''; return [kind, part.slice(kind ? 2 : 0).split(' ').map(q => q.split(',').map(Number))] })
+/** A sign as a list: [kind, points]. */
+export const parts = text => text.split('; ').map(part => { const kind = 'oc.'.includes(part[0]) && part[1] === ' ' ? part[0] : ''; return [kind, part.slice(kind ? 2 : 0).split(' ').map(q => q.split(',').map(Number))] })
+/** The strokes of a sign as rows of points, `step` apart: for a pen that is worn, or a hand that shakes. */
+export const strokes = (text, step) => parts(text).map(([kind, p]) => {
+  const row = (long, at) => { const n = Math.max(2, Math.round(long / step)); return Array.from({ length: n + 1 }, (_, i) => at(i / n)) }
+  if (kind === '.') return p
+  if (kind === 'o') return row(p[0][2] * 6.28, t => [p[0][0] + Math.cos(t * 6.28) * p[0][2], p[0][1] + Math.sin(t * 6.28) * p[0][2]])
+  if (kind === 'c') { const [a, b, c] = p, m = [0, 1].map(i => 2 * b[i] - (a[i] + c[i]) / 2); return row(Math.hypot(c[0] - a[0], c[1] - a[1]) * 1.3, t => [0, 1].map(i => (1 - t) ** 2 * a[i] + 2 * (1 - t) * t * m[i] + t * t * c[i])) }
+  return p.slice(1).flatMap((b, i) => row(Math.hypot(b[0] - p[i][0], b[1] - p[i][1]), t => [0, 1].map(k => p[i][k] + (b[k] - p[i][k]) * t)))
+})
 /** Draws a sign: x,y is its top left, s the size of one field. */
 export function drawSign(g, text, x, y, s) {
   for (const [kind, p] of parts(text)) {

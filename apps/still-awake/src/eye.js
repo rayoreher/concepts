@@ -62,7 +62,7 @@ const want=()=>{const all=PICS.map((_,i)=>[far(i),i]).sort((a,b)=>a[0]-b[0]),nee
  for(const i of need){if(loading>=(phone?2:3))break;if(!pics.has(i)&&performance.now()-(missed.get(i)??-9e9)>4000)fetchPic(i)}
  if(pics.size>KEEP+2)for(const [,i] of all.reverse())if(pics.size>KEEP+2&&pics.get(i)?.t&&!need.includes(i))drop(i)};
 // ---- the eye
-const TOP=.09;let depth=TOP,goal=depth,dir=1,clock=0,lastT=0,W=1,H=1,dpr=1,asp=[1,1],drift=false,touched=0,lap=0,lit=1,answered=-9,signal=0,dimmed=1,surge=0;
+const TOP=.09;let depth=TOP,goal=depth,dir=1,clock=0,lastT=0,W=1,H=1,dpr=1,asp=[1,1],drift=false,lit=1,answered=-9,signal=0,dimmed=1,surge=0;
 const mouse={x:0,y:0,tx:0,ty:0,lx:.3,ly:-.2,on:0,ton:0};
 const here=(d=depth)=>{const m=mod(d+.45,ALL)-.45;let s=0;for(let i=0;i<starts.length;i++)if(m>=starts[i]-.45)s=i;return{s,z:m-starts[s]}};
 const lapOf=d=>Math.floor((d+.45)/ALL);
@@ -76,7 +76,7 @@ let shown=false;
 const draw=()=>{const {s,z}=here(),n=PLACES.length,f=(s+1)%n,b=(s-1+n)%n,N=PLACES[s].go;
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(.07,.04,.028,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  gl.useProgram(PA.P);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);const U=PA.U,st=calm.matches?0:1;gl.uniform2fv(U.asp,asp);gl.uniform1f(U.now,clock%4000);gl.uniform1f(U.still,st);gl.uniform2f(U.mouse,mouse.x*.016*st,mouse.y*.016*st);gl.uniform3f(U.lamp,mouse.lx,mouse.ly,mouse.on);
- const L=lapOf(depth),dimOf=(q,zz)=>q===0?dimmed:1;
+ const L=lapOf(depth),dimOf=q=>q===0?dimmed:1;
  // what lies within
  const inn=best(f,0)>=0?1:0;const op=(zz,q)=>{const r=2**(zz-PLACES[q].go);return ss(.07,.34,r)};
  let open=op(z,s)*inn*(s===0?dimmed:1);
@@ -102,7 +102,7 @@ const signals=dt=>{const {s,z}=here(),L=lapOf(depth),second=L>0&&L%2===1;
  surge=s===1?Math.max(0,Math.sin(clock*.5))**6:0};
 let hold=0;
 // ---- words
-const words=$('words'),els=[FIRST,SECOND].map((S,l)=>S.map(a=>{const e=document.createElement(a[6]==='h1'?'h1':'p');e.className='line '+(a[6]==='small'?'small':'');e.style.margin=0;e.textContent=a[5];if(a[3]>50)e.style.right=`max(${100-a[3]-40}vw,22px)`;else e.style.left=`max(${a[3]}vw,22px)`;if(typeof a[4]==='string')e.style.bottom=`max(${a[4].slice(1)}vh,86px)`;else e.style.top=a[4]+'vh';words.append(e);return{a,e,v:0,on:false}}));let spoken='';
+const words=$('words'),els=[FIRST,SECOND].map(S=>S.map(a=>{const e=document.createElement(a[6]==='h1'?'h1':'p');e.className='line '+(a[6]==='small'?'small':'');e.style.margin=0;e.textContent=a[5];if(a[3]>50)e.style.right=`max(${100-a[3]-40}vw,22px)`;else e.style.left=`max(${a[3]}vw,22px)`;if(typeof a[4]==='string')e.style.bottom=`max(${a[4].slice(1)}vh,86px)`;else e.style.top=a[4]+'vh';words.append(e);return{a,e,v:0,on:false}}));let spoken='';
 const speak=()=>{const L=Math.max(0,lapOf(depth))%2,now=here();for(const [l,S] of els.entries())for(const w of S){const [s,a,b,,,t,,cond]=w.a;let z=now.s===s?now.z:NaN;if(l!==L&&!(l===1&&L===0&&false))z=NaN;if(cond&&(cond==='lit')!==(litT>=0))z=NaN;if(s===0&&l===0&&a<0&&lapOf(depth)>0)z=NaN;
   const v=z>=a&&z<=b?ss(a,a+.28,z)*(1-ss(b-.28,b,z)):0,first=a<=-.9&&now.s===0&&now.z<=a+.6;const g=first&&L===0&&lapOf(depth)<=0?1-ss(b-.28,b,now.z):v;w.v+=(g-w.v)*.14;const o=w.v<.004?0:w.v;if(o||w.on){w.e.style.opacity=o.toFixed(3);w.e.style.transform=`scale(${(1+.07*((z||0)-(a+b)/2)/(b-a)).toFixed(4)})`;w.on=o>0}
   if(g>.6&&spoken!==t){spoken=t;$('say').textContent=t}}};
@@ -114,14 +114,14 @@ addEventListener('wheel',e=>{e.preventDefault();const u=e.deltaMode===1?18:e.del
 const pt=new Map();let pinch=0;const at=e=>{const M=Math.max(innerWidth,innerHeight)/2;return[(e.clientX-innerWidth/2)/M,(innerHeight/2-e.clientY)/M]};
 const light=e=>{const [x,y]=at(e);mouse.tx=x;mouse.ty=y;if(!mouse.ton){mouse.lx=x;mouse.ly=y}mouse.ton=1;wake()};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture?.(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);light(e);start();if(pt.size===2){const [a,b]=[...pt.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
-cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(pt.size<2)light(e);if(!o)return;const y=e.clientY;const q=[...pt.values()];if(pt.size===1){const d=o[1]-y;if(Math.abs(d)>0){go(d/innerHeight*(e.pointerType==='mouse'?1.6:2.5));setDrift(false)}}pt.set(e.pointerId,[e.clientX,y]);if(pt.size===2){const [a,b]=[...pt.values()],r=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0&&r>0)go(Math.log2(r/pinch));pinch=r;setDrift(false)}});
+cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(pt.size<2)light(e);if(!o)return;const y=e.clientY;if(pt.size===1){const d=o[1]-y;if(Math.abs(d)>0){go(d/innerHeight*(e.pointerType==='mouse'?1.6:2.5));setDrift(false)}}pt.set(e.pointerId,[e.clientX,y]);if(pt.size===2){const [a,b]=[...pt.values()],r=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch>0&&r>0)go(Math.log2(r/pinch));pinch=r;setDrift(false)}});
 for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{pt.delete(e.pointerId);pinch=0});
 document.addEventListener('pointerleave',()=>mouse.ton=0);
 addEventListener('keydown',e=>{if(e.target.closest?.('button')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowDown:.35,ArrowRight:.35,PageDown:1,ArrowUp:-.35,ArrowLeft:-.35,PageUp:-1,'+':.5,'=':.5,'-':-.5}[e.key];if(k){e.preventDefault();go(k);setDrift(false)}else if(e.key===' '){e.preventDefault();setDrift(!drift)}else if(e.key==='Enter'){mouse.tx=mouse.ty=0;mouse.ton=1;wake()}else if(e.key==='Home'){e.preventDefault();leap(0)}});
 const setDrift=v=>{if(v===drift)return;drift=v;$('drift').setAttribute('aria-pressed',v)};
 $('drift').onclick=()=>{setDrift(!drift);wake()};
 const leap=s=>{const L=Math.max(0,lapOf(depth))*ALL,d=L+starts[s]+(s?.25:TOP);body.classList.remove('on');setTimeout(()=>{depth=goal=d;dir=1;sigT=-1;setTimeout(()=>body.classList.add('on'),350)},900);wake()};
-$('thread').innerHTML=PLACES.map((p,i)=>`<button aria-label="${p.name}" title="${p.name}"></button>`).join('');const knots=[...$('thread').children];knots.forEach((b,i)=>b.onclick=()=>leap(i));let knot=-1;$('veil').style.transition='opacity .85s ease';
+$('thread').innerHTML=PLACES.map(p=>`<button aria-label="${p.name}" title="${p.name}"></button>`).join('');const knots=[...$('thread').children];knots.forEach((b,i)=>b.onclick=()=>leap(i));let knot=-1;$('veil').style.transition='opacity .85s ease';
 // ---- sound: wind, a low chord, embers, and near the end a heart. Made here, off until asked for.
 let A=null,snd=null;const start=()=>A?.state==='suspended'&&A.resume();
 const chime=()=>{if(!snd||!snd.on)return;for(const [f,d] of [[220,0],[329.6,.12],[440,.3]]){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.03);g.gain.exponentialRampToValueAtTime(.0004,t+3.2);o.connect(g).connect(snd.out);o.start(t);o.stop(t+3.4)}};

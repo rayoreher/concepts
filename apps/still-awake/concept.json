@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Someone is still awake",
   "place": "A plain, at dusk",
   "where": "Another world",

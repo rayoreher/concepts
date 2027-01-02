@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Galveston: the lifted street",
   "place": "Texas, 1891 to today",
   "where": "Texas",

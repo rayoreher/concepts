@@ -17,6 +17,10 @@ async function open(url, view, c = {}) {
     const files = await p.evaluate(root => { const later = new Set([...document.images].filter(i => i.loading === 'lazy').map(i => i.src)); return performance.getEntriesByType('resource').filter(r => r.startTime < window.__ready && r.name.startsWith(root) && !later.has(r.name)).map(r => decodeURIComponent(r.name.slice(root.length))) }, url)
     const list = json(`apps/${c.id}/first.json`), miss = files.filter(f => !list.includes(f) && !/^(index.html|favicon.ico)$/.test(f)), gone = list.filter(f => !existsSync(`build/${c.id}/${f}`)); if (process.env.SAY) console.log(c.id, files.length, 'asked before ready, not in the list:', miss.join(' ') || 'none')
     if (gone.length || miss.length > 1 + list.length * .25) bad.push(`first.json is old: ${[...gone, ...miss].slice(0, 6).join(', ')}. Run: node tools/first.mjs ${c.id}`) }
+  // every icon and picture that the head of the page names must be there
+  const named = await p.evaluate(() => [...document.head.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon],link[rel=manifest],meta[property="og:image"]')].map(e => e.getAttribute('href') ?? new URL(e.content).pathname.split('/').at(-1)))
+  if (whole || url === root) for (const f of named) if (whole || !f.startsWith('../')) { const a = new URL(f, p.url()); if (!existsSync((whole ? 'dist' : `build/${arg}`) + a.pathname)) bad.push('the head names a file that is not there: ' + f) }
+  if (named.length < 3) bad.push('the head has no icons or no picture')
   await p.waitForTimeout(800)
   const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) bad.push('wider than the screen by ' + wide)
   if (bad.length) fail(url + '\n' + bad.join('\n')); return p
@@ -43,8 +47,17 @@ async function portfolio() {
     await p.context().close()
   }
 }
+/** Every load of the home page shows the closed book, whatever was open before and however much is scrolled while it loads. Escape closes it too. */
+async function closed() {
+  const x = await b.newContext({ viewport: { width: 400, height: 300 } }), p = await x.newPage(), up = () => p.waitForFunction("document.documentElement.dataset.book==='1'", null, { timeout: 90000 })
+  await p.goto(root); await up(); await p.evaluate(id => theBook.look(55, id), released().at(-1).id); await p.waitForTimeout(500)
+  if (!await p.evaluate(() => scrollY)) fail('the book did not open')
+  await p.reload({ waitUntil: 'commit' }); await p.waitForFunction("document.body?.classList.contains('waking')"); const t = setInterval(() => p.evaluate(() => scrollBy(0, 400)).catch(() => {}), 200); await up(); clearInterval(t); await p.waitForTimeout(600)
+  const at = await p.evaluate(() => [Math.round(scrollY), +theBook.clock.t.toFixed(1)]); if (at[0] || at[1]) fail(`after a reload the book is not closed: scrolled ${at[0]}, at moment ${at[1]}`)
+  await p.evaluate(id => theBook.look(55, id), released().at(-1).id); await p.waitForTimeout(500); await p.keyboard.press('Escape'); await p.waitForFunction('theBook.clock.t < 1 && !scrollY', null, { timeout: 30000 }).catch(() => fail('Escape does not close the book')); await x.close()
+}
 try {
-  if (whole || arg === 'portfolio') await portfolio()
+  if (whole || arg === 'portfolio') { await portfolio(); await closed() }
   for (const c of whole ? released() : all().filter(c => c.id === arg && arg !== 'portfolio')) { const p = await open(whole ? root + c.id + '/' : root, { width: 800, height: 500 }, c); await p.context().close(); console.log('opens:', c.title) }
   console.log('passed', arg)
 } finally { await b.close(); s.close() }

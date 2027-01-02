@@ -83,10 +83,10 @@ const world=(e,z)=>{const C=cam(),qx=(e.clientX/innerWidth*2-1)*asp()*C.tanF,qy=
 const PZ=.92+.0335;let grab=null;
 function pick(e){let bi=-1,bd=e.pointerType==='touch'?-.05:-.022;st.pieces.forEach((p,i)=>{if(p.home||p.auto)return;const[x,y]=world(e,PZ+p.z),dx=x-p.x,dy=y-p.y,c=Math.cos(p.r),s=Math.sin(p.r),v=inside(dx*c+dy*s+CEN[i][0],dy*c-dx*s+CEN[i][1],i);if(v>bd){bd=v;bi=i}});return bi}
 function drop1(){G.held=-1;grab=null;S.hum(0)}
-cv.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;if(G.act==='title'){begin();return}S.start();try{cv.setPointerCapture(e.pointerId)}catch(_){}G.down={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:st.t,m:0};
+cv.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;if(G.act==='title'){begin();return}S.start();try{cv.setPointerCapture(e.pointerId)}catch{}G.down={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:st.t,m:0};
  if(G.act==='glass'){const i=pick(e);if(i>0){const p=st.pieces[i],w=world(e,PZ+p.z);G.held=i;grab=[p.x-w[0],p.y-w[1]];p.to=[p.x,p.y,0];S.hit('glass2',.14,1.5);G.idle=0}}if(G.act==='cover')cover(1)});
 cv.addEventListener('pointermove',e=>{if(!e.isPrimary)return;if(G.act==='glass'&&!G.down){cv.style.cursor=pick(e)>0?'grab':'default';return}const o=G.down;if(!o)return;const dx=(e.clientX-o.x)/innerWidth,k=tall()?.55:1;o.m+=Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y);o.x=e.clientX;o.y=e.clientY;
- if(G.held>0){const p=st.pieces[G.held],w=world(e,PZ+p.z);const c=CEN[G.held],x=w[0]+grab[0],y=w[1]+grab[1];p.to=[x,y,0];G.idle=0}
+ if(G.held>0){const p=st.pieces[G.held],w=world(e,PZ+p.z);const x=w[0]+grab[0],y=w[1]+grab[1];p.to=[x,y,0];G.idle=0}
  else if(G.act==='turn'){st.a1+=dx*1.5*k;{const n=performance.now(),dt=Math.max(.008,(n-(o.n||n-16))/1000);o.n=n;G.v=mix(G.v||0,Math.max(-1.4,Math.min(1.4,dx*1.5*k/dt)),.25)};G.turned+=Math.abs(dx*1.5);G.idle=0}
  else if(G.act==='seven'){if(o.m>6){G.offTo=null;G.helped=0}G.off=Math.max(-.36,Math.min(.36,G.off+dx*.9*k));G.idle=0}
  else if(G.act==='sea'){st.a1+=dx*.8*k;G.v=0;G.idle=0}});

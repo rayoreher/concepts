@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Genoa: the street of palaces",
   "place": "Via Garibaldi, Genoa, 1550 to today",
   "where": "Genoa",

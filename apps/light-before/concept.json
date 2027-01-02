@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "The Light Before",
   "place": "Cordouan, France, 1823",
   "where": "France",

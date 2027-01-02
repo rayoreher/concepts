@@ -1,4 +1,5 @@
 {
+  "$schema": "../../release/concept.schema.json",
   "title": "Genoa: the lost street",
   "place": "Via Madre di Dio, Genoa, 1650 to today",
   "where": "Genoa",

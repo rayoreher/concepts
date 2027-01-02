@@ -1,6 +1,6 @@
 /* Galveston walk, figures: people and animals. Each is one skin over a few bones, made here in code. */
 'use strict';
-const up01=(a,b,x)=>ss(a,b,x),bell=(x,w)=>Math.exp(-(x*x)/(w*w));
+const bell=(x,w)=>Math.exp(-(x*x)/(w*w));
 class Skin extends Kit{
   constructor(){super();this.si=[];this.sw=[];this.w=()=>[[0,1]]}
   by(f){this.w=typeof f=='number'?()=>[[f,1]]:f;return this}
@@ -32,7 +32,7 @@ function skull(th,ph,f){const sy=Math.cos(ph),r=Math.sin(ph);let x=r*Math.sin(th
   if(fr>0){const ax=Math.abs(x),q=fr*fr;z+=q*(.0055*bell(y-.026,.010)*bell(ax-.02,.035)-.0085*bell(ax-.029,.014)*bell(y-.008,.011)+(f?.0035:.005)*bell(ax-.042,.016)*bell(y+.018,.016)
      +.022*bell(x,.0115)*ss(.02,-.022,y)*ss(-.039,-.028,y)+.006*bell(x,.008)*bell(y-.006,.016)+.0055*bell(x,.021)*bell(y+.052,.0075)+.0045*bell(x,.018)*bell(y+.064,.006)-.0035*bell(x,.024)*bell(y+.0585,.0035)+.009*bell(x,.021)*bell(y+.091,.014));}
   return[x,y+1.648,z+.006]}
-const MAN=0,turnTh=u=>u-.62*Math.sin(u);
+const turnTh=u=>u-.62*Math.sin(u);
 function headOn(S,o,f){const sk=C(o.skin),lip=mixC(o.skin,f?'#9a3f3a':'#8a4a3c',f?.55:.35),rose=mixC(o.skin,'#c0574a',.22),shade=mixC(o.skin,'#5a3526',.3),hr=C(o.hair),NI=26,NJ=25,P=[];S.by(2);
   for(let j=0;j<=NJ;j++){const row=[],ph=Math.PI*Math.min(.999,Math.max(.001,j/NJ));for(let i=0;i<NI;i++){const th=turnTh((i/NI*2-1)*Math.PI);const p=skull(th,ph,f);if(o.beard&&p[1]<1.602&&p[2]>-.01){const k=ss(1.602,1.575,p[1]);p[0]*=1+.14*k;p[2]+=.014*k;p[1]-=.016*k*bell(p[0],.05)}row.push(p)}P.push(row)}
   S.grid(P,true,(x,y,z)=>{const Y=y-1.648,ax=Math.abs(x);if(z>.03){if(bell(x,.021)*bell(Y+.058,.0085)>.5)return lip;if(o.beard&&Y<-.046&&ax<.075)return hr;if(ax>.022&&ax<.05&&Y<-.008&&Y>-.04)return rose;if(bell(ax-.029,.016)*bell(Y-.012,.010)>.6)return shade}else if(o.beard&&Y<-.03&&z>-.01)return hr;return sk},0,()=>[0,1.648,0]);

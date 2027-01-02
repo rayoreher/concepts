@@ -12,6 +12,7 @@
     { "kind": "thud", "id": "open", "at": 18, "loud": 0.35 },
     { "kind": "bell", "id": "picture", "at": 50, "note": 392, "loud": 0.05, "fade": 1.4 },
     { "kind": "thud", "id": "through", "at": 92, "loud": 0.6 },
+    { "kind": "thud", "id": "shut", "loud": 0.5 },
     { "kind": "bell", "id": "choose", "note": 196, "loud": 0.09, "fade": 3 },
     { "kind": "bell", "id": "turn", "note": 293.7, "loud": 0.035, "fade": 2 },
     { "kind": "bell", "id": "touch", "note": 587.3, "loud": 0.014, "fade": 0.9 },

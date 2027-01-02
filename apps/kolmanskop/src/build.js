@@ -4,7 +4,7 @@
 'use strict';
 
 const LIME = '#e9dfc8', CREAM = '#e6d3ac', OCHRE = '#d9b06a', ROSE = '#d2a184', GREY = '#b9ab91', SAGE = '#aab398', BLUEW = '#a9b8b8';
-const TRIM = '#f0e7d2', SASH = '#f1ead9', TIMBER = '#8a6a47', DARKWOOD = '#5b4330', ZINC = '#a3a8a2', REDIRON = '#8a4636', STONE = '#b3a88f', BRICKY = '#c89448';
+const TRIM = '#f0e7d2', SASH = '#f1ead9', TIMBER = '#8a6a47', ZINC = '#a3a8a2', REDIRON = '#8a4636', STONE = '#b3a88f', BRICKY = '#c89448';
 const RUIN = [21.4, 24.6];                     /* when things fall off, on the time axis */
 
 /* ---------- openings ---------- an opening: {x: middle, y: foot, w, h, arch: rise of the arch} */
@@ -135,7 +135,7 @@ function shell(K, o) {
   for (const [n, x, z, ry, W] of sides) { const ops = o[n] || [], X = W / 2; K.push(x, 0, z, ry);
     const wallOps = ops.filter(q => q.y >= b - .01), lowOps = ops.filter(q => q.y < b - .01 && q.y + q.h > b);
     /* stone foot, a little proud of the wall */
-    const cuts = ops.filter(q => q.y < b - .01); let u = -X - .07; K.along((x, y) => at(.14 * clamp((y + .6) / (b + .6))));
+    const cuts = ops.filter(q => q.y < b - .01); K.along((x, y) => at(.14 * clamp((y + .6) / (b + .6))));
     K.sheet([[-X - .07, low], [X + .07, low], [X + .07, b], [-X - .07, b]], cuts.filter(q => q.y > low).map(q => holePts({ ...q, arch: 0, h: Math.min(q.h, b - q.y - .001) })), .07, o.footCol || STONE, o.footKind ?? 6);
     K.drop(at(.2), FOREVER, .3); if (o.ledge !== 0) { let a = -X - .1; const gaps = cuts.map(q => [q.x - q.w / 2, q.x + q.w / 2]).sort((p, q) => p[0] - q[0]); for (const g of [...gaps, [X + .1, 0]]) { if (g[0] - a > .05) K.box((a + g[0]) / 2, b - .03, .07, g[0] - a, .09, .12, o.ledgeCol || TRIM, 5); a = g[1]; } }
     /* the wall */
