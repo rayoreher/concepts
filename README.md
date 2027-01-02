@@ -24,7 +24,7 @@ Saved here, but not in the window yet:
 | --- | --- | --- |
 | [Holes in the Sky](apps/holes-in-the-sky) | Three gray whales under the ice, Alaska, 1988 | true story, history, 3D, the sea |
 
-The four Genoa works are kept as finished pages, not the files they were built from. Three are one `index.html` with everything packed inside. The street of palaces comes in parts, so that the walk can begin while the rest is still on its way.
+Three of the Genoa works (the harbour, the lost street, the river) are kept as finished pages only: one `index.html` each with everything packed inside. The street of palaces is kept with its [source](apps/genoa-palaces/source). Its page comes in parts, so that the walk can begin while the rest is still on its way.
 
 ## How it is arranged
 
@@ -34,6 +34,7 @@ One Nx workspace. Every work is an app, and so is the shop window.
 apps/<name>/concept.json   what the work tells the home page: see “Add a work”
 apps/<name>/cover.jpg      its picture in the window
 apps/<name>/src/           the page itself: plain HTML and JavaScript
+apps/<name>/source/        only where the page is built first: what it is built from
 apps/portfolio/            the shop window, with the tags to filter by
 shared/                    files used by more than one app
 release/site.json          which works are live, and the release number
@@ -59,6 +60,16 @@ npm run test:site      # opens the whole site and tries every tag
 ```
 
 To work on one app: `npx nx build kolmanskop`, `npx nx test kolmanskop`.
+
+To change the street of palaces, change `apps/genoa-palaces/source`, never its `src`:
+
+```
+cd apps/genoa-palaces/source
+npm ci --ignore-scripts
+./build.sh             # builds and puts the page into ../src
+```
+
+Commit both together. `npm run check` stops when the page is not the one that the source gives.
 
 ## Add a work
 

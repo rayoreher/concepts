@@ -1,5 +1,5 @@
 #!/bin/bash
 # the same page with marks at each step, for measuring only
-. ~/tools/env.sh; cd "$(dirname "$0")"
+[ -f ~/tools/env.sh ] && . ~/tools/env.sh; cd "$(dirname "$0")"
 sed "s#^const LV=#performance.mark('doors');const LV=#;s#^const G=Object#performance.mark('people');const G=Object#;s#^const {FOLK,RO}=crowd#performance.mark('crowd');const {FOLK,RO}=crowd#;s#^const N=\[\[0#performance.mark('living');const N=[[0#;s#^{/\* the graphics#performance.mark('compile');{/* the graphics#;s#^{let here=null#performance.mark('waiting');{let here=null#;s#settleIn(here\[3\],here\[4\],here\[5\]);#performance.mark('walls in');settleIn(here[3],here[4],here[5]);#;s#if(!painted)painted=art.step(1);await rest()#if(!painted){painted=art.step(1);if(painted)performance.mark('painted')}await rest()#" src/main.js > src/main_t.js
 mkdir -p out/timed; cp out/site/* out/timed/; node_modules/.bin/esbuild src/main_t.js --bundle --minify-whitespace --format=esm --target=es2022 --outfile=out/timed/app.js --log-level=warning; rm src/main_t.js; sed -i 's/window.EARLY={/window.EARLY={/; s/\.ok(/.ok(/' out/timed/index.html

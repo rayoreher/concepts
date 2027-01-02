@@ -9,6 +9,8 @@ for (const c of all()) {
   for (const k of ['title', 'summary']) if (!c[k]) say(c.id, `concept.json needs "${k}"`)
   if (!existsSync(`apps/${c.id}/src/index.html`)) say(c.id, 'src/index.html is missing')
   if (c.id === 'portfolio') continue
+  // kept with its source: the page must be the one that the source gives
+  if (existsSync(`apps/${c.id}/source/stamp.mjs`)) { const m = (await import(`../apps/${c.id}/source/stamp.mjs`)).fault(); if (m) say(c.id, m) }
   // the contract with the home page: with these, a new story gets its page in the book, its place in the orbs and in the search by itself
   for (const k of ['place', 'where', 'spell', 'length']) if (typeof c[k] !== 'string' || !c[k]) say(c.id, `concept.json needs "${k}"`)
   if (c.title?.length > 40) say(c.id, 'the title is longer than 40 letters'); if (c.summary?.length > 180) say(c.id, 'the summary is longer than 180 letters')
@@ -28,7 +30,7 @@ for (const c of all()) {
 const code = readFileSync('apps/portfolio/src/book/stones.js', 'utf8'); for (const m of roomFaults(json('apps/portfolio/src/data/room.json'), { parts: [...code.matchAll(/^  (\w+)\(.*\{/gm)].map(m => m[1]), tops: [...code.matchAll(/top === '(\w+)'/g)].map(m => m[1]) })) say('room.json', m)
 // This repository is public: no keys, private addresses or home folders.
 const secret = /gh[pousr]_[A-Za-z0-9]{30}|github_pat_|sk-[A-Za-z0-9_-]{24}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z]:\\\\?Users\\|\/mnt\/c\/Users|\.ts\.net|\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+\b|[\w.]+@gmail\.com/
-const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`])
+const walk = d => readdirSync(d, { withFileTypes: true }).filter(f => f.name !== 'node_modules' && !(f.name === 'out' && d.endsWith('/source'))).flatMap(f => f.isDirectory() ? walk(`${d}/${f.name}`) : [`${d}/${f.name}`])
 for (const f of ['apps', 'release', 'shared', 'tools', '.github'].flatMap(walk).concat('README.md')) {
   if (statSync(f).size > 20e6) say(f, 'is over 20 MB')
   if (/\.(js|mjs|cjs|html|css|json|md|txt|csv|yml|glsl|sh)$/.test(f) && f !== 'tools/check.mjs') { const m = readFileSync(f, 'utf8').match(secret); if (m) say(f, 'looks private: ' + m[0].slice(0, 12) + '…') }

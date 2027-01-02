@@ -1,7 +1,8 @@
 # Genoa: the street of palaces, sources
 
-Built from round four. `./build.sh <folder>` builds the page into `out/site` and copies it to the folder
-(the concepts repo: `apps/genoa-palaces/src`). Needs node 22 and `node_modules` (a link to `walk-build`).
+Built from round four. First `npm ci --ignore-scripts` here, once. `./build.sh` builds the page into `out/site` and puts it into `../src`,
+the finished page that the site shows. `./build.sh <folder>` puts it somewhere else. Commit `source` and `src` together:
+`stamp.json` says which source the page was built from, and the check of the workspace compares it.
 
 - `src/early.js` runs in the page's head and starts the workers; `src/work.js` is the worker: walls, noise, ground, unpacking.
 - `data/*.bin` are made by `make/pack.py` from `round4/`. `folk0` is the opening's people, 1 to 3 come later in the walk.
@@ -24,7 +25,7 @@ Built from round four. `./build.sh <folder>` builds the page into `out/site` and
 - `under()` says what lies under a point: person, door or ground. `into()` walks in at a door, `jump()` skips to the last 4 m of a way.
 - Open doors: `porch()` in `main.js` asks `rooms.js` (a worker of its own on large screens) for what can be seen of a house through its doors, 5 to 16 thousand triangles each. The full rooms take over near the door. `shine` is the light on the paving.
 - Hints go one by one once done; kept in localStorage `palaces-hints`; sound in `palaces-sound`.
-- After a build into the concepts repo that changes which files load first: `node tools/first.mjs genoa-palaces` there.
+- After a build that changes which files load first: `node tools/first.mjs genoa-palaces` at the top of the workspace.
 
 ## Nothing hangs in the air
 
