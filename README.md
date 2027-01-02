@@ -23,3 +23,4 @@ Built from round four. `./build.sh <folder>` builds the page into `out/site` and
 - `under()` says what lies under a point: person, door or ground. `into()` walks in at a door, `jump()` skips to the last 4 m of a way.
 - Open doors: `porch()` in `main.js` asks `rooms.js` (a worker of its own on large screens) for what can be seen of a house through its doors, 5 to 16 thousand triangles each. The full rooms take over near the door. `shine` is the light on the paving.
 - Hints go one by one once done; kept in localStorage `palaces-hints`; sound in `palaces-sound`.
+- After a build into the concepts repo that changes which files load first: `node tools/first.mjs genoa-palaces` there.
