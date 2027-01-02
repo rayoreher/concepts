@@ -10,8 +10,9 @@ function edt(f, n) { // distance to the nearest filled point, along rows and the
     for (let q = 0, k = 0; q < n; q++) { while (z[k + 1] < q) k++; const r = v[k]; f[at + q * step] = line[r] + (q - r) * (q - r) } }
   for (let x = 0; x < n; x++) one(x, n); for (let y = 0; y < n; y++) one(y * n, 1)
 }
+const REACH = 13
 /** One sheet with every rune and every letter in `chars`. EM of a CELL is the size of the type. */
-const REACH = 13; export const CELL = 96, EM = 60
+export const CELL = 96, EM = 60
 export function* sheet(chars, font) {
   const all = [...chars], count = RUNES.length + all.length, cols = Math.ceil(Math.sqrt(count)), rows = Math.ceil(count / cols), W = cols * CELL, H = rows * CELL, out = new Uint8Array(W * H)
   const c = document.createElement('canvas'); c.width = c.height = CELL; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.font = `${EM}px ${font}`
