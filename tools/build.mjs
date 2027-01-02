@@ -3,7 +3,8 @@ import { readdirSync, statSync, cpSync, rmSync, mkdirSync, readFileSync, writeFi
 import { dirname } from 'node:path'
 import { all, json, released, site } from './concepts.mjs'
 import { signSvg } from '../shared/engine/sign.js'
-import { RUNES, runeRing, ownSigil, runeOf } from '../shared/engine/runes.js'
+import { eye } from './eye.mjs'
+import { runeRing, ownSigil } from '../shared/engine/runes.js'
 const id = process.argv[2], c = all().find(a => a.id === id); if (!c) throw Error('No app called ' + id)
 const out = `build/${id}`; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); cpSync(`apps/${id}/src`, out, { recursive: true })
 for (const f of c.shared ?? []) cpSync(`shared/${f}`, `${out}/${f}`)
@@ -19,9 +20,9 @@ if (id === 'portfolio') {
   const list = released().map(c => Object.fromEntries(['id', 'title', 'place', 'where', 'years', 'summary', 'spell', 'length', 'tags', 'words', 'light', 'sigil', 'focus', 'coverCredit'].map(k => [k, c[k]])))
   const used = Object.fromEntries(Object.entries(names).filter(([t]) => list.some(c => c.tags.includes(t))))
   h = h.replace('/*DATA*/', () => `const WORKS=${JSON.stringify(list).replace(/</g, '\\u003c')},TAGS=${JSON.stringify(used)}`)
-  // the small eye at the start, with the runes of its own words; and the list of everything that can be fetched at the same time
-  const words = [...'wakethebook']; h = h.replace('<!--RUNES-->', words.map((w, i) => signSvg(RUNES[runeOf(w)], 4, 6).replace('<svg', `<svg style="transform:rotate(${Math.round(i * 360 / words.length)}deg) translateY(-66px)"`)).join(''))
-  const js = d => readdirSync(`${out}/${d}`).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`); h = h.replace('/*PRELOAD*/[]', () => JSON.stringify([['modulepreload', 'script', [...js('book'), ...js('engine')]], ['preload', 'fetch', [...readdirSync(`apps/${id}/src/data`), 'first.json'].map(f => `data/${f}`)], ['preload', 'font', ['fonts/marcellus.woff2']]]))
+  // the small eye at the start, old pictures and all; and the list of everything that can be fetched at the same time
+  h = h.replace('<!--EYE-->', () => eye()); rmSync(`${out}/dawn`, { recursive: true, force: true }); rmSync(`${out}/data/dawn.json`, { force: true })
+  const js = d => readdirSync(`${out}/${d}`).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`); h = h.replace('/*PRELOAD*/[]', () => JSON.stringify([['modulepreload', 'script', [...js('book'), ...js('engine')]], ['preload', 'fetch', [...readdirSync(`apps/${id}/src/data`).filter(f => f !== 'dawn.json'), 'first.json'].map(f => `data/${f}`)], ['preload', 'font', ['fonts/marcellus.woff2']]]))
   h = h.replace('/*THREE*/', statSync(`${out}/three.min.js`).size)
   mkdirSync(`${out}/covers`, { recursive: true }); for (const c of list) cpSync(`apps/${c.id}/cover.jpg`, `${out}/covers/${c.id}.jpg`)
 }
