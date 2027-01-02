@@ -108,6 +108,6 @@ export async function open(works, tags, go, leave, note = () => {}) {
     /** For pictures: the sheet to the next story (way 1) or to the one before (-1), held still at u. */
     leaf(u, way) { if (!turning) { turning = { way, u, old: { ...seen } }; B.next(at += way); B.page(at); tell(); S.t = way > 0 ? FRESH : REST } since = -9; D.turn.seconds = 1e9; turning.u = u },
     /** For tests and pictures: the book at a certain moment of a certain page. */
-    look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; rise = Infinity; S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
+    look(t, id) { const i = id ? works.findIndex(w => w.id === id) : at; chosen = null; length(); if (i !== at) { at = i; B.page(at); tell() } since = 9; if (rise < I.end) { rise = Infinity; document.body.classList.remove('rising'); note(2) } S.t = t; if (t < OPEN) seek(t / OPEN * Q.open * unit); else if (t <= REST) seek(yOf(at, (t - OPEN) / (REST - OPEN) * Q.read + .005)); else { seek(yOf(at, .6)); chosen = { y: scrollY }; length(); seek(chosen.y + (t - REST) / (100 - REST) * (far() - chosen.y)) } }
   }
 }

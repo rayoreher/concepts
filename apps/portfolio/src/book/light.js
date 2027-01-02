@@ -137,8 +137,8 @@ float skin=exp(-pow(max(0.,b-1.),2.)*1.6)*smoothstep(1.15,.5,Y)*smoothstep(-.1,.
 export const HALO = {
   vertex: STAND,
   fragment: NOISE + `uniform float uTime,uSeed,uFlick,uWarm;varying vec2 vQ;
-void main(){float r=length(vQ);if(r>1.2)discard;float haze=.75+.5*fbm(vQ*2.2+vec2(uSeed,-uTime*.11)),g=.3*exp(-r*r*36.)+.085*exp(-r*4.6)+.028*exp(-r*1.7);vec3 c=mix(vec3(1.,.34,.08),vec3(1.,.66,.3),exp(-r*5.))*g*haze*(1.+.22*uFlick)*smoothstep(1.2,.5,r);
-for(int i=0;i<3;i++){float n=float(i)*7.3+uSeed*5.,p=uTime*(.24+.07*h2(vec2(n,1.)))+h2(vec2(n,2.)),k=floor(p),u=fract(p);vec2 s=vec2((h2(vec2(n,k))-.5)*.5*u+.05*sin(u*9.+n+k),-.1+u*(.55+.5*h2(vec2(k,n))));float on=step(.45,h2(vec2(k,n+3.)))*smoothstep(0.,.05,u)*pow(1.-u,1.4);c+=vec3(1.,.5,.16)*on*smoothstep(.0085,.001,length(vQ-s))*1.5;}gl_FragColor=vec4(c*uWarm,0.);}`
+void main(){float r=length(vQ);if(r>.9)discard;float haze=.75+.5*ns(vQ*3.4+vec2(uSeed,-uTime*.17)),g=.3*exp(-r*r*36.)+.085*exp(-r*4.6)+.028*exp(-r*1.7);vec3 c=mix(vec3(1.,.34,.08),vec3(1.,.66,.3),exp(-r*5.))*g*haze*(1.+.22*uFlick)*smoothstep(.9,.35,r);
+if(abs(vQ.x)<.34)for(int i=0;i<3;i++){float n=float(i)*7.3+uSeed*5.,p=uTime*(.24+.07*h2(vec2(n,1.)))+h2(vec2(n,2.)),k=floor(p),u=fract(p);vec2 s=vec2((h2(vec2(n,k))-.5)*.5*u+.05*sin(u*9.+n+k),-.1+u*(.55+.5*h2(vec2(k,n))));float on=step(.45,h2(vec2(k,n+3.)))*smoothstep(0.,.05,u)*pow(1.-u,1.4);c+=vec3(1.,.5,.16)*on*smoothstep(.0085,.001,length(vQ-s))*1.5;}gl_FragColor=vec4(c*uWarm,0.);}`
 }
 /** What still rises from a wick that has gone out. */
 export const SMOKE = {

@@ -72,7 +72,7 @@ export function glass(T, works, { U, glow, sheetOf, cover, around, FONT }) {
     for (const { text, size, tone, gap = 0 } of lines) { if (!text) continue; const rows = ['']; for (const word of text.split(' ')) { const t = (rows.at(-1) + ' ' + word).trim(); if (wide(t) * size > W && rows.at(-1)) rows.push(word); else rows[rows.length - 1] = t }
       y -= gap; for (const l of rows) { y -= size * (size > .07 ? 1.15 : 1.42); const x0 = -wide(l) * size / 2; for (let i = 0; i < l.length; i++) if (l[i] !== ' ') out.push({ ch: l[i], x: x0 + (wide(l.slice(0, i + 1)) - wide(l[i]) / 2) * size, y, size, tone, thin: between(.5, 1, wide(l[i]) / .56) }) } }
     return [out, -y] }
-  const lettering = (out, tint) => { const m = put(S, type(T, sheet.atlas, out), glow(L.LETTERS, { uSheet: { value: sheet.tex }, uCell: { value: sheet.cell }, uGrid: { value: new T.Vector2(...sheet.atlas.grid) }, ...own({ uRead: 0, uShow: 0, uCharge: 0, uLight: tint }) })); m.renderOrder = 900; return m }
+  const lettering = (out, tint) => { const m = put(S, type(T, sheet.atlas, out), glow(L.LETTERS, { uSheet: { value: sheet.tex }, uCell: { value: sheet.cell }, uGrid: { value: new T.Vector2(...sheet.atlas.grid) }, ...own({ uRead: 0, uShow: 0, uCharge: 0, uHinge: 0, uLight: tint }) })); m.renderOrder = 900; return m }
   const away = m => { S.remove(m); m.geometry.dispose(); m.material.dispose() }
   return {
     /** begin makes the signs, wake also fetches the pictures behind them. */
