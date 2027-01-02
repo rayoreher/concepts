@@ -48,20 +48,24 @@ float q=fract(seed.w-uTime*(.18+.5*seed.z));float an=seed.x*6.283+(1.-q)*7.;vec3
 float life=mix(sin(t*3.14159),smoothstep(0.,.15,1.-q)*smoothstep(0.,.1,q),c);vA=life*(.12+.5*uRead+uCharge);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=uPx*(.006+.014*seed.z*seed.z)*(1.+uCharge)/-m.z;}`,
   fragment: `uniform vec3 uLight;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.);gl_FragColor=vec4(uLight*a*vA*2.4,0.);}`
 }
-export const LAST = {
+/** gate: the shader code of engine/gate.js. */
+export const LAST = gate => ({
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragment: NOISE + `uniform sampler2D uMap,uAlone;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform vec4 uEye;uniform vec2 uSeed;uniform float uCharge,uGrow,uFlash,uTime,uDawn,uOut;varying vec2 vUv;
+  fragment: NOISE + gate + `uniform sampler2D uMap,uAlone;uniform vec2 uCentre,uScreen;uniform vec3 uLight;uniform vec4 uEye;uniform vec2 uSeed;uniform float uCharge,uGrow,uFlash,uTime,uDawn,uOut;varying vec2 vUv;
 void main(){vec2 d=uCentre-vUv;float k=uCharge*(1.-uGrow*.6);vec2 s=d*.012*k,w0=vUv;
 // the first moment: only the eye is there. uAlone is its picture. Then the world comes out of it in tongues, like ink, never twice the same way. uEye: middle and size of the eye, uDawn: how far it has come, in eyes, uOut: how far the eye itself is out of the dark
 float e=0.,f=9.,tongue=0.;vec2 rel=vec2(0.),warp=vec2(0.);if(uDawn<90.){rel=(vUv-uEye.xy)/uEye.zw;e=length(rel);vec2 q=rel*.42+uSeed;warp=vec2(fbm(q+uTime*.16),fbm(q*1.1+5.2-uTime*.13))-.47;tongue=fbm(q*1.25+warp*3.2)-.47;f=uDawn-e-tongue*(2.4+e*1.5);w0+=(warp*.16+rel/max(e,.5)*.05*tongue)*(1.-smoothstep(0.,4.5,f))*step(1.14,e);}
 float row=floor(vUv.y*46.),tear=step(.93,h2(vec2(row,floor(uTime*5.))))*smoothstep(.35,.9,k);w0.x+=(h2(vec2(row,floor(uTime*5.)+5.))-.5)*.05*tear;vec3 c=vec3(texture2D(uMap,w0-s).r,texture2D(uMap,w0).g,texture2D(uMap,w0+s).b);vec3 b=vec3(0.);for(int i=2;i<7;i++)b+=max(textureLod(uMap,w0,float(i)).rgb-.5,0.);c+=b*.07;
 if(uDawn<90.){vec3 a=texture2D(uAlone,vUv).rgb,dark=vec3(.0012,.0024,.0033);b=vec3(0.);for(int i=2;i<7;i++)b+=max(textureLod(uAlone,vUv,float(i)).rgb-.5,0.);a=dark+(a+b*.07-dark)*smoothstep(0.,1.,uOut*1.7-.7*fbm(rel*2.6));c=mix(a,c,smoothstep(0.,2.6,f));}
 if(k>.01){vec3 ray=vec3(0.);float w=1.;vec2 st=d*.035,p=vUv+st*fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uTime*37.));for(int i=0;i<22;i++){vec3 q=texture2D(uMap,p).rgb;ray+=max(q-.55,0.)*w;w*=.935;p+=st;}c+=ray*.085*k*mix(vec3(1.),uLight,.5);}
-vec2 v=(vUv-.5)*vec2(min(uScreen.x/uScreen.y,1.4),1.);c*=1.-.55*smoothstep(.35,1.05,length(v))*(1.-uGrow);c=mix(c,mix(uLight,vec3(1.),.55)*1.15,uFlash);
+vec2 v=(vUv-.5)*vec2(min(uScreen.x/uScreen.y,1.4),1.);c*=1.-.55*smoothstep(.35,1.05,length(v))*(1.-uGrow);
 c=mix(c,.72+.28*(1.-exp(-(c-.72)/.28*.8)),step(.72,c));c=max(c,0.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(h2(gl_FragCoord.xy*.7+fract(uTime))-.5)*.012;
 if(uDawn<90.){float th=abs(f-.45-.5*tongue);float line=exp(-th*th*22.)*smoothstep(.34,.8,ns(rel*3.1+warp*5.-uTime*.5))+.5*exp(-th*th*260.)*smoothstep(.42,.6,ns(rel*9.+warp*9.));c+=mix(uLight,vec3(1.,.42,.12),.45)*(line*.95+exp(-f*f*.35)*.05)*step(1.02,e)*smoothstep(0.,1.5,uDawn);}
+// the spell ends: soot closes over everything, from the sides to the middle, with an edge that still burns. What stays is the gate, where the story begins
+if(uFlash>0.){vec2 g=(vUv-.5)*uScreen/max(uScreen.x,uScreen.y);float r=length(g);vec2 q=g*6.+uSeed,w=vec2(fbm(q+uTime*.22),fbm(q+4.7-uTime*.19))-.47;float n=smoothstep(.2,.74,fbm(q*1.2+w*2.6)),t=uFlash*1.62-max(0.,1.-r*1.9)*.62-n*.62;vec3 l=mix(uLight*12.92,1.055*pow(uLight,vec3(1./2.4))-.055,step(.0031308,uLight));
+c=mix(c,gate(l,r),smoothstep(0.,.36,t));c+=mix(l,vec3(1.,.47,.16),.3)*exp(-(t-.1)*(t-.1)*420.)*smoothstep(.35,.8,ns(g*19.+w*6.))*.8*smoothstep(0.,.12,uFlash)*smoothstep(1.,.8,uFlash);}
 gl_FragColor=vec4(c,1.);}`
-}
+})
 /** Lines that carry light: on the altar, in the margins of the pages. Red is the line, green how far along it is. */
 export const TRACE = {
   vertex: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

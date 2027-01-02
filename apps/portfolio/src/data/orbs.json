@@ -6,7 +6,7 @@
   ],
   "weight": { "title": 6, "where": 5, "words": 4, "place": 4, "tags": 3, "spell": 2, "summary": 2, "length": 1 },
   "stay": 0.6,
-  "enter": 1.5,
+  "enter": 2.3,
   "say": {
     "orbs": ["Stay on an orb, or click it, to break it open", "Touch the orb to break it open"],
     "seals": ["Click the seal to crack it", "Touch the seal to crack it"],
