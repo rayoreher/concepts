@@ -1,0 +1,2 @@
+# bash lab/live.sh 12   waits until release 12 is live
+for i in $(seq 1 80); do r=$(curl -s https://library.rayoreher.com/release.json); echo "$r" | grep -q '"release": *'"$1"'[,}]' && { echo "LIVE $r"; exit; }; s=$(gh run list --repo rayoreher/concepts --workflow Release --limit 1 --json status,conclusion -q '.[0]|.status+" "+(.conclusion//"")'); case "$s" in *failure*|*cancelled*) echo "FAILED $s"; exit 1;; esac; sleep 15; done; echo timeout
