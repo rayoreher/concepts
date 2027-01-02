@@ -1,0 +1,7 @@
+import * as T from 'three';import {HEADS} from './baked.js';
+export const BODIES=HEADS.flatMap(h=>Object.keys(h));
+/** Unpacks one group of the ready-made people into plain lists of numbers. */
+export function unpack(part,B){const out={},get=(C,at,len,s)=>{const a=new C(len),S=s*a.BYTES_PER_ELEMENT,o=new Uint8Array(a.buffer),n=o.length/S;for(let j=0;j<S;j++)for(let i=0,q=at+j*n;i<n;i++)o[i*S+j]=B[q+i];if(a.BYTES_PER_ELEMENT===2)for(let i=0;i<len;i++){const z=a[i]&65535;a[i]=(z>>>1)^-(z&1)}for(let i=s;i<len;i++)a[i]+=a[i-s];return a};
+  for(const [k,h] of Object.entries(HEADS[part])){const n=h.n,q=get(Int16Array,h.p,n*3,3),p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=q[i]/2000;const ix=get(Uint16Array,h.ix,h.m,3);for(let i=0;i<h.m;i+=3){ix[i+1]+=ix[i];ix[i+2]+=ix[i+1]}out[k]={p,N:get(Int8Array,h.nn,n*4,4),C:get(Uint8Array,h.c,n*4,4),si:get(Uint8Array,h.si,n*4,4),sw:get(Uint8Array,h.sw,n*4,4),ix}}return out}
+/** Gives an empty body its shape. */
+export function dress(g,{p,N,C,si,sw,ix}){const n=new T.InterleavedBuffer(N,4),c=new T.InterleavedBuffer(C,4);g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.InterleavedBufferAttribute(n,3,0,true));g.setAttribute('ao',new T.InterleavedBufferAttribute(n,1,3,true));g.setAttribute('color',new T.InterleavedBufferAttribute(c,3,0,true));g.setAttribute('ro',new T.InterleavedBufferAttribute(c,1,3,true));g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));g.setIndex(new T.BufferAttribute(ix,1))}

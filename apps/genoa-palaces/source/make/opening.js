@@ -1,0 +1,2 @@
+import {Geo,only} from '../src/geo.js';import {clay} from '../src/carve.js';import {town,squares} from '../src/town.js';import {things} from '../src/life.js';import {unlzma} from '../src/lzma.js';import fs from 'fs';
+clay(unlzma(new Uint8Array(fs.readFileSync('data/clay.bin'))));only(.7);const r=[[],[]];for(let i=0;i<8;i++){const h=i%2,t=process.cpuUsage(),w=performance.now();const g=new Geo(h?1074000:0);town(g,[]);squares(g,[]);things(g);r[h].push(Math.round(performance.now()-w))}console.log('growing',r[0].join(' '),'| sized',r[1].join(' '));

@@ -1,0 +1,19 @@
+// How near can the eye of somebody who roams come to something solid? Nearer than .09 m one would see through it.
+// node check-wall.mjs bundle | rooms 18 1893 | street 1893      prints the cells that are too near, as year floor cell distance
+import {build} from 'esbuild';import fs from 'fs';
+const [job,house,year]=process.argv.slice(2),out='out/wall/all.mjs',NEED=+(process.env.NEED??.09);
+if(job==='bundle'){fs.mkdirSync('out/wall',{recursive:true});await build({stdin:{contents:`export {Geo,M} from './src/geo.js';export {clay} from './src/carve.js';export {unlzma} from './src/lzma.js';export {street} from './src/street.js';export {fronts} from './src/front.js';export {inside} from './src/inside.js';export {PAL,toLocal} from './src/plan.js';export {DAYS} from './src/days.js';export {navFor,C,X0,Z0,NX,NF} from './src/nav.js';export {MeshBasicMaterial} from 'three'`,resolveDir:process.cwd()},bundle:true,outfile:out,format:'esm',logLevel:'error',plugins:[{name:'leaves',setup(b){/* one may walk through the leaves of a plant */b.onLoad({filter:/src\/kit\.js$/},({path})=>{const s=fs.readFileSync(path,'utf8'),r=s.replace(/return \{G,all,[^}]*\}/,m=>m.replace(/\b(plant|tree|pot)\b/g,k=>`${k}:()=>{}`));if(r===s)throw Error('kit.js looks different');return {contents:r}});b.onLoad({filter:/src\/p7\.js$/},({path})=>{const s=fs.readFileSync(path,'utf8'),r=s.replace(/\bleafy\((?=0,y,0,2600)/,'(()=>{})(');if(r===s)throw Error('p7.js looks different');return {contents:r}})}}]});process.exit()}
+globalThis.document??={createElement:()=>({getContext:()=>null})};
+const Q=await import('./'+out),{Geo,PAL,DAYS,C,X0,Z0,NX,NF}=Q;Q.clay(Q.unlzma(new Uint8Array(fs.readFileSync('data/clay.bin'))));
+const p=PAL.find(p=>p.n==house),u=DAYS[year].u,B=[],b0=Geo.prototype.build;Geo.prototype.build=function(...a){B.push([Float32Array.from(this.p.b.subarray(0,this.p.length)),Uint32Array.from(this.i.b?this.i.b.subarray(0,this.i.length):this.i)]);return b0.apply(this,a)};
+Q.inside(p,new Q.MeshBasicMaterial(),new Q.MeshBasicMaterial(),u,false);
+const G=Q.navFor(u),S=p.up?-1:1;
+// every free cell in and round the house, with the height of the eye over it
+const near=new Map(),key=(i,j)=>i*4096+j,xs=[p.X,p.X+S*p.W],lo=Math.min(...xs)-1,hi=Math.max(...xs)+1,z0=p.up?p.Z-1:p.Z-p.D-24,z1=p.up?p.Z+p.D+24:p.Z+1;let free=0;
+const list=[];for(let f=0;f<NF;f++)for(let i=Math.floor((lo-X0)/C);i<=(hi-X0)/C;i++)for(let j=Math.floor((z0-Z0)/C);j<=(z1-Z0)/C;j++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;if(!G.at(x,z,f))continue;const e=G.floor(x,z,f)+1.7,o={f,i,j,x,z,e,d:9};free++;list.push(o);const k=key(i,j);(near.get(k)??near.set(k,[]).get(k)).push(o)}
+const R=NEED,half=C/2,pt=(x,y,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=near.get(key(i+a,j+b));if(L)for(const o of L){const dy=Math.abs(y-o.e);if(dy>R)continue;const dx=Math.max(0,Math.abs(x-o.x)-half),dz=Math.max(0,Math.abs(z-o.z)-half),d=Math.hypot(dx,dy,dz);if(d<o.d)o.d=d}}};
+const ey=[...new Set(list.map(o=>Math.round(o.e*4)/4))],yl=Math.min(...ey)-.5,yh=Math.max(...ey)+.5;
+for(const [v,ix] of B)for(let t=0;t<ix.length;t+=3){const [a,b,c]=[ix[t]*3,ix[t+1]*3,ix[t+2]*3],mn=q=>Math.min(v[a+q],v[b+q],v[c+q]),mx=q=>Math.max(v[a+q],v[b+q],v[c+q]);if(mx(1)<yl||mn(1)>yh||mx(0)<lo-1||mn(0)>hi+1)continue;
+  const L=(s,e)=>Math.hypot(v[s]-v[e],v[s+1]-v[e+1],v[s+2]-v[e+2]),m=Math.max(1,Math.ceil(Math.max(L(a,b),L(b,c),L(c,a))/.06));
+  for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){const q=i/m,w=j/m,o=1-q-w;const y=v[a+1]*q+v[b+1]*w+v[c+1]*o;if(y<yl||y>yh)continue;pt(v[a]*q+v[b]*w+v[c]*o,y,v[a+2]*q+v[b+2]*w+v[c+2]*o)}}
+const bad=list.filter(o=>o.d<NEED);for(const o of bad)console.log(year,o.f,o.j*NX+o.i,o.d.toFixed(2),...Q.toLocal(p,o.x,o.z).map(v=>v.toFixed(1)));console.log(`${house}@${year}: ${free} places, ${bad.length} too near, ${bad.filter(o=>o.d<.05).length} in or at something`);

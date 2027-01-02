@@ -1,0 +1,6 @@
+// Nothing on wheels drives through a stall, a table or a wall: the way is held against the ground of each year.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {build} from 'esbuild';
+const out=`out/routes-${process.pid}.mjs`;await build({stdin:{contents:`export {ring,GOERS} from './src/ring.js';export {taken} from './src/life.js';export {survey,ix} from './src/nav.js'`,resolveDir:process.cwd()},bundle:true,outfile:out,format:'esm',platform:'node',logLevel:'error'});const {ring,GOERS,taken,survey,ix}=await import('../'+out);fs.unlinkSync(out);
+for(const [u,who] of [[1.2,['cart']],[2,['cart']],[3.2,['cart']],[3.6,['chair','mule']],[5,['chair','mule']],[6,['chair18']],[6.9,['coach']],[7.3,['coach']]])test(`the way is free at ${u}`,()=>{const G=survey(u).free[0],full=new Set();taken(u,(x,z)=>full.add(ix(x,z)));
+ for(const k of who){const [a,b,[hl,hw,mx]]=GOERS[k],at=ring(a,b)(1,0),bad=new Map();for(let t=0;t<700;t+=.4){const [x,,z,h]=at(u,t),c=Math.cos(h),s=Math.sin(h);for(let l=-hl;l<=hl;l+=.24)for(let w=-hw;w<=hw;w+=.2){const X=x+(mx+l)*c-w*s,Z=z+(mx+l)*s+w*c,i=ix(X,Z);if(full.has(i)||!G[i])bad.set(Math.round(X)+','+Math.round(Z),full.has(i)?'thing':'wall')}}
+  assert.deepEqual([...bad].slice(0,12),[],`${k} drives through something`)}});
