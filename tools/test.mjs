@@ -43,8 +43,16 @@ async function portfolio() {
     await p.context().close()
   }
 }
+/** Every load of the home page shows the closed book, whatever was open before and however much is scrolled while it loads. */
+async function closed() {
+  const x = await b.newContext({ viewport: { width: 400, height: 300 } }), p = await x.newPage(), up = () => p.waitForFunction("document.documentElement.dataset.book==='1'", null, { timeout: 90000 })
+  await p.goto(root); await up(); await p.evaluate(id => theBook.look(55, id), released().at(-1).id); await p.waitForTimeout(500)
+  if (!await p.evaluate(() => scrollY)) fail('the book did not open')
+  await p.reload({ waitUntil: 'commit' }); await p.waitForFunction("document.body?.classList.contains('waking')"); const t = setInterval(() => p.evaluate(() => scrollBy(0, 400)).catch(() => {}), 200); await up(); clearInterval(t); await p.waitForTimeout(600)
+  const at = await p.evaluate(() => [Math.round(scrollY), +theBook.clock.t.toFixed(1)]); if (at[0] || at[1]) fail(`after a reload the book is not closed: scrolled ${at[0]}, at moment ${at[1]}`); await x.close()
+}
 try {
-  if (whole || arg === 'portfolio') await portfolio()
+  if (whole || arg === 'portfolio') { await portfolio(); await closed() }
   for (const c of whole ? released() : all().filter(c => c.id === arg && arg !== 'portfolio')) { const p = await open(whole ? root + c.id + '/' : root, { width: 800, height: 500 }, c); await p.context().close(); console.log('opens:', c.title) }
   console.log('passed', arg)
 } finally { await b.close(); s.close() }

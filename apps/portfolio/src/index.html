@@ -60,7 +60,7 @@ body[data-stage=orbs] #stage{touch-action:none}body[data-stage=orbs] #ways{displ
 @media(max-height:639px) and (max-width:560px){body[data-stage=orbs] #more{display:none}body[data-stage=orbs] #line{min-height:30px}#seek{font-size:19px}#line{padding-left:62px;padding-right:62px;text-align:center}body[data-stage=orbs] #line{padding:0}}
 /* what is there at once, before the eye itself has come: runes of light and a small ember. Only opacity and transform move, so it goes on while the page is busy. The sizes are those of the eye in the scene (rise, zoom in book.json) */
 @media(max-width:400px){body.book #hint{font-size:17px}body.book #more{font-size:14px}}
-html:has(body.book){scrollbar-width:none}html:has(body.book)::-webkit-scrollbar{display:none}
+html:has(body:is(.waking,.rising)){overflow:hidden}html:has(body.book){scrollbar-width:none}html:has(body.book)::-webkit-scrollbar{display:none}
 #dawn{display:none;position:fixed;inset:0;z-index:5;background:#04080b;pointer-events:none;--x:calc(50% + .045em);--y:calc(50% + 5vh - 29px);font-size:calc((100vh - 156px)*.28)}@media(max-aspect-ratio:95/100){#dawn{--y:50%;font-size:28.1vw}}@media(max-height:479px) and (min-aspect-ratio:95/100){#dawn{--y:49%;font-size:calc((100vh - 68px)*.28)}}
 body.waking #dawn,body.dawning #dawn{display:block!important}body.waking :is(#top,#foot,#call,#ways){visibility:hidden}body:is(.waking,.rising) :is(#top,#foot,#call){opacity:0;pointer-events:none}body.rising #foot>*{pointer-events:none}body.eyed #dawn{background:none}
 #dawn>div{position:absolute;left:var(--x);top:var(--y);width:0;height:0}#dawn :is(.glow,.ember){position:absolute}#dawn .glow{background:radial-gradient(circle,#ff7a2000 19%,#ff7a202c 25%,#ff7a200c 45%,#ff7a2000 66%);animation:gutter 3.7s linear infinite}
@@ -73,7 +73,7 @@ body.waking #dawn,body.dawning #dawn{display:block!important}body.waking :is(#to
 body.dawning #dawn .glow{animation:die 2.2s linear both}@keyframes die{0%{opacity:.9}9%{opacity:.35}13%{opacity:.8}31%{opacity:.6}36%{opacity:.15}41%{opacity:.5}68%{opacity:.22}72%{opacity:.32}100%{opacity:0}}
 </style></head><body>
 <script>/* before anything is drawn: will it be the book or the list? Then everything the book needs is asked for at once */
-const FIRST=(()=>{const can='WebGL2RenderingContext'in window,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;return{can,now:can&&!calm&&location.hash.length<2&&!sessionStorage.getItem('concepts.list')}})()
+const FIRST=(()=>{const can='WebGL2RenderingContext'in window,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;return{can,now:can&&!calm&&location.hash.length<2}})()
 if(FIRST.now)history.scrollRestoration='manual' // the book always starts closed
 if(FIRST.now){document.body.classList.add('book','waking');for(const [rel,as,list] of /*PRELOAD*/[])for(const href of list)document.head.append(Object.assign(document.createElement('link'),{rel,as,href,crossOrigin:as==='script'&&rel==='preload'?null:'anonymous'}))}</script>
 <main id="book"><div id="dawn" role="status" aria-label="The book is waking"><!--EYE--></div><div id="way"></div><div id="tall"></div><canvas id="stage" aria-hidden="true"></canvas>
@@ -109,8 +109,8 @@ addEventListener('hashchange',()=>{if(!document.body.classList.contains('book'))
 const {can}=FIRST,say=document.body.classList,runes=[...document.querySelectorAll('#dawn .wheel b')];let book
 // one rune after the other lights up as the book comes. at: where the eye is, once it can be seen
 const note=(n,at)=>{runes.forEach((r,i)=>{r.style.transitionDelay=i%3*.1+'s';r.classList.toggle('lit',i<n*runes.length)});if(at){const d=$('dawn').style;say.add('eyed');d.setProperty('--x',at[0]+'px');d.setProperty('--y',at[1]+'px');d.fontSize=at[2]+'px'}if(n>=1)say.replace('waking','dawning');if(n>1)say.remove('dawning','eyed')}
-const list=()=>{say.remove('book');book?.stop();scrollTo(0,0);sessionStorage.setItem('concepts.list','1')}
-async function toBook(){say.add('book');sessionStorage.removeItem('concepts.list');try{if(book)return book.again()
+const list=()=>{say.remove('book');book?.stop();scrollTo(0,0)}
+async function toBook(){say.add('book');if(location.hash.length>1)try{history.replaceState(null,'',location.pathname+location.search)}catch{}try{if(book)return book.again()
  // asking for 3D is slow on some phones: the eye is painted first
  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));if(!document.createElement('canvas').getContext('webgl2'))throw Error('no 3D here')
  say.add('waking');note(.05)

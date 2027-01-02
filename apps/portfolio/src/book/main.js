@@ -70,8 +70,9 @@ export async function open(works, tags, go, leave, note = () => {}) {
   function frame(ms) {
     if (!on) return; requestAnimationFrame(frame); const real = between(0, .2, (ms - from) / 1000)
     if (!made || rise < 0) { // the eye sleeps. When all is ready the whole book is drawn a few times behind it, so that nothing stops later
-      slept += Math.min(real, .05); from = ms; if (made && slept > Z.least && dream === null) { if (drawn++ < 3) { const r = asleep(slept); B.draw({ ...seen, rise: last = r, old: null, front: 0, open: 0, dim: 0, charge: 0, through: 0, flash: 0, show: 1, turn: 0, time: ms / 1000, lean, clock: 0, near, pick, kick, spin }, null) } else { rise = 0; B.free(); document.body.classList.add('rising'); note(1); events.length = 0; does.size() } } else sleeping(ms)
+      slept += Math.min(real, .05); from = ms; if (made && slept > Z.least && dream === null) { if (drawn++ < 3) { const r = asleep(slept); B.draw({ ...seen, rise: last = r, old: null, front: 0, open: 0, dim: 0, charge: 0, through: 0, flash: 0, show: 1, turn: 0, time: ms / 1000, lean, clock: 0, near, pick, kick, spin }, null) } else { rise = 0; B.free(); document.body.classList.add('rising'); note(1); events.length = 0; does.size(); seek(0) } } else sleeping(ms)
       if (rest) { const r = rest; rest = null; setTimeout(r) } if (rise < 0) return }
+    if (!fixed && rise < I.say && scrollY) seek(0) // every load starts with the closed book, whatever was scrolled before or during it
     const dt = between(0, .05, (ms - from) / 1000); if (!fixed && rise < I.end) { const was = rise, by = real * (S.t > 3 ? 5 : 1); rise += by; if (was < I.say && rise >= I.say) document.body.classList.remove('rising'); if (rise >= I.end) note(2) } B.pace(ms - from); from = ms
     for (const [e, x] of events.splice(0)) (does[e] ?? (() => { throw Error('no event is called ' + e) }))(x)
     if (chosen && !gone && scrollY < chosen.y - .1 * unit) { drop(); seek(yOf(at, .6)) }
